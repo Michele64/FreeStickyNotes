@@ -158,6 +158,27 @@ msgstr "Version %1 er tilgængelig."
 msgid "Click to install."
 msgstr "Klik for at installere."
 
+msgid "Update available: version %1 – install now"
+msgstr "Opdatering tilgængelig: version %1 – installér nu"
+
+msgid "Up to date – version %1"
+msgstr "Opdateret – version %1"
+
+msgid "Check for updates …"
+msgstr "Søg efter opdateringer …"
+
+msgid "Update failed – try again"
+msgstr "Opdatering mislykkedes – prøv igen"
+
+msgid "Update failed"
+msgstr "Opdatering mislykkedes"
+
+msgid "Details: %1"
+msgstr "Detaljer: %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "Opdatering mislykkedes (detaljer: /tmp/fsn-update.log) – prøv igen"
+
 msgid "Install now"
 msgstr "Installér nu"
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.16.1
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.17.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.16.1"
+APP_VERSION = "1.17.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -367,6 +367,48 @@ def hide_tool_windows_from_taskbar():
 hide_tool_windows_from_taskbar.seen = set()
 
 
+def desktop_notify(title, text, action_label, on_action):
+    """Benachrichtigung direkt über org.freedesktop.Notifications (per gdbus) - unabhängig davon, ob der Systemabschnitt
+    Meldungen kann (Xfce, Plank, ...). Klick auf die Meldung oder die Schaltfläche ruft on_action() (aus einem Hintergrund-Thread).
+    Gibt False zurück, wenn kein Benachrichtigungsdienst erreichbar ist."""
+    gdbus = shutil.which("gdbus")
+    if not gdbus:
+        return False
+    try:
+        r = subprocess.run([gdbus, "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications",
+                            "--method", "org.freedesktop.Notifications.Notify", "Free Sticky Notes", "0", "org.chesi.freenotes", title, text,
+                            "['default','%s']" % action_label.replace("\\", "\\\\").replace("'", "\\'"), "{}", "20000"],
+                           capture_output=True, text=True, timeout=10)
+    except Exception as e:
+        print("Benachrichtigung:", e)
+        return False
+    m = re.search(r"uint32 (\d+)", r.stdout or "")
+    if r.returncode != 0 or not m:
+        print("Benachrichtigung:", (r.stderr or r.stdout or "").strip())
+        return False
+    nid = m.group(1)
+
+    def watch():
+        try:
+            p = subprocess.Popen([gdbus, "monitor", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            timer = threading.Timer(600, p.kill)
+            timer.start()
+            for line in p.stdout:
+                if ("uint32 %s," % nid) in line:
+                    if "ActionInvoked" in line:
+                        on_action()
+                        break
+                    if "NotificationClosed" in line:
+                        break
+            timer.cancel()
+            p.kill()
+        except Exception as e:
+            print("Benachrichtigung:", e)
+    threading.Thread(target=watch, daemon=True).start()
+    return True
+
+
 RELEASES_URL = "https://github.com/Michele64/FreeStickyNotes/releases/latest"
 RELEASES_API = os.environ.get("FSN_RELEASE_API") or "https://api.github.com/repos/Michele64/FreeStickyNotes/releases?per_page=30"
 
@@ -403,16 +445,26 @@ class Backend(QObject):
     updateInfo = Signal(str, bool, str)            # neueste Version, ist neuer als die laufende, Fehlertext
 
     updateAvailable = Signal(str)                  # nur von der automatischen Prüfung: neue Version, noch nicht gemeldet
+    updateClicked = Signal()                       # Klick auf die Benachrichtigung (aus dem Hintergrund-Thread)
+    updateFailed = Signal(str)                     # Update-Skript endete mit Fehler: letzte Zeilen des Protokolls
 
-    def setup_auto_update(self, cfg, tray, cat, save):
-        """Automatische Prüfung: 45 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
+    def setup_auto_update(self, cfg, tray, cat, save, tray_action=None, show_about=None):
+        """Automatische Prüfung: 15 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
         self._cfg, self._tray, self._cat, self._save, self._pending = cfg, tray, cat, save, None
+        self._tray_action, self._show_about = tray_action, show_about
+        self._upd_state, self._upd_latest = "unknown", ""      # unknown | newer | current | failed (für den Tray-Eintrag)
+        self._refresh_tray_action()
+        if tray_action is not None:
+            tray_action.triggered.connect(self._tray_action_clicked)
+        self.updateInfo.connect(self._on_update_info)
+        self.updateFailed.connect(self._on_update_failed)
         self._notified = set()                     # pro Programmstart wird jede Version einmal gemeldet (nach einem Neustart wieder)
         self.updateAvailable.connect(self._notify_update)
+        self.updateClicked.connect(self._message_clicked)
         tray.messageClicked.connect(self._message_clicked)
         self._first = QTimer(self)
         self._first.setSingleShot(True)
-        self._first.setInterval(int(os.environ.get("FSN_UPDATE_DELAY", "45000")))
+        self._first.setInterval(int(os.environ.get("FSN_UPDATE_DELAY", "15000")))
         self._first.timeout.connect(self.auto_check)
         self._first.start()
         self._again = QTimer(self)
@@ -420,31 +472,84 @@ class Backend(QObject):
         self._again.timeout.connect(self.auto_check)
         self._again.start()
 
-    def auto_check(self):
-        if not self._cfg.value("autoUpdateCheck"):
+    def auto_check(self, retries=0):
+        if retries == 0 and not self._cfg.value("autoUpdateCheck"):
             return
         def work():
             try:
                 latest = latest_qt_release()
-                if latest and _vtuple(latest) > _vtuple(APP_VERSION) and latest not in self._notified:
+                if not latest:
+                    self.updateInfo.emit("", False, "no release")
+                    return
+                newer = _vtuple(latest) > _vtuple(APP_VERSION)
+                self.updateInfo.emit(latest, newer, "")
+                if newer and latest not in self._notified:
                     self.updateAvailable.emit(latest)
             except Exception as e:
                 print("Update-Prüfung:", e)
+                if retries < 3:                     # noch kein Netz (Autostart)? nach 60 s erneut versuchen
+                    t = threading.Timer(60, self.auto_check, args=(retries + 1,))
+                    t.daemon = True
+                    t.start()
         threading.Thread(target=work, daemon=True).start()
+
+    def _refresh_tray_action(self):
+        a = self._tray_action
+        if a is None:
+            return
+        st, v = self._upd_state, self._upd_latest
+        if st == "newer":
+            a.setText(tr(self._cat, "Update available: version %1 – install now").replace("%1", v))
+        elif st == "current":
+            a.setText(tr(self._cat, "Up to date – version %1").replace("%1", APP_VERSION))
+        elif st == "failed":
+            a.setText(tr(self._cat, "Update failed – try again"))
+        else:
+            a.setText(tr(self._cat, "Check for updates …"))
+
+    @Slot(str, bool, str)
+    def _on_update_info(self, latest, newer, error):
+        if self._upd_state == "running":
+            return
+        self._upd_state, self._upd_latest = ("unknown", "") if error else (("newer" if newer else "current"), latest)
+        self._refresh_tray_action()
+
+    @Slot(str)
+    def _on_update_failed(self, tail):
+        self._upd_state = "failed"
+        self._refresh_tray_action()
+        self._show_message(tr(self._cat, "Update failed"), tr(self._cat, "Details: %1").replace("%1", "/tmp/fsn-update.log") + ("\n" + tail if tail else ""))
+
+    @Slot()
+    def _tray_action_clicked(self):
+        if self._upd_state in ("newer", "failed"):
+            self._upd_state = "running"
+            self.startUpdate()
+        elif self._show_about:
+            self._show_about()                      # Über-Seite: sie prüft beim Öffnen selbst
+
+    def _show_message(self, title, text, action=False):
+        """Zeigt eine Meldung: direkt über den Benachrichtigungsdienst, sonst Tray-Meldung, sonst notify-send."""
+        if not WIN and sys.platform != "darwin" and desktop_notify(title, text, tr(self._cat, "Install now") if action else "", self.updateClicked.emit if action else (lambda: None)):
+            return
+        if self._tray.isVisible() and QSystemTrayIcon.supportsMessages():
+            self._tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 20000)
+        elif not WIN and shutil.which("notify-send"):
+            subprocess.Popen(["notify-send", "-i", "org.chesi.freenotes", title, text], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            print("Update-Meldung: keine Möglichkeit, eine Benachrichtigung anzuzeigen")
 
     @Slot(str)
     def _notify_update(self, latest):
         self._notified.add(latest)
         title = tr(self._cat, "Free Sticky Notes")
-        text = tr(self._cat, "Version %1 is available.").replace("%1", latest) + " " + tr(self._cat, "Click to install.")
-        print("Update-Meldung:", text)
-        self._pending = latest
-        if self._tray.isVisible() and QSystemTrayIcon.supportsMessages():
-            self._tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 20000)
-        elif not WIN and shutil.which("notify-send"):          # Rückfall: Systemabschnitt ohne Meldungen (z. B. manche Xfce-/Dock-Konfigurationen)
-            subprocess.Popen(["notify-send", "-i", "org.chesi.freenotes", title, text], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if latest == "test":                        # --notify-test: Diagnose, ein Klick tut nichts
+            text, self._pending = "Test", None
         else:
-            print("Update-Meldung: keine Möglichkeit, eine Benachrichtigung anzuzeigen")
+            text = tr(self._cat, "Version %1 is available.").replace("%1", latest) + " " + tr(self._cat, "Click to install.")
+            self._pending = latest
+        print("Update-Meldung:", text)
+        self._show_message(title, text, action=True)
 
     @Slot()
     def _message_clicked(self):
@@ -471,6 +576,7 @@ class Backend(QObject):
         """Startet update.sh --download qt (Windows: update_win.ps1 -Silent) losgelöst von der App (sie wird dabei beendet und neu gestartet).
         Gibt False zurück, wenn das nicht geht (Skript fehlt) - dann wird die Release-Seite im Browser geöffnet."""
         script = HERE / ("update_win.ps1" if WIN else "update.sh")
+        print("Update: starte", script)
         if not script.exists():
             from PySide6.QtGui import QDesktopServices
             QDesktopServices.openUrl(QUrl(RELEASES_URL))
@@ -486,8 +592,18 @@ class Backend(QObject):
                 return False
         try:
             log = open("/tmp/fsn-update.log", "w")
-            subprocess.Popen(["bash", str(script), "--download", "qt"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                             start_new_session=True, close_fds=True)
+            proc = subprocess.Popen(["bash", str(script), "--download", "qt"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                    start_new_session=True, close_fds=True)
+            def watch():                    # bei Erfolg beendet der Installer die App; kommt das Skript mit Fehler zurück, wird das gemeldet
+                rc = proc.wait()
+                if rc != 0:
+                    try:
+                        lines = [l.strip() for l in open("/tmp/fsn-update.log", errors="replace").read().splitlines() if l.strip()]
+                        tail = lines[-1] if lines else ""
+                    except Exception:
+                        tail = ""
+                    self.updateFailed.emit(tail)
+            threading.Thread(target=watch, daemon=True).start()
             return True
         except Exception as e:
             print("Update:", e)
@@ -622,6 +738,8 @@ def main():
     tray = QSystemTrayIcon(icon, app)
     tray.setToolTip("%s %s" % (tr(cat, "Free Sticky Notes"), APP_VERSION))
     menu = QMenu()
+    upd_action = menu.addAction(tr(cat, "Check for updates …"))
+    menu.addSeparator()
     menu.addAction(tr(cat, "New note")).triggered.connect(lambda: call("trayNew"))
     menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))
     menu.addAction(tr(cat, "Reset note positions")).triggered.connect(lambda: call("trayReset"))
@@ -632,7 +750,14 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
-    backend.setup_auto_update(cfg, tray, cat, save_conf)
+    def show_about():
+        settings_win.setProperty("visible", True)
+        QMetaObject.invokeMethod(settings_win, "showAbout")
+        if hasattr(settings_win, "raise_"):
+            settings_win.raise_()
+    backend.setup_auto_update(cfg, tray, cat, save_conf, upd_action, show_about)
+    if "--notify-test" in sys.argv:                  # Testhilfe: zeigt sofort eine Test-Benachrichtigung (Ausgabe im Terminal)
+        QTimer.singleShot(1500, lambda: backend.updateAvailable.emit("test"))
 
     # Testhilfe: --screenshot DATEI speichert nach 2 s ein Bild des ersten Notizfensters und beendet das Programm
     if "--screenshot" in sys.argv:
@@ -641,6 +766,10 @@ def main():
             from PySide6.QtGui import QGuiApplication
             wins = [w for w in QGuiApplication.allWindows() if w.property("noteId")]
             print("Notizfenster:", len(wins))
+            print("Tray-Eintrag:", upd_action.text())
+            if os.environ.get("FSN_TEST_TRAYCLICK"):                 # Testhilfe: Klick auf den Tray-Eintrag, danach erneut ausgeben
+                upd_action.trigger()
+                QTimer.singleShot(1500, lambda: print("Tray-Eintrag nach Klick:", upd_action.text()))
             if wins:
                 wins[0].screen().grabWindow(wins[0].winId()).save(out)
             settings_win.setProperty("visible", True)
@@ -649,7 +778,7 @@ def main():
             def shot2():
                 settings_win.screen().grabWindow(settings_win.winId()).save(out.replace(".png", "_settings.png"))
                 app.quit()
-            QTimer.singleShot(800, shot2)
+            QTimer.singleShot(6000 if os.environ.get("FSN_TEST_TRAYCLICK") else 800, shot2)
         QTimer.singleShot(2500, shot)
 
     app.aboutToQuit.connect(lambda: (save_conf(), lock.unlock()))

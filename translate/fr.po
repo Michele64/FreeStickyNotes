@@ -158,6 +158,27 @@ msgstr "La version %1 est disponible."
 msgid "Click to install."
 msgstr "Cliquez pour installer."
 
+msgid "Update available: version %1 – install now"
+msgstr "Mise à jour disponible : version %1 – installer maintenant"
+
+msgid "Up to date – version %1"
+msgstr "À jour – version %1"
+
+msgid "Check for updates …"
+msgstr "Rechercher des mises à jour …"
+
+msgid "Update failed – try again"
+msgstr "Échec de la mise à jour – réessayer"
+
+msgid "Update failed"
+msgstr "Échec de la mise à jour"
+
+msgid "Details: %1"
+msgstr "Détails : %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "Échec de la mise à jour (détails : /tmp/fsn-update.log) – réessayer"
+
 msgid "Install now"
 msgstr "Installer maintenant"
 

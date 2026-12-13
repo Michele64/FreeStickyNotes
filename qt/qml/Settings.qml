@@ -187,13 +187,14 @@ QQC2.ApplicationWindow {
                 QQC2.Label { text: T.i18n("Updates:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label {
                     id: updLabel
-                    // state: checking | newer | current | error | running
+                    // state: checking | newer | current | error | running | failed
                     property string state: "checking"
                     property string latest: ""
                     textFormat: Text.StyledText
                     linkColor: "#2980b9"
                     text: state === "checking" ? T.i18n("Checking for updates …")
                         : state === "running" ? T.i18n("Downloading and installing … the app restarts afterwards.")
+                        : state === "failed" ? "<a href='install'>" + T.i18n("Update failed (details: /tmp/fsn-update.log) – try again") + "</a>"
                         : state === "newer" ? "<a href='install'>" + T.i18n("Version %1 available – install now", latest) + "</a>"
                         : state === "current" ? T.i18n("Latest version already installed")
                         : "<a href='releases'>" + T.i18n("Update check failed – open releases page") + "</a>"
@@ -214,6 +215,10 @@ QQC2.ApplicationWindow {
                             updLabel.latest = latest;
                             updLabel.state = error !== "" ? "error" : (newer ? "newer" : "current");
                         }
+                    }
+                    Connections {
+                        target: backend
+                        function onUpdateFailed(tail) { updLabel.state = "failed"; }
                     }
                     Connections {
                         target: win

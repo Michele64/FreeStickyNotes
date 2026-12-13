@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.16.1
+**Version:** 1.17.0
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.17.0** – Tray-Menü: oberster Eintrag zeigt den Update-Stand – „Update verfügbar: Version X – jetzt installieren“ (Klick startet das Update), „Aktuell – Version X“ (Klick öffnet die Seite „Über“) bzw. „Nach Updates suchen …“. Scheitert das Update-Skript, erscheint eine Meldung mit den Details (Log: /tmp/fsn-update.log), der Tray-Eintrag wechselt zu „Update fehlgeschlagen – erneut versuchen“ und die Seite „Über“ zeigt den Fehler samt Link zum erneuten Versuch (bisher blieb nach einem Fehler einfach nichts passiert). Die automatische Prüfung startet 15 s statt 45 s nach dem Start, meldet ihr Ergebnis auch an Tray und „Über“ und versucht es bei fehlendem Netz (Autostart) bis zu dreimal im Minutenabstand erneut. `update.sh`: ungültiges ZIP wird erkannt und gemeldet. Übersetzungen de/da/it/fr.
+- **1.16.2** – Update-Benachrichtigung unter Linux direkt über den Benachrichtigungsdienst (`org.freedesktop.Notifications` per `gdbus`), unabhängig davon, ob der Systemabschnitt Meldungen anzeigen kann (Xfce, Plank); mit Schaltfläche „Jetzt installieren“, ein Klick darauf startet das Update. Rückfall: Meldung am Symbol im Systemabschnitt bzw. `notify-send`. Neue Testhilfe: `freenotes-qt --notify-test` zeigt sofort eine Test-Benachrichtigung (Ausgabe im Terminal).
 - **1.16.1** – Update-Meldung: jede neue Version wird einmal pro Programmstart gemeldet (nach einem Neustart der App wieder), statt nur ein einziges Mal. Rückfall auf `notify-send`, wenn der Systemabschnitt keine Meldungen anzeigt; Meldung im Terminal sichtbar (`Update-Meldung: …`).
 - **1.16.0** – Windows: `update_win.bat` / `update_win.ps1` (Update per Doppelklick; `-Check`, `-Force`, `-Silent`): sucht das neueste Release (Tag `qt-vX.Y.Z`), lädt das ZIP in den Temp-Ordner, entpackt es und führt dessen `install_win.ps1` aus; arbeitet mit einer Kopie im Temp-Ordner, weil der Installer das Skript im App-Ordner ersetzt. Die App startet es bei „Version X verfügbar – jetzt installieren“ und bei Klick auf die Update-Meldung lautlos (`-Silent`, Protokoll `%TEMP%\fsn-update.log`, Fehler als Meldungsfenster). `install_win.ps1` installiert `update_win.ps1` in den App-Ordner. Ungetestet unter echtem Windows.
 - **1.15.0** – Automatische Update-Prüfung mit Benachrichtigung: 45 s nach dem Start und danach alle 12 Stunden, Meldung über das Symbol im Systemabschnitt („Version X ist verfügbar. Zum Installieren klicken.“), Klick darauf startet das Update; jede Version nur einmal. Abschaltbar in den Einstellungen (Allgemein → Updates). Übersetzungen de/da/it/fr.

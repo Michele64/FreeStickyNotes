@@ -106,7 +106,7 @@ if [[ $DOWNLOAD -eq 1 ]]; then
         if command -v curl >/dev/null; then curl -fL --progress-bar -o "$TMP/release.zip" "$URL" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }
         else python3 -c "import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])" "$URL" "$TMP/release.zip" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }; fi
         echo "[3/4] Entpacken"
-        python3 -m zipfile -e "$TMP/release.zip" "$TMP/x" >/dev/null
+        python3 -m zipfile -e "$TMP/release.zip" "$TMP/x" >/dev/null 2>&1 || { echo "Entpacken fehlgeschlagen (kein gültiges ZIP)." >&2; rm -rf "$TMP"; FAILED=1; continue; }
         echo "[4/4] Installieren"
         if [[ "$C" == "qt" ]]; then
             if [[ "$(uname)" == "Darwin" ]]; then ( cd "$TMP/x/FreeStickyNotes-Qt/qt" && bash install_mac.sh ) || FAILED=1

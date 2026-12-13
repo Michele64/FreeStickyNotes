@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.24.0
+ * Version 1.25.0
  */
 import QtQuick
 import QtQuick.Shapes

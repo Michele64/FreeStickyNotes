@@ -181,6 +181,13 @@ QQC2.ApplicationWindow {
                 Layout.alignment: Qt.AlignHCenter
                 QQC2.Label { text: T.i18n("Website:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label { text: "<a href='https://chesi.net'>https://chesi.net</a>"; onLinkActivated: link => Qt.openUrlExternally(link); linkColor: "#2980b9" }
+                QQC2.Label { text: T.i18n("Updates:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
+                QQC2.Label {
+                    text: "<a href='https://github.com/Michele64/FreeStickyNotes/releases/latest'>" + T.i18n("Check for a new version") + "</a>"
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    linkColor: "#2980b9"
+                    HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                }
                 QQC2.Label { text: T.i18n("License:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label { text: "GPL-3.0+" }
                 QQC2.Label { text: T.i18n("Author:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }

@@ -1,7 +1,7 @@
-# Free Sticky Notes fr translation, version 1.24.0
+# Free Sticky Notes fr translation, version 1.25.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.24.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.25.0\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -145,6 +145,12 @@ msgstr "À propos"
 
 msgid "Freely movable sticky notes for the desktop"
 msgstr "Notes autocollantes librement déplaçables pour le bureau"
+
+msgid "Updates:"
+msgstr "Mises à jour :"
+
+msgid "Check for a new version"
+msgstr "Rechercher une nouvelle version"
 
 msgid "Website:"
 msgstr "Site web :"

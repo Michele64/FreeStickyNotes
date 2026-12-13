@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.24.0
+**Version:** 1.25.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.24.0.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.25.0.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -93,7 +93,7 @@ Quellen und Build-Skript: `translate/` (`python3 build_translations.py`).
 Weitere Details: `freenotes.md`
 
 
-## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.24.0)
+## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.25.0)
 
 Dateien und Netzwerk-Links (smb://, sftp:// …), die in eine Notiz gezogen werden, erscheinen als Link mit einem Symbol je nach Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar:
 

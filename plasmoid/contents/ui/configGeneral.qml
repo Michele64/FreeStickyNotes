@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.24.0)
+// Free Sticky Notes – Einstellungsdialog (Version 1.25.0)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -276,6 +276,20 @@ KCM.SimpleKCM {
             text: i18n("Export all notes …")
             onClicked: saveDialog.open()
         }
+        Kirigami.Separator {
+            Kirigami.FormData.isSection: true
+            Kirigami.FormData.label: i18n("About")
+        }
+
+        QQC2.Label {
+            Kirigami.FormData.label: i18n("Updates:")
+            text: "<a href='%1'>%2</a>".arg("https://github.com/Michele64/FreeStickyNotes/releases/latest").arg(i18n("Check for a new version"))
+            textFormat: Text.StyledText
+            linkColor: Kirigami.Theme.linkColor
+            onLinkActivated: link => Qt.openUrlExternally(link)
+            HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        }
+
         QQC2.Label {
             visible: page.exportStatus !== ""
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22

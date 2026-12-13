@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.24.0
+Version 1.25.0
 """
 import os
 import struct
@@ -68,6 +68,8 @@ SINGULAR = {
     'Show or hide notes': {'de': 'Notizen ein-/ausblenden', 'da': 'Vis eller skjul noter', 'it': 'Mostra o nascondi le note', 'fr': 'Afficher ou masquer les notes'},
     'About': {'de': 'Über', 'da': 'Om', 'it': 'Informazioni', 'fr': 'À propos'},
     'Freely movable sticky notes for the desktop': {'de': 'Frei verschiebbare Haftnotizen für den Desktop', 'da': 'Frit flytbare klistermærker til skrivebordet', 'it': 'Note adesive liberamente spostabili per il desktop', 'fr': 'Notes autocollantes librement déplaçables pour le bureau'},
+    'Updates:': {'de': 'Updates:', 'da': 'Opdateringer:', 'it': 'Aggiornamenti:', 'fr': 'Mises à jour :'},
+    'Check for a new version': {'de': 'Nach neuer Version suchen', 'da': 'Søg efter ny version', 'it': 'Cerca una nuova versione', 'fr': 'Rechercher une nouvelle version'},
     'Website:': {'de': 'Webseite:', 'da': 'Websted:', 'it': 'Sito web:', 'fr': 'Site web :'},
     'License:': {'de': 'Lizenz:', 'da': 'Licens:', 'it': 'Licenza:', 'fr': 'Licence :'},
     'Author:': {'de': 'Autor:', 'da': 'Forfatter:', 'it': 'Autore:', 'fr': 'Auteur :'},
@@ -131,9 +133,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.24.0",
+        f"# Free Sticky Notes {lang} translation, version 1.25.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.24.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.25.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -183,7 +185,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.24.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.25.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

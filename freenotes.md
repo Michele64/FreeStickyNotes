@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.24.0
+**Version:** 1.25.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.25.0** – Update-Link: in den Widget-Einstellungen neuer Abschnitt „Über“ mit Link „Nach neuer Version suchen“ (GitHub-Releases). Übersetzungen de/da/it/fr.
 - **1.24.0** (Repository) – `update.sh`: lokale Installation aktualisieren (git pull, Versionsvergleich installiert/Repository, installiert nur Geändertes neu; `--check`, `--force`, `--no-pull`, `--no-restart`).
 - **1.24.0** (Repository) – GitHub-Vorbereitung: `LICENSE` (GPL-3.0), `.gitignore`, `release.sh` (Commit, Push, Releases; liest Versionen nur aus), README-Abschnitt „Entwicklung und Veröffentlichung“.
 - **1.24.0** – Markierten Text per Drag & Drop kopieren: die Markierung anfassen und in eine andere Notiz oder ein anderes Programm ziehen (nur Kopie; Text und HTML, ohne Datei-Symbole). Von außen auf eine Notiz gezogener Text wird an der Einfügemarke eingefügt. Ein einfacher Klick in die Markierung hebt sie weiterhin auf.

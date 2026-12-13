@@ -129,6 +129,15 @@ Neben den Notizen (`notes.json`) werden auch die Einstellungen in `~/.local/shar
 
 Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`).
 
+## Lokale Installation aktualisieren
+
+```bash
+./update.sh --check    # installierte Versionen und Repository-Stand anzeigen
+./update.sh            # git pull, dann Plasmoid und/oder Qt-App neu installieren (nur was installiert ist und sich geändert hat)
+```
+
+Weitere Optionen: `plasmoid` / `qt` (nur eines), `--force` (auch bei gleicher Version), `--no-pull` (ohne Git, z. B. aus entpacktem ZIP), `--no-restart` (Plasma-Shell nicht neu starten). Unter Windows `qt\install_win.bat` erneut ausführen.
+
 ## Lizenz
 
 GPL-3.0-or-later, siehe [LICENSE](LICENSE).

@@ -120,6 +120,7 @@ def make_main():
     s = s.replace('import "md.js" as MD', 'import "md.js" as MD\nimport "tr.js" as T')
     s = s.replace("PlasmoidItem {", "Item {\n    width: 0\n    height: 0", 1)
     s = s.replace("Plasmoid.configuration", "cfg")
+    s = s.replace("    UpdateNotifier { appVersion: root.appVersion }   // nur Plasmoid (make_qt entfernt die Zeile)\n", "")
     for line in ('    Plasmoid.icon: "org.chesi.freenotes"\n',
                  "    Plasmoid.status: PlasmaCore.Types.ActiveStatus   // im Systemabschnitt immer sichtbar\n",
                  "    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground | PlasmaCore.Types.ConfigurableBackground\n",

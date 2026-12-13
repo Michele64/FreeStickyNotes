@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.26.0
+Version 1.27.0
 """
 import os
 import struct
@@ -69,6 +69,11 @@ SINGULAR = {
     'About': {'de': 'Über', 'da': 'Om', 'it': 'Informazioni', 'fr': 'À propos'},
     'Freely movable sticky notes for the desktop': {'de': 'Frei verschiebbare Haftnotizen für den Desktop', 'da': 'Frit flytbare klistermærker til skrivebordet', 'it': 'Note adesive liberamente spostabili per il desktop', 'fr': 'Notes autocollantes librement déplaçables pour le bureau'},
     'Updates:': {'de': 'Updates:', 'da': 'Opdateringer:', 'it': 'Aggiornamenti:', 'fr': 'Mises à jour :'},
+    'Check for updates automatically': {'de': 'Automatisch nach Updates suchen', 'da': 'Søg automatisk efter opdateringer', 'it': 'Cerca automaticamente gli aggiornamenti', 'fr': 'Rechercher automatiquement les mises à jour'},
+    'Version %1 is available.': {'de': 'Version %1 ist verfügbar.', 'da': 'Version %1 er tilgængelig.', 'it': 'La versione %1 è disponibile.', 'fr': 'La version %1 est disponible.'},
+    'Click to install.': {'de': 'Zum Installieren klicken.', 'da': 'Klik for at installere.', 'it': 'Fai clic per installare.', 'fr': 'Cliquez pour installer.'},
+    'Install now': {'de': 'Jetzt installieren', 'da': 'Installér nu', 'it': 'Installa ora', 'fr': 'Installer maintenant'},
+    'Settings → About → Update': {'de': 'Einstellungen → Über → Update', 'da': 'Indstillinger → Om → Opdatering', 'it': 'Impostazioni → Informazioni → Aggiornamento', 'fr': 'Paramètres → À propos → Mise à jour'},
     'Checking for updates …': {'de': 'Suche nach Updates …', 'da': 'Søger efter opdateringer …', 'it': 'Ricerca aggiornamenti …', 'fr': 'Recherche de mises à jour …'},
     'Version %1 available – install now': {'de': 'Version %1 verfügbar – jetzt installieren', 'da': 'Version %1 tilgængelig – installér nu', 'it': 'Versione %1 disponibile – installa ora', 'fr': 'Version %1 disponible – installer maintenant'},
     'Latest version already installed': {'de': 'Neueste Version bereits installiert', 'da': 'Nyeste version er allerede installeret', 'it': 'Ultima versione già installata', 'fr': 'Dernière version déjà installée'},
@@ -138,9 +143,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.26.0",
+        f"# Free Sticky Notes {lang} translation, version 1.27.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.26.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.27.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -190,7 +195,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.26.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.27.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

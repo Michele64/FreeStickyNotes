@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.26.0
+ * Version 1.27.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.26.0"
+    readonly property string appVersion: "1.27.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -189,6 +189,7 @@ PlasmoidItem {
         readPositions();
         pendingPinTimer.restart();      // Rückfall, falls das Lesen nicht antwortet
     }
+    UpdateNotifier { appVersion: root.appVersion }   // nur Plasmoid (make_qt entfernt die Zeile)
     Timer { id: pendingPinTimer; interval: 4000; onTriggered: root.flushPendingPins() }
     function flushPendingPins() {
         var ids = pendingPins;

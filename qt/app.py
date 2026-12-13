@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.14.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.15.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.14.0"
+APP_VERSION = "1.15.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -402,6 +402,51 @@ class Backend(QObject):
 
     updateInfo = Signal(str, bool, str)            # neueste Version, ist neuer als die laufende, Fehlertext
 
+    updateAvailable = Signal(str)                  # nur von der automatischen Prüfung: neue Version, noch nicht gemeldet
+
+    def setup_auto_update(self, cfg, tray, cat, save):
+        """Automatische Prüfung: 45 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
+        self._cfg, self._tray, self._cat, self._save, self._pending = cfg, tray, cat, save, None
+        self.updateAvailable.connect(self._notify_update)
+        tray.messageClicked.connect(self._message_clicked)
+        self._first = QTimer(self)
+        self._first.setSingleShot(True)
+        self._first.setInterval(int(os.environ.get("FSN_UPDATE_DELAY", "45000")))
+        self._first.timeout.connect(self.auto_check)
+        self._first.start()
+        self._again = QTimer(self)
+        self._again.setInterval(12 * 3600 * 1000)
+        self._again.timeout.connect(self.auto_check)
+        self._again.start()
+
+    def auto_check(self):
+        if not self._cfg.value("autoUpdateCheck"):
+            return
+        def work():
+            try:
+                latest = latest_qt_release()
+                if latest and _vtuple(latest) > _vtuple(APP_VERSION) and latest != self._cfg.value("lastUpdateNotified"):
+                    self.updateAvailable.emit(latest)
+            except Exception as e:
+                print("Update-Prüfung:", e)
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot(str)
+    def _notify_update(self, latest):
+        self._cfg.insert("lastUpdateNotified", latest)
+        self._save()
+        title = tr(self._cat, "Free Sticky Notes")
+        text = tr(self._cat, "Version %1 is available.").replace("%1", latest) + " " + tr(self._cat, "Click to install.")
+        print("Update-Meldung:", text)
+        self._pending = latest
+        self._tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 20000)
+
+    @Slot()
+    def _message_clicked(self):
+        if self._pending:
+            self._pending = None
+            self.startUpdate()
+
     @Slot()
     def checkUpdate(self):
         """Fragt im Hintergrund GitHub nach der neuesten Version (Ergebnis: Signal updateInfo)."""
@@ -573,6 +618,7 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
+    backend.setup_auto_update(cfg, tray, cat, save_conf)
 
     # Testhilfe: --screenshot DATEI speichert nach 2 s ein Bild des ersten Notizfensters und beendet das Programm
     if "--screenshot" in sys.argv:

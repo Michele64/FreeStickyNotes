@@ -152,6 +152,9 @@ QQC2.ApplicationWindow {
                 Connections { target: win; function onVisibleChanged() { if (win.visible) autoCheck.checked = backend.autostartEnabled() } }
             }
 
+            QQC2.Label { text: T.i18n("Updates:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox { text: T.i18n("Check for updates automatically"); checked: cfg.autoUpdateCheck; onToggled: win.setv("autoUpdateCheck", checked) }
+
             Item { Layout.columnSpan: 2; height: 8 }
             QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
         }

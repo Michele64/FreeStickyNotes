@@ -1,7 +1,7 @@
-# Free Sticky Notes it translation, version 1.26.0
+# Free Sticky Notes it translation, version 1.27.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.26.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.27.0\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -148,6 +148,21 @@ msgstr "Note adesive liberamente spostabili per il desktop"
 
 msgid "Updates:"
 msgstr "Aggiornamenti:"
+
+msgid "Check for updates automatically"
+msgstr "Cerca automaticamente gli aggiornamenti"
+
+msgid "Version %1 is available."
+msgstr "La versione %1 è disponibile."
+
+msgid "Click to install."
+msgstr "Fai clic per installare."
+
+msgid "Install now"
+msgstr "Installa ora"
+
+msgid "Settings → About → Update"
+msgstr "Impostazioni → Informazioni → Aggiornamento"
 
 msgid "Checking for updates …"
 msgstr "Ricerca aggiornamenti …"

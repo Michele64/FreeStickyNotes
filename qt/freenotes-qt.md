@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.14.0
+**Version:** 1.15.0
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.15.0** – Automatische Update-Prüfung mit Benachrichtigung: 45 s nach dem Start und danach alle 12 Stunden, Meldung über das Symbol im Systemabschnitt („Version X ist verfügbar. Zum Installieren klicken.“), Klick darauf startet das Update; jede Version nur einmal. Abschaltbar in den Einstellungen (Allgemein → Updates). Übersetzungen de/da/it/fr.
 - **1.14.0** – Update direkt aus der Seite „Über“: zeigt „Version X verfügbar – jetzt installieren“ bzw. „Neueste Version bereits installiert“ (GitHub-Releases, Tag `qt-vX.Y.Z`); Klick lädt das ZIP nach /tmp und führt `update.sh --download qt` aus, die App wird dabei beendet und neu gestartet (Log: /tmp/fsn-update.log). Unter Windows öffnet der Link die Release-Seite. Installer legen `update.sh` neben die App.
 - **1.13.0** – Seite „Über“: Zeile „Updates:“ mit Link „Nach neuer Version suchen“ (GitHub-Releases). Übersetzungen de/da/it/fr.
 - **1.12.1** – AppImage-Variante wieder entfernt (`build_appimage.sh`, AppImage-Autostart), damit die Installation auf allen Systemen gleich bleibt: `install.sh` (Linux), `install_mac.sh` (macOS), `install_win.bat` (Windows).

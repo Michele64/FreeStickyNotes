@@ -1,0 +1,78 @@
+# Free Sticky Notes (Qt) – Version 1.11.0
+
+Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
+Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
+Links/Dateien, Drag & Drop zwischen Notizen, Farben, Schatten, umgeklappte Ecke, Nadel mit drei Zuständen.
+
+## Installation
+
+```
+cd FreeStickyNotes-Qt/qt
+./install.sh               # installieren/aktualisieren (eine laufende App wird beendet und neu gestartet)
+./install.sh --autostart   # zusätzlich beim Anmelden starten (geht auch später im Einstellungsfenster: "Autostart")
+./install.sh --remove      # deinstallieren (Notizen bleiben erhalten)
+```
+
+Fehlt PySide6, legt das Skript einmalig eine eigene Python-Umgebung an (`pip install PySide6`, braucht Internet).
+Alternativ per Paketmanager (Ubuntu/Debian): `sudo apt install python3-pyside6.qtquick python3-pyside6.qtwidgets python3-pyside6.qtmultimedia python3-pyside6.qtqml`
+plus `qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-window qml6-module-qtmultimedia`.
+
+Start: `freenotes-qt` oder Anwendungsmenü „Freie Haftnotizen“. Symbol im Systemabschnitt: Klick = Notizen ein-/ausblenden,
+Rechtsklick = Menü (Neue Notiz, Einstellungen, Beenden). Unter GNOME braucht das Symbol die Erweiterung „AppIndicator“.
+
+## Daten
+
+`~/.local/share/freenotes-qt/` – `notes.json` (Notizen, mit Vorgängerkopie), `config.json` (Einstellungen), `images/`.
+Getrennt vom Plasma-Widget (`~/.local/share/freenotes/`), beide können nebeneinander laufen.
+
+## Bedienung
+
+* Nadel anklicken: lose ↔ gepinnt (hinter anderen Fenstern, nicht verschiebbar). Modifikator (Standard Strg) + Klick: immer im Vordergrund.
+* Rechtsklick in der Notiz: Menü (Formatierung, Farben, Schriftgröße, Löschen …).
+* Bilder, Links und Dateien lassen sich in andere Notizen ziehen; Audio-Player mit Strg+Ziehen.
+* Markierter Text lässt sich per Drag & Drop kopieren (in andere Notizen oder Programme); Text von außen wird an der Einfügemarke eingefügt.
+
+## Hinweise zu Desktops
+
+* **Xfce / X11:** alles funktioniert (Positionen, Pinnen, immer im Vordergrund, kein Taskleisteneintrag). Für den Schatten muss der Xfce-Compositor aktiv sein (Einstellungen → Fenstermanager-Feinabstimmung → Compositor).
+* **GNOME / Wayland:** Wayland erlaubt Programmen keine festen Fensterpositionen und kein „immer oben/unten“. Notizen öffnen dort an einer vom System gewählten Stelle und merken sich ihre Position nicht; Pinnen/Vordergrund hat keine Wirkung. Verschieben mit der Maus funktioniert.
+* **KDE:** läuft ebenfalls, dort ist das Plasma-Widget die bessere Wahl (Positionen, Pinnen).
+
+## Entwicklung
+
+Die QML-Dateien `NoteDialog.qml`, `AudioPlayer.qml`, `main.qml` und `md.js` in `qml/` werden aus dem Plasmoid-Code erzeugt:
+`python3 tools/make_qt.py` (im Projektordner). Handgeschrieben sind `app.py`, `qml/Settings.qml`, `qml/ExecSource.qml`, `qml/Init.qml`, `qml/tr.js`.
+Test ohne Bildschirm: `QT_QPA_PLATFORM=offscreen python3 app.py --screenshot /tmp/note.png`.
+
+## Dateisymbole (ab 1.8.0)
+
+Dateien in Notizen erhalten ein Symbol je Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar: **Systemsymbole** (aus dem Symbolthema des Desktops; Standard) oder **Textsymbole** (▶ ▤ ☰ … ohne Symbolthema). Das Thema wird automatisch erkannt (gsettings, xfconf, KDE); mit `FSN_ICON_THEME=<Name>` lässt es sich vorgeben.
+
+## Windows (ab 1.9.0, ungetestet auf echter Hardware)
+
+Voraussetzung: Python 3.10 oder neuer (python.org mit Haken bei „Add python.exe to PATH“, oder `winget install Python.Python.3.12`) und Internet für die einmalige PySide6-Installation (ca. 300 MB).
+
+```
+FreeStickyNotes-Qt\qt\install_win.bat              (Doppelklick, installiert/aktualisiert)
+FreeStickyNotes-Qt\qt\install_win.bat -Autostart   (zusätzlich beim Anmelden starten)
+FreeStickyNotes-Qt\qt\install_win.bat -Remove      (deinstallieren, Notizen bleiben)
+```
+
+Das Skript legt `%LOCALAPPDATA%\freenotes-qt-app` (mit eigener Python-Umgebung) und einen Startmenü-Eintrag „Freie Haftnotizen“ an und startet die App. Das Symbol erscheint im Infobereich der Taskleiste (ggf. unter dem Pfeil „^“): Klick = Notizen ein-/ausblenden, Rechtsklick = Menü. Beim Update wird die laufende App beendet und neu gestartet. Notizen liegen in `%USERPROFILE%\.local\share\freenotes-qt`.
+
+Anpassungen für Windows: Es gibt keine Unix-Shell, deshalb führt das Programm seine internen Befehle (Notizen sichern, Bild aus der Zwischenablage einfügen, Bild kopieren) selbst aus. Dateisymbole kommen vom Explorer (Einstellung „Dateisymbole“). Bekannte Unterschiede: „Gepinnt“ (hinter allen Fenstern) lässt sich unter Windows nur näherungsweise umsetzen und verschwindet bei „Desktop anzeigen“ (Win+D); die Textmaske an der Papierecke braucht GPU-Rendering.
+
+## macOS (ab 1.8.0, ungetestet auf echter Hardware)
+
+Voraussetzung: Python 3.10 oder neuer (`brew install python` oder python.org) und Internet für die einmalige PySide6-Installation.
+
+```
+cd FreeStickyNotes-Qt/qt
+bash install_mac.sh              # installieren/aktualisieren (laufende App wird beendet und neu gestartet)
+bash install_mac.sh --autostart  # zusätzlich beim Anmelden starten
+bash install_mac.sh --remove     # deinstallieren (Notizen bleiben)
+```
+
+Es entsteht `~/Applications/Freie Haftnotizen.app` (ohne Dock-Symbol; Symbol in der Menüleiste: Klick = ein-/ausblenden, Rechtsklick = Menü). Notizen liegen weiter in `~/.local/share/freenotes-qt`.
+
+Anpassungen für macOS: Dateisymbole kommen vom Finder (Einstellung „Dateisymbole“), Bilder aus der Zwischenablage werden per AppleScript gelesen (Bildschirmfoto mit Strg+Cmd+Umschalt+4 und dann in die Notiz einfügen), `base64` wird durch einen kleinen Ersatz (`macos/bin/base64`) ergänzt, Notizfenster sind normale rahmenlose Fenster statt „Tool“-Fenster. Bekannte Unterschiede: „Gepinnt“ (hinter allen Fenstern) hängt vom Qt-Verhalten ab und ist auf dem Mac nicht geprüft; Textmaske an der Papierecke braucht GPU-Rendering.

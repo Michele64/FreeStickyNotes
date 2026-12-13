@@ -1,0 +1,277 @@
+# Free Sticky Notes de translation, version 1.24.0
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.24.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Freie Haftnotizen"
+
+msgid "New note"
+msgstr "Neue Notiz"
+
+msgid "Hide all notes"
+msgstr "Alle Notizen ausblenden"
+
+msgid "Show all notes"
+msgstr "Alle Notizen anzeigen"
+
+msgid "Write something…"
+msgstr "Etwas notieren …"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Cut"
+msgstr "Ausschneiden"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Select all"
+msgstr "Alles auswählen"
+
+msgid "Larger text"
+msgstr "Größere Schrift"
+
+msgid "Smaller text"
+msgstr "Kleinere Schrift"
+
+msgid "Reset note positions"
+msgstr "Notizpositionen zurücksetzen"
+
+msgid "Save positions"
+msgstr "Positionen speichern"
+
+msgid "Reading positions failed"
+msgstr "Positionen lesen fehlgeschlagen"
+
+msgid "Delete note"
+msgstr "Notiz löschen"
+
+msgid "Click again to delete"
+msgstr "Zum Löschen erneut klicken"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Note"
+msgstr "Notiz"
+
+msgid "There are no notes to export."
+msgstr "Es sind keine Notizen zum Exportieren vorhanden."
+
+msgid "Export failed."
+msgstr "Export fehlgeschlagen."
+
+msgid "Export notes"
+msgstr "Notizen exportieren"
+
+msgid "Text file (*.txt)"
+msgstr "Textdatei (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP mit allen drei Formaten (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, wieder importierbar (*.json)"
+
+msgid "New notes"
+msgstr "Neue Notizen"
+
+msgid "Default size:"
+msgstr "Standardgröße:"
+
+msgid "Appearance"
+msgstr "Aussehen"
+
+msgid "Autostart:"
+msgstr "Autostart:"
+
+msgid "Start at login"
+msgstr "Beim Anmelden starten"
+
+msgid "Paper corner:"
+msgstr "Papierecke:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Umgeblätterte Ecke unten links anzeigen"
+
+msgid "Startup"
+msgstr "Start"
+
+msgid "Export"
+msgstr "Export"
+
+msgid "Notes:"
+msgstr "Notizen:"
+
+msgid "Export all notes …"
+msgstr "Alle Notizen exportieren …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Notizen beim Start von Plasma automatisch anzeigen"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "Das Widget selbst startet immer mit Plasma. Ohne diese Option bleiben die Notizen verborgen, bis du auf das Symbol im Systemabschnitt klickst."
+
+msgid "Pin to desktop"
+msgstr "Auf Desktop pinnen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Show or hide notes"
+msgstr "Notizen ein-/ausblenden"
+
+msgid "About"
+msgstr "Über"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Frei verschiebbare Haftnotizen für den Desktop"
+
+msgid "Website:"
+msgstr "Webseite:"
+
+msgid "License:"
+msgstr "Lizenz:"
+
+msgid "Author:"
+msgstr "Autor:"
+
+msgid "Behavior"
+msgstr "Verhalten"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Klick, Mittelklick oder %1 + Klick: zurück zum normalen Fenster"
+
+msgid "Click: unpin from desktop"
+msgstr "Klick: vom Desktop lösen"
+
+msgid "Click: pin to desktop"
+msgstr "Klick: auf den Desktop pinnen"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Mittelklick oder %1 + Klick: immer im Vordergrund"
+
+msgid "Always on top:"
+msgstr "Immer im Vordergrund:"
+
+msgid "Ctrl"
+msgstr "Strg"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Umschalt"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ Klick auf die Nadel"
+
+msgid "Always on top"
+msgstr "Immer im Vordergrund"
+
+msgid "Back to normal window"
+msgstr "Zurück zum normalen Fenster"
+
+msgid "Unpin from desktop"
+msgstr "Vom Desktop lösen"
+
+msgid "Pinning:"
+msgstr "Pinnen:"
+
+msgid "Pin new notes to the desktop"
+msgstr "Neue Notizen auf den Desktop pinnen"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Gepinnte Notizen (Stecknadel) bleiben auf dem Desktop hinter anderen Fenstern und lassen sich nicht verschieben. Zum Pinnen oder Lösen auf die Nadel in der Notiz klicken."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Zum Einfügen von Bildern wl-clipboard (oder xclip) installieren."
+
+msgid "No image in the clipboard."
+msgstr "Kein Bild in der Zwischenablage."
+
+msgid "Could not copy the image."
+msgstr "Das Bild konnte nicht kopiert werden."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "Audio benötigt das Qt-Multimedia-QML-Modul (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Textfarbe:"
+
+msgid "Text color"
+msgstr "Textfarbe"
+
+msgid "Choose…"
+msgstr "Wählen …"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Volume %1 %"
+msgstr "Lautstärke %1 %"
+
+msgid "Color intensity:"
+msgstr "Farbintensität:"
+
+msgid "File icons:"
+msgstr "Dateisymbole:"
+
+msgid "System icons"
+msgstr "Systemsymbole"
+
+msgid "Text symbols"
+msgstr "Textsymbole"
+
+msgid "Display:"
+msgstr "Anzeige:"
+
+msgid "Shadow"
+msgstr "Schatten"
+
+msgid "Paper corner"
+msgstr "Papierecke"
+
+msgid "Shadow:"
+msgstr "Schatten:"
+
+msgid "Show a drop shadow around notes"
+msgstr "Schatten um die Notizen anzeigen"
+
+msgid "Select some text first."
+msgstr "Bitte zuerst Text markieren."
+
+msgid "Select text only (no images)."
+msgstr "Nur Text markieren (keine Bilder)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 Notiz"
+msgstr[1] "%1 Notizen"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 Notiz exportiert nach %2"
+msgstr[1] "%1 Notizen exportiert nach %2"

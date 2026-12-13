@@ -1,0 +1,553 @@
+#!/usr/bin/env python3
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.11.0
+
+Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
+und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
+"""
+import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
+from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
+from PySide6.QtQuick import QQuickImageProvider
+from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
+
+APP_VERSION = "1.11.0"
+HERE = Path(__file__).resolve().parent
+DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
+MAC = sys.platform == "darwin"
+# Windows (zum Testen auf anderen Systemen mit FSN_FAKE_WIN=1 nachstellbar): dort gibt es keine Unix-Shell,
+# die Befehle der Oberfläche führt das Backend selbst in Python aus (siehe win_command)
+WIN = sys.platform == "win32" or os.environ.get("FSN_FAKE_WIN") == "1"
+NOQUIT_KEYS = {"notesData"}          # große Notizdaten nicht in die Einstellungsdatei schreiben (liegen in notes.json)
+
+
+# Ersatznamen, falls das Symbolthema ein Symbol nicht kennt (der Name steht in den Notizen wie in Plasma: image://icon/NAME)
+ICON_FALLBACKS = {
+    "application-epub+zip": ["x-office-document", "text-x-generic"],
+    "text-x-script": ["text-x-generic", "application-x-executable"],
+    "x-office-presentation": ["x-office-document", "text-x-generic"],
+    "x-office-spreadsheet": ["x-office-document", "text-x-generic"],
+    "package-x-generic": ["application-x-archive", "application-zip", "text-x-generic"],
+    "application-x-cd-image": ["media-optical", "text-x-generic"],
+    "font-x-generic": ["application-x-font-ttf", "text-x-generic"],
+    "applications-graphics": ["image-x-generic", "text-x-generic"],
+}
+
+
+# macOS: welche Dateiendung für welchen Symbolnamen (QFileIconProvider liefert das Finder-Symbol)
+MAC_EXT = {
+    "video-x-generic": "mp4", "application-pdf": "pdf", "x-office-document": "docx", "x-office-spreadsheet": "xlsx",
+    "x-office-presentation": "pptx", "package-x-generic": "zip", "application-epub+zip": "epub", "text-x-script": "sh",
+    "application-x-executable": "app", "application-x-cd-image": "iso", "font-x-generic": "ttf",
+    "applications-graphics": "png", "application-octet-stream": "bin", "text-x-generic": "txt",
+}
+
+
+# Windows: abweichende Endungen (Programme, Skripte)
+WIN_EXT = {"application-x-executable": "exe", "text-x-script": "bat"}
+
+
+class IconProvider(QQuickImageProvider):
+    """Liefert image://icon/NAME aus dem Symbolthema des Desktops (wie das Plasma-Gegenstück); ohne Thema ein einfaches Blatt."""
+
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Image)
+
+    def requestImage(self, id, size, requestedSize):
+        name = id.split("?")[0]
+        edge = max(32, requestedSize.width() * 2 if requestedSize.width() > 0 else 32)
+        if (MAC or WIN) and name in MAC_EXT:    # macOS/Windows: Dateisymbole des Systems nach Dateiendung
+            ext = WIN_EXT.get(name, MAC_EXT[name]) if WIN else MAC_EXT[name]
+            ic = QFileIconProvider().icon(QFileInfo(("C:/fsn_symbol." if WIN else "/tmp/x.") + ext))
+            if not ic.isNull():
+                img = ic.pixmap(edge, edge).toImage()
+                if not img.isNull():
+                    return img
+        for n in [name] + ICON_FALLBACKS.get(name, ["text-x-generic"]) + ["unknown", "application-octet-stream"]:
+            ic = QIcon.fromTheme(n)
+            if not ic.isNull():
+                img = ic.pixmap(edge, edge).toImage()
+                if not img.isNull():
+                    return img
+        img = QImage(edge, edge, QImage.Format.Format_ARGB32_Premultiplied)
+        img.fill(0)
+        pt = QPainter(img)
+        pt.setRenderHint(QPainter.RenderHint.Antialiasing)
+        col = QGuiApplication.palette().text().color()
+        pt.setPen(QPen(col, edge / 14))
+        c2 = QColor(col)
+        c2.setAlpha(30)
+        pt.setBrush(c2)
+        pt.drawRoundedRect(edge * 0.2, edge * 0.08, edge * 0.6, edge * 0.84, edge * 0.06, edge * 0.06)
+        for i in range(3):
+            y = edge * (0.35 + 0.15 * i)
+            pt.drawLine(int(edge * 0.32), int(y), int(edge * 0.68), int(y))
+        pt.end()
+        return img
+
+
+def detect_icon_theme():
+    """Name des Symbolthemas des Desktops (GNOME, Xfce, KDE), wenn Qt keins vorgibt."""
+    if MAC or WIN:
+        return ""
+    cmds = [["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],
+            ["xfconf-query", "-c", "xsettings", "-p", "/Net/IconThemeName"],
+            ["kreadconfig6", "--group", "Icons", "--key", "Theme"],
+            ["kreadconfig5", "--group", "Icons", "--key", "Theme"]]
+    for c in cmds:
+        try:
+            out = subprocess.run(c, capture_output=True, text=True, timeout=2).stdout.strip().strip("'\"")
+        except Exception:
+            continue
+        if out:
+            return out
+    return ""
+
+
+def find(*names):
+    for n in names:
+        for base in (HERE, HERE.parent):
+            p = base / n
+            if p.exists():
+                return p
+    return None
+
+
+# ---------- Übersetzungen (.po) ----------
+def parse_po(path):
+    cat, mid, mplural, cur, forms = {}, None, None, None, {}
+    def unq(s):
+        return json.loads(s)
+    def flush():
+        nonlocal mid, mplural, forms
+        if mid:
+            if mplural is not None and forms:
+                vals = [forms[k] for k in sorted(forms)]
+                if any(vals):
+                    cat[mid] = vals
+            elif forms.get(0):
+                cat[mid] = forms[0]
+        mid, mplural, forms = None, None, {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line.startswith("msgid_plural"):
+            mplural, cur = unq(line[12:].strip()), "pl"
+        elif line.startswith("msgid"):
+            flush()
+            mid, cur = unq(line[5:].strip()), "id"
+        elif line.startswith("msgstr["):
+            m = re.match(r"msgstr\[(\d+)\]\s*(.*)", line)
+            cur = int(m.group(1))
+            forms[cur] = unq(m.group(2))
+        elif line.startswith("msgstr"):
+            cur = 0
+            forms[0] = unq(line[6:].strip())
+        elif line.startswith('"') and cur is not None:
+            t = unq(line)
+            if cur == "id":
+                mid += t
+            elif cur == "pl":
+                mplural += t
+            else:
+                forms[cur] = forms.get(cur, "") + t
+    flush()
+    cat.pop("", None)
+    return cat
+
+
+def load_catalog():
+    lang = "en"
+    for var in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
+        v = os.environ.get(var, "")
+        if v and v != "C":
+            lang = v.split(":")[0].split("_")[0].split(".")[0].lower()
+            break
+    if lang == "en" and not any(os.environ.get(v) for v in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG")):
+        lang = QLocale.system().name().split("_")[0].lower() or "en"       # Windows/macOS: Systemsprache statt Umgebungsvariablen
+    po = find("translate/%s.po" % lang, "share/translate/%s.po" % lang)
+    cat = parse_po(po) if po else {}
+    cat["__lang"] = lang
+    return cat
+
+
+def tr(cat, s):
+    v = cat.get(s)
+    return v if isinstance(v, str) else s
+
+
+# ---------- Einstellungen ----------
+def load_defaults():
+    xml = find("qml/config.xml")
+    defaults = {}
+    for e in ET.parse(xml).getroot().iter("{http://www.kde.org/standards/kcfg/1.0}entry"):
+        t = e.get("type")
+        d = e.find("{http://www.kde.org/standards/kcfg/1.0}default")
+        raw = d.text if d is not None and d.text is not None else ""
+        defaults[e.get("name")] = (raw.lower() == "true") if t == "Bool" else (int(raw or 0) if t == "Int" else raw)
+    return defaults
+
+
+def win_command(cmd):
+    """Windows-Ersatz für die Shell-Befehle der Oberfläche (Sicherungen schreiben/lesen, Bilder ablegen).
+    Rückgabe: (Ausgabe, Exit-Code). Erkannt wird der Befehl am Marker "# FSN-..." bzw. an seiner Form."""
+    tag = re.search(r"# FSN-(\w+)", cmd)
+    tag = tag.group(1) if tag else ""
+    if tag == "WRITE":                  # printf %s 'BASE64' | base64 -d > NAME.tmp
+        m = re.search(r"printf %s '([A-Za-z0-9+/=]*)' \| base64 -d > (\S+?)\.tmp", cmd)
+        if not m:
+            return "ERR write", 1
+        name = os.path.basename(m.group(2))
+        DATA.mkdir(parents=True, exist_ok=True)
+        target = DATA / name
+        if name == "notes.json" and target.exists():
+            shutil.copyfile(target, DATA / "notes.json.prev")       # vorheriger Stand
+        tmp = DATA / (name + ".tmp")
+        tmp.write_bytes(base64.b64decode(m.group(1)))
+        tmp.replace(target)
+        return "", 0
+    if tag in ("RESTORE", "RESTORESET"):
+        f = DATA / ("settings.json" if tag == "RESTORESET" else "notes.json")
+        if not f.is_file():
+            return "", 1
+        return base64.b64encode(f.read_bytes()).decode("ascii"), 0
+    if tag == "ICONS":                  # Symbole liefert unter Windows der IconProvider (Explorer-Symbole)
+        return "", 0
+    if tag == "IMG":
+        toks = shlex.split(re.sub(r"\s*# FSN-IMG \d+\s*$", "", cmd), posix=True)
+        if len(toks) >= 4 and toks[0] == "sh" and toks[1].endswith("paste_image.sh"):
+            return win_paste_image(toks[2], toks[3])
+        if toks[:2] == ["mkdir", "-p"] and "cp" in toks:                # Bild aus Drag & Drop in den Bilderordner kopieren
+            i = toks.index("cp")
+            args = [t for t in toks[i + 1:] if t != "--"]
+            Path(toks[2]).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(args[0], args[1])
+            return "", 0
+    return "ERR unbekannter Befehl", 1
+
+
+def win_paste_image(folder, base):
+    """Bild aus der Zwischenablage als PNG im Bilderordner ablegen: "OK <Datei>" oder "NOIMG"."""
+    img = QGuiApplication.clipboard().image()
+    if img.isNull():
+        return "NOIMG", 0
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    name = base + ".png"
+    if not img.save(str(Path(folder) / name), "PNG"):
+        return "NOIMG", 0
+    return "OK " + name, 0
+
+
+def _launch_args():
+    """Befehl, mit dem die App gestartet wird (für Autostart): [Programm, app.py]."""
+    exe = sys.executable
+    if WIN and exe.lower().endswith("python.exe"):
+        exe = exe[:-len("python.exe")] + "pythonw.exe"         # ohne Konsolenfenster
+    return [exe, str(Path(__file__).resolve())]
+
+
+def _autostart_paths():
+    if sys.platform == "darwin":
+        return [Path.home() / "Library/LaunchAgents/org.chesi.freenotes-qt.plist"]
+    if WIN:
+        startup = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/Freie Haftnotizen.lnk"
+        return [startup]
+    return [Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart/org.chesi.freenotes-qt.desktop"]
+
+
+_RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def autostart_enabled():
+    if WIN and sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _RUN_KEY) as k:
+                winreg.QueryValueEx(k, "FreieHaftnotizen")
+                return True
+        except OSError:
+            pass
+    return any(p.exists() for p in _autostart_paths())
+
+
+def set_autostart(on):
+    """Start beim Anmelden ein-/ausschalten (Linux: ~/.config/autostart, Windows: Registry Run, macOS: LaunchAgent)."""
+    exe, script = _launch_args()
+    if WIN and sys.platform == "win32":
+        import winreg
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _RUN_KEY) as k:
+            if on:
+                winreg.SetValueEx(k, "FreieHaftnotizen", 0, winreg.REG_SZ, '"%s" "%s"' % (exe, script))
+            else:
+                try:
+                    winreg.DeleteValue(k, "FreieHaftnotizen")
+                except OSError:
+                    pass
+        if not on:
+            for p in _autostart_paths():                         # Verknüpfung aus install_win.ps1 -Autostart
+                p.unlink(missing_ok=True)
+        return
+    path = _autostart_paths()[0]
+    if not on:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "darwin":
+        path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+                        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n'
+                        '<key>Label</key><string>org.chesi.freenotes-qt</string>\n'
+                        '<key>ProgramArguments</key><array><string>%s</string><string>%s</string></array>\n'
+                        '<key>RunAtLoad</key><true/>\n</dict></plist>\n' % (exe, script), encoding="utf-8")
+    else:
+        launcher = Path.home() / ".local/bin/freenotes-qt"
+        cmd = '"%s"' % launcher if launcher.exists() else '"%s" "%s"' % (exe, script)
+        path.write_text("[Desktop Entry]\nType=Application\nName=Free Sticky Notes\nName[de]=Freie Haftnotizen\n"
+                        "Exec=%s\nIcon=org.chesi.freenotes\nX-GNOME-Autostart-enabled=true\nStartupNotify=false\n" % cmd, encoding="utf-8")
+
+
+class _XClientMessage(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int),
+                ("display", ctypes.c_void_p), ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong),
+                ("format", ctypes.c_int), ("data", ctypes.c_long * 5)]
+
+
+def x11_skip_taskbar(win_id):
+    """Fenster aus Dock/Taskleiste und Fensterwechsler ausblenden (_NET_WM_STATE_SKIP_TASKBAR/SKIP_PAGER) - nur X11."""
+    x = ctypes.CDLL("libX11.so.6")
+    x.XOpenDisplay.restype = ctypes.c_void_p
+    x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x.XInternAtom.restype = ctypes.c_ulong
+    x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    x.XDefaultRootWindow.restype = ctypes.c_ulong
+    x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+    x.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+    x.XFlush.argtypes = [ctypes.c_void_p]
+    x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+    d = x.XOpenDisplay(None)
+    if not d:
+        return
+    try:
+        ev = _XClientMessage()
+        ev.type = 33                                             # ClientMessage
+        ev.send_event = 1
+        ev.display = d
+        ev.window = int(win_id)
+        ev.message_type = x.XInternAtom(d, b"_NET_WM_STATE", 0)
+        ev.format = 32
+        ev.data[0] = 1                                           # _NET_WM_STATE_ADD
+        ev.data[1] = x.XInternAtom(d, b"_NET_WM_STATE_SKIP_TASKBAR", 0)
+        ev.data[2] = x.XInternAtom(d, b"_NET_WM_STATE_SKIP_PAGER", 0)
+        ev.data[3] = 1
+        x.XSendEvent(d, x.XDefaultRootWindow(d), 0, (1 << 20) | (1 << 19), ctypes.byref(ev))   # SubstructureRedirect|Notify
+        x.XFlush(d)
+    finally:
+        x.XCloseDisplay(d)
+
+
+def hide_tool_windows_from_taskbar():
+    """Alle Notizfenster (Qt.Tool) gelten als sichtbar-gewordene Fenster nur einmal pro Anzeige; Aufruf per Timer."""
+    seen = hide_tool_windows_from_taskbar.seen
+    alive = set()
+    for w in QGuiApplication.topLevelWindows():
+        if not w.isVisible() or (w.flags() & Qt.WindowType_Mask) != Qt.Tool:
+            continue
+        wid = int(w.winId())
+        alive.add(wid)
+        if wid not in seen:
+            seen.add(wid)
+            try:
+                x11_skip_taskbar(wid)
+            except Exception:
+                pass
+    seen.intersection_update(alive)                              # wieder ausgeblendet -> beim nächsten Anzeigen erneut setzen
+
+
+hide_tool_windows_from_taskbar.seen = set()
+
+
+class Backend(QObject):
+    """Führt Shell-Befehle für die QML-Oberfläche aus (Bilder kopieren, Sicherungen schreiben, ...)."""
+    finished = Signal(str, str, int)
+
+    def __init__(self):
+        super().__init__()
+        self._procs = set()
+
+    @Slot(result=bool)
+    def autostartEnabled(self):
+        try:
+            return autostart_enabled()
+        except Exception:
+            return False
+
+    @Slot(bool)
+    def setAutostart(self, on):
+        try:
+            set_autostart(on)
+        except Exception as e:
+            print("Autostart:", e)
+
+    @Slot(str)
+    def run(self, cmd):
+        if WIN:                         # Windows: kein /bin/sh - die bekannten Befehle direkt in Python ausführen
+            try:
+                out, code = win_command(cmd)
+            except Exception as e:
+                out, code = "ERR %s" % e, 1
+            QTimer.singleShot(0, lambda: self.finished.emit(cmd, out, code))
+            return
+        p = QProcess(self)
+        if MAC:                         # macOS: Ersatz-Programme (z. B. base64 ohne -w) vor den System-Programmen
+            env = QProcessEnvironment.systemEnvironment()
+            env.insert("PATH", str(HERE / "macos" / "bin") + ":" + env.value("PATH", "/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"))
+            p.setProcessEnvironment(env)
+        p.setProgram("/bin/sh")
+        p.setArguments(["-c", cmd])
+        self._procs.add(p)
+
+        def done(code, status, p=p, cmd=cmd):
+            out = bytes(p.readAllStandardOutput()).decode("utf-8", "replace")
+            self._procs.discard(p)
+            p.deleteLater()
+            self.finished.emit(cmd, out, int(code))
+
+        p.finished.connect(done)
+        p.start()
+
+
+def main():
+    DATA.mkdir(parents=True, exist_ok=True)
+    if WIN:
+        # Der native Windows-Stil zeichnet Schaltflächen/Auswahlfelder selbst (hell, ignoriert die Palette) - im Dark Mode weiße Schrift auf weiß.
+        # "Basic" richtet sich nach der Palette und sieht auf allen Systemen gleich aus.
+        from PySide6.QtQuickControls2 import QQuickStyle
+        QQuickStyle.setStyle("Basic")
+    app = QApplication(sys.argv)
+    app.setApplicationName("freenotes-qt")
+    app.setApplicationDisplayName("Free Sticky Notes")
+    app.setQuitOnLastWindowClosed(False)
+    app.setDesktopFileName("org.chesi.freenotes-qt")
+
+    lock = QLockFile(str(DATA / "app.lock"))
+    lock.setStaleLockTime(0)
+    if not lock.tryLock(100):
+        print("Free Sticky Notes läuft bereits.")
+        return 0
+
+    icon_path = find("icons/org.chesi.freenotes.svg", "org.chesi.freenotes.svg")
+    icon = QIcon(str(icon_path)) if icon_path else QIcon()
+    app.setWindowIcon(icon)
+
+    cat = load_catalog()
+    defaults = load_defaults()
+    conf_file = DATA / "config.json"
+    values = dict(defaults)
+    if conf_file.exists():
+        try:
+            for k, v in json.loads(conf_file.read_text("utf-8")).items():
+                if k in defaults and k not in NOQUIT_KEYS:
+                    values[k] = type(defaults[k])(v)
+        except Exception as e:
+            print("config.json nicht lesbar:", e)
+
+    cfg = QQmlPropertyMap()
+    for k, v in values.items():
+        cfg.insert(k, v)
+
+    save_timer = QTimer()
+    save_timer.setSingleShot(True)
+    save_timer.setInterval(500)
+
+    def save_conf():
+        data = {k: cfg.value(k) for k in defaults if k not in NOQUIT_KEYS}
+        tmp = conf_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(conf_file)
+
+    save_timer.timeout.connect(save_conf)
+    cfg.valueChanged.connect(lambda k, v: save_timer.start() if k not in NOQUIT_KEYS else None)
+
+    backend = Backend()
+    dirs = [] if WIN else [str(Path.home() / ".local/share/icons"), str(Path.home() / ".icons")] + \
+           [d + "/icons" for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
+    QIcon.setThemeSearchPaths(list(dict.fromkeys(QIcon.themeSearchPaths() + [d for d in dirs if os.path.isdir(d)])))
+    if not QIcon.themeName() or QIcon.themeName() == "hicolor":
+        th = os.environ.get("FSN_ICON_THEME") or detect_icon_theme()
+        if th:
+            QIcon.setThemeName(th)
+    engine = QQmlApplicationEngine()
+    engine.addImageProvider("icon", IconProvider())
+    engine.addImportPath(str(HERE / "qml"))
+    ctx = engine.rootContext()
+    ctx.setContextProperty("cfg", cfg)
+    ctx.setContextProperty("backend", backend)
+    ctx.setContextProperty("catalogJson", json.dumps(cat, ensure_ascii=False))
+    ctx.setContextProperty("appVersion", APP_VERSION)
+    ctx.setContextProperty("iconUrl", QUrl.fromLocalFile(str(icon_path)) if icon_path else QUrl())
+
+    qml = HERE / "qml"
+    engine.load(QUrl.fromLocalFile(str(qml / "Init.qml")))           # Übersetzungen zuerst laden
+    engine.load(QUrl.fromLocalFile(str(qml / "Settings.qml")))
+    engine.load(QUrl.fromLocalFile(str(qml / "main.qml")))
+    roots = engine.rootObjects()
+    if len(roots) < 3:
+        print("QML konnte nicht geladen werden.", file=sys.stderr)
+        return 1
+    settings_win, main_root = roots[1], roots[2]
+
+    def call(name):
+        QMetaObject.invokeMethod(main_root, name, Qt.DirectConnection)
+
+    # ---------- Symbol im Systemabschnitt ----------
+    tray = QSystemTrayIcon(icon, app)
+    tray.setToolTip("%s %s" % (tr(cat, "Free Sticky Notes"), APP_VERSION))
+    menu = QMenu()
+    menu.addAction(tr(cat, "New note")).triggered.connect(lambda: call("trayNew"))
+    menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))
+    menu.addAction(tr(cat, "Reset note positions")).triggered.connect(lambda: call("trayReset"))
+    menu.addSeparator()
+    menu.addAction(tr(cat, "Settings")).triggered.connect(lambda: (settings_win.setProperty("visible", True), settings_win.raise_() if hasattr(settings_win, "raise_") else None))
+    menu.addSeparator()
+    menu.addAction(tr(cat, "Quit")).triggered.connect(app.quit)
+    tray.setContextMenu(menu)
+    tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
+    tray.show()
+
+    # Testhilfe: --screenshot DATEI speichert nach 2 s ein Bild des ersten Notizfensters und beendet das Programm
+    if "--screenshot" in sys.argv:
+        out = sys.argv[sys.argv.index("--screenshot") + 1]
+        def shot():
+            from PySide6.QtGui import QGuiApplication
+            wins = [w for w in QGuiApplication.allWindows() if w.property("noteId")]
+            print("Notizfenster:", len(wins))
+            if wins:
+                wins[0].screen().grabWindow(wins[0].winId()).save(out)
+            settings_win.setProperty("visible", True)
+            if "--about" in sys.argv:
+                QMetaObject.invokeMethod(settings_win, "showAbout")
+            def shot2():
+                settings_win.screen().grabWindow(settings_win.winId()).save(out.replace(".png", "_settings.png"))
+                app.quit()
+            QTimer.singleShot(800, shot2)
+        QTimer.singleShot(2500, shot)
+
+    app.aboutToQuit.connect(lambda: (save_conf(), lock.unlock()))
+    # SIGTERM/SIGINT (z. B. vom Installer bei einem Update) wie "Beenden" behandeln, damit alles gespeichert wird
+    signal.signal(signal.SIGTERM, lambda *a: app.quit())
+    signal.signal(signal.SIGINT, lambda *a: app.quit())
+    sig_timer = QTimer()
+    sig_timer.setInterval(200)
+    sig_timer.timeout.connect(lambda: None)         # lässt den Python-Interpreter regelmäßig Signale verarbeiten
+    sig_timer.start()
+    if QGuiApplication.platformName() == "xcb":      # X11 (Plank, Xfce-Taskleiste, ...): Notizfenster nicht in Dock/Taskleiste zeigen
+        skip_timer = QTimer()
+        skip_timer.setInterval(1000)
+        skip_timer.timeout.connect(hide_tool_windows_from_taskbar)
+        skip_timer.start()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

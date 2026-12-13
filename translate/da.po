@@ -1,0 +1,277 @@
+# Free Sticky Notes da translation, version 1.24.0
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.24.0\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Frie klistermærker"
+
+msgid "New note"
+msgstr "Ny note"
+
+msgid "Hide all notes"
+msgstr "Skjul alle noter"
+
+msgid "Show all notes"
+msgstr "Vis alle noter"
+
+msgid "Write something…"
+msgstr "Skriv noget …"
+
+msgid "Undo"
+msgstr "Fortryd"
+
+msgid "Cut"
+msgstr "Klip"
+
+msgid "Copy"
+msgstr "Kopiér"
+
+msgid "Paste"
+msgstr "Sæt ind"
+
+msgid "Select all"
+msgstr "Markér alt"
+
+msgid "Larger text"
+msgstr "Større tekst"
+
+msgid "Smaller text"
+msgstr "Mindre tekst"
+
+msgid "Reset note positions"
+msgstr "Nulstil notepositioner"
+
+msgid "Save positions"
+msgstr "Gem positioner"
+
+msgid "Reading positions failed"
+msgstr "Læsning af positioner mislykkedes"
+
+msgid "Delete note"
+msgstr "Slet note"
+
+msgid "Click again to delete"
+msgstr "Klik igen for at slette"
+
+msgid "General"
+msgstr "Generelt"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "There are no notes to export."
+msgstr "Der er ingen noter at eksportere."
+
+msgid "Export failed."
+msgstr "Eksport mislykkedes."
+
+msgid "Export notes"
+msgstr "Eksportér noter"
+
+msgid "Text file (*.txt)"
+msgstr "Tekstfil (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP med alle tre formater (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, kan importeres igen (*.json)"
+
+msgid "New notes"
+msgstr "Nye noter"
+
+msgid "Default size:"
+msgstr "Standardstørrelse:"
+
+msgid "Appearance"
+msgstr "Udseende"
+
+msgid "Autostart:"
+msgstr "Autostart:"
+
+msgid "Start at login"
+msgstr "Start ved login"
+
+msgid "Paper corner:"
+msgstr "Papirhjørne:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Vis ombukket hjørne nederst til venstre"
+
+msgid "Startup"
+msgstr "Start"
+
+msgid "Export"
+msgstr "Eksport"
+
+msgid "Notes:"
+msgstr "Noter:"
+
+msgid "Export all notes …"
+msgstr "Eksportér alle noter …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Vis noter automatisk, når Plasma starter"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "Widgetten selv starter altid med Plasma. Uden denne indstilling forbliver noterne skjult, indtil du klikker på ikonet i systembakken."
+
+msgid "Pin to desktop"
+msgstr "Fastgør til skrivebordet"
+
+msgid "Settings"
+msgstr "Indstillinger"
+
+msgid "Close"
+msgstr "Luk"
+
+msgid "Quit"
+msgstr "Afslut"
+
+msgid "Show or hide notes"
+msgstr "Vis eller skjul noter"
+
+msgid "About"
+msgstr "Om"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Frit flytbare klistermærker til skrivebordet"
+
+msgid "Website:"
+msgstr "Websted:"
+
+msgid "License:"
+msgstr "Licens:"
+
+msgid "Author:"
+msgstr "Forfatter:"
+
+msgid "Behavior"
+msgstr "Adfærd"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Klik, midterklik eller %1 + klik: tilbage til normalt vindue"
+
+msgid "Click: unpin from desktop"
+msgstr "Klik: frigør fra skrivebordet"
+
+msgid "Click: pin to desktop"
+msgstr "Klik: fastgør til skrivebordet"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Midterklik eller %1 + klik: altid øverst"
+
+msgid "Always on top:"
+msgstr "Altid øverst:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ klik på nålen"
+
+msgid "Always on top"
+msgstr "Altid øverst"
+
+msgid "Back to normal window"
+msgstr "Tilbage til normalt vindue"
+
+msgid "Unpin from desktop"
+msgstr "Frigør fra skrivebordet"
+
+msgid "Pinning:"
+msgstr "Fastgørelse:"
+
+msgid "Pin new notes to the desktop"
+msgstr "Fastgør nye noter til skrivebordet"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Fastgjorte noter (knappenål) bliver på skrivebordet bag andre vinduer og kan ikke flyttes. Klik på nålen i en note for at fastgøre eller frigøre den."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Installér wl-clipboard (eller xclip) for at indsætte billeder."
+
+msgid "No image in the clipboard."
+msgstr "Intet billede i udklipsholderen."
+
+msgid "Could not copy the image."
+msgstr "Billedet kunne ikke kopieres."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "Lyd kræver Qt Multimedia QML-modulet (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Tekstfarve:"
+
+msgid "Text color"
+msgstr "Tekstfarve"
+
+msgid "Choose…"
+msgstr "Vælg …"
+
+msgid "Reset"
+msgstr "Nulstil"
+
+msgid "Volume %1 %"
+msgstr "Lydstyrke %1 %"
+
+msgid "Color intensity:"
+msgstr "Farveintensitet:"
+
+msgid "File icons:"
+msgstr "Filikoner:"
+
+msgid "System icons"
+msgstr "Systemikoner"
+
+msgid "Text symbols"
+msgstr "Tekstsymboler"
+
+msgid "Display:"
+msgstr "Visning:"
+
+msgid "Shadow"
+msgstr "Skygge"
+
+msgid "Paper corner"
+msgstr "Papirhjørne"
+
+msgid "Shadow:"
+msgstr "Skygge:"
+
+msgid "Show a drop shadow around notes"
+msgstr "Vis skygge omkring noter"
+
+msgid "Select some text first."
+msgstr "Markér først noget tekst."
+
+msgid "Select text only (no images)."
+msgstr "Markér kun tekst (ingen billeder)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 note"
+msgstr[1] "%1 noter"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 note eksporteret til %2"
+msgstr[1] "%1 noter eksporteret til %2"

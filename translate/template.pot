@@ -1,0 +1,272 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.24.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Free Sticky Notes"
+msgstr ""
+
+msgid "New note"
+msgstr ""
+
+msgid "Hide all notes"
+msgstr ""
+
+msgid "Show all notes"
+msgstr ""
+
+msgid "Write something…"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Larger text"
+msgstr ""
+
+msgid "Smaller text"
+msgstr ""
+
+msgid "Reset note positions"
+msgstr ""
+
+msgid "Save positions"
+msgstr ""
+
+msgid "Reading positions failed"
+msgstr ""
+
+msgid "Delete note"
+msgstr ""
+
+msgid "Click again to delete"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "There are no notes to export."
+msgstr ""
+
+msgid "Export failed."
+msgstr ""
+
+msgid "Export notes"
+msgstr ""
+
+msgid "Text file (*.txt)"
+msgstr ""
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr ""
+
+msgid "Markdown (*.md)"
+msgstr ""
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr ""
+
+msgid "New notes"
+msgstr ""
+
+msgid "Default size:"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Autostart:"
+msgstr ""
+
+msgid "Start at login"
+msgstr ""
+
+msgid "Paper corner:"
+msgstr ""
+
+msgid "Show curled corner at the bottom left"
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Notes:"
+msgstr ""
+
+msgid "Export all notes …"
+msgstr ""
+
+msgid "Show notes automatically when Plasma starts"
+msgstr ""
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr ""
+
+msgid "Pin to desktop"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Quit"
+msgstr ""
+
+msgid "Show or hide notes"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr ""
+
+msgid "Website:"
+msgstr ""
+
+msgid "License:"
+msgstr ""
+
+msgid "Author:"
+msgstr ""
+
+msgid "Behavior"
+msgstr ""
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr ""
+
+msgid "Click: unpin from desktop"
+msgstr ""
+
+msgid "Click: pin to desktop"
+msgstr ""
+
+msgid "Middle click or %1 + click: always on top"
+msgstr ""
+
+msgid "Always on top:"
+msgstr ""
+
+msgid "Ctrl"
+msgstr ""
+
+msgid "Alt"
+msgstr ""
+
+msgid "Shift"
+msgstr ""
+
+msgid "Meta"
+msgstr ""
+
+msgid "+ click on the pin"
+msgstr ""
+
+msgid "Always on top"
+msgstr ""
+
+msgid "Back to normal window"
+msgstr ""
+
+msgid "Unpin from desktop"
+msgstr ""
+
+msgid "Pinning:"
+msgstr ""
+
+msgid "Pin new notes to the desktop"
+msgstr ""
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr ""
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr ""
+
+msgid "No image in the clipboard."
+msgstr ""
+
+msgid "Could not copy the image."
+msgstr ""
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr ""
+
+msgid "Text color:"
+msgstr ""
+
+msgid "Text color"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Volume %1 %"
+msgstr ""
+
+msgid "Color intensity:"
+msgstr ""
+
+msgid "File icons:"
+msgstr ""
+
+msgid "System icons"
+msgstr ""
+
+msgid "Text symbols"
+msgstr ""
+
+msgid "Display:"
+msgstr ""
+
+msgid "Shadow"
+msgstr ""
+
+msgid "Paper corner"
+msgstr ""
+
+msgid "Shadow:"
+msgstr ""
+
+msgid "Show a drop shadow around notes"
+msgstr ""
+
+msgid "Select some text first."
+msgstr ""
+
+msgid "Select text only (no images)."
+msgstr ""
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] ""
+msgstr[1] ""

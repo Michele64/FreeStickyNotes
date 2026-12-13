@@ -1,0 +1,116 @@
+# Free Sticky Notes (Freie Haftnotizen) – Version 1.24.0
+
+Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
+
+Das Widget sitzt als kleines Symbol im Panel (oder auf dem Desktop). Jede Notiz ist ein eigenes
+rahmenloses Fenster, das du **ohne Bearbeitungsmodus** an der Kopfzeile überall hinziehen kannst.
+Position, Größe, Farbe, Schriftgröße und Text bleiben erhalten.
+
+## Installation
+
+```bash
+./install.sh               # installiert/aktualisiert und startet die Plasma-Shell neu
+./install.sh --no-restart  # ohne Neustart der Plasma-Shell
+./install.sh --remove   # deinstalliert
+```
+
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.24.0.plasmoid`
+
+**Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
+*Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
+Alternativ: Rechtsklick auf Panel/Desktop → *Miniprogramme hinzufügen* → **Freie Haftnotizen**.
+Manueller Neustart der Shell (terminalunabhängig): `systemctl --user restart plasma-plasmashell`.
+Nicht `plasmashell --replace &` im Terminal starten: Schließt du das Terminal, wird die Shell mit beendet.
+
+## Inhalte in Notizen (ab 1.8.0)
+
+Jede Notiz ist ein **einziger Editor (WYSIWYG)**: Bilder, Formatierung, Kästchen und Links bleiben beim Tippen sichtbar.
+Markdown wird **beim Eingeben sofort umgesetzt**; nachträglich ändern geht über das **Kontextmenü** (Formatzeile B, I, H, •, ☐, Bild).
+
+* **Tippen:** `**fett**` / `*kursiv*` (beim schließenden `*`), `# ` + Leertaste = Überschrift, `- ` = Aufzählung `•`, `[] ` = Kästchen `☐`; Enter setzt Listen fort, eine leere Listenzeile beendet sie
+* **Nachträglich:** Text markieren → Kontextmenü *B* / *I*; Cursor in die Zeile → *H*, *•*, *☐*; Strg+B / Strg+I
+* **Checklisten:** Klick auf ☐/☑ schaltet um
+* **Links:** Klick öffnet den Link (Handcursor)
+* **Bilder:** Strg+V mit einem Bild in der Zwischenablage (benötigt `wl-clipboard` oder `xclip`: `sudo apt install wl-clipboard`)
+  oder Datei per Drag & Drop. Bilder liegen in `~/.local/share/freenotes/images/`
+* **Audio:** Audiodateien (mp3, ogg, flac, wav, m4a …) per Drag & Drop erscheinen als Minimalplayer: Play/Pause links, Titel, die ganze Fläche ist der Fortschrittsbalken (Gespieltes mit umgekehrten Farben), Klick/Ziehen springt, Mausrad ändert die Lautstärke. Benötigt `qml6-module-qtmultimedia` (`sudo apt install qml6-module-qtmultimedia`)
+* **Dateien:** Nicht-Bilder per Drag & Drop werden als Link eingefügt
+* **Alte Notizen** (Klartext/Markdown) werden beim Öffnen automatisch in den Editor übernommen
+
+## Einstellungen
+
+Rechtsklick auf das Symbol → *Freie Haftnotizen konfigurieren …*:
+
+* **Standardgröße** neuer Notizen (Breite × Höhe in px)
+* **Schatten** um die Notizen an/aus
+* **Papierecke** unten links an/aus
+* **Pinnen** – neue Notizen standardmäßig auf den Desktop pinnen (Stecknadel in Komplementärfarbe, hinter Fenstern, nicht verschiebbar)
+* **Textfarbe** – Farbe für Text, Titel, Menü und Audioplayer (Standard #070304)
+* **Titelleiste** zeigt die erste Zeile der Notiz
+* **Export** aller Notizen als `.txt`, `.md` oder `.json` (JSON enthält auch Farbe, Position und Größe)
+
+
+## Bedienung
+
+| Aktion | Wirkung |
+|---|---|
+| Linksklick aufs Symbol | alle Notizen ein-/ausblenden (ohne Notizen: neue anlegen) |
+| Mittelklick aufs Symbol | neue Notiz |
+| Mittelklick auf die Nadel | immer im Vordergrund ein/aus |
+| Kopfzeile ziehen | Notiz verschieben |
+| Ecke unten rechts ziehen | Größe ändern |
+| `+` in der Kopfzeile | neue Notiz neben der aktuellen |
+| Rechtsklick (Text oder Kopfzeile) / `⋯` | Menü: Bearbeiten, Schriftgröße, Farbe, Alle ausblenden, Löschen |
+| Rechtsklick aufs Symbol | Neue Notiz / Alle ein- bzw. ausblenden / Positionen speichern / Positionen zurücksetzen |
+
+## Sprachen
+
+Englisch (Quelltext), Deutsch, Dänisch, Italienisch, Französisch.
+Quellen und Build-Skript: `translate/` (`python3 build_translations.py`).
+
+## Hinweise
+
+* Notizen liegen in der Plasma-Konfiguration der Widget-Instanz **und** zusätzlich in
+  `~/.local/share/freenotes/notes.json` (mit `notes.json.prev`). Ist die Konfiguration leer (z. B. neue Instanz), werden sie von dort
+  wiederhergestellt. Nutze nur **eine** Instanz, mehrere überschreiben sich gegenseitig.
+* Notizen verloren? `python3 tools/rescue_notes.py` (zeigt Funde) bzw. `--write` (stellt den besten Fund her), dann Plasma neu starten.
+* Positionen werden automatisch alle 30 s und nach dem Verlassen einer Notiz gespeichert (über ein kurzes KWin-Skript, nur Wayland nötig), oder per *Positionen speichern*.
+
+Weitere Details: `freenotes.md`
+
+
+## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.24.0)
+
+Dateien und Netzwerk-Links (smb://, sftp:// …), die in eine Notiz gezogen werden, erscheinen als Link mit einem Symbol je nach Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar:
+
+* **Systemsymbole** (Standard): die Symbole Deines Desktop-Themes (Video, PDF, Dokument, Tabelle, Präsentation, Archiv, E-Book, Skript, Programm, Abbild, Schrift, Grafik).
+* **Textsymbole**: ▶ Video, ▤ PDF, ☰ Dokument/Text, ▦ Tabelle, ◧ Präsentation, ⊞ Archiv, ☷ E-Book, `>_` Code/Skript, ⚙ Programm, ◉ Abbild, Aa Schrift, △ Grafik/CAD, ▪ alles andere – brauchen kein Symbolthema.
+
+Der Linktext ist der Dateiname; ist er für die Notizbreite zu lang, wird er in der Mitte gekürzt (`xxx…xxx.yy`, die Endung bleibt) und passt sich beim Ändern der Notizgröße an. Jeder Datei-Link steht in einer eigenen Zeile. Beim Umschalten der Einstellung werden auch die Symbole bereits vorhandener Datei-Links angepasst. Ein Klick öffnet die Datei im Standardprogramm. Bilder werden eingebettet, Audio erhält den Mini-Player, Videos haben bewusst keinen eingebauten Player.
+
+
+## Elemente verschieben (ab 1.18.5)
+
+Bilder, Links/Dateien und Audio-Player lassen sich per Drag & Drop an eine andere Stelle oder in eine andere Notiz ziehen: Bild oder Link anklicken und ziehen (ein einfacher Klick öffnet den Link weiterhin), beim Audio-Player Strg gedrückt halten und ziehen. Der blinkende Strich zeigt die Zielposition.
+
+**Text markieren und woandershin kopieren:** Text mit der Maus markieren, dann die Markierung anfassen und ziehen. Der Text wird (ohne Verschieben, nur als Kopie) in eine andere Notiz oder in ein anderes Programm gezogen und dort als Text eingefügt (andere Programme bekommen auch die Formatierung mit). Ein einfacher Klick in die Markierung hebt sie wie gewohnt auf. Text, der von außen auf eine Notiz gezogen wird, wird an der Einfügemarke eingefügt.
+
+
+## Farbintensität (ab 1.18.5)
+
+In den Einstellungen unter „Aussehen“ regelt „Farbintensität“ die Sättigung aller Notizfarben (0 % = grau, 100 % = Originalfarben, bis 200 %).
+
+
+## Nadel mit drei Zuständen (ab 1.16.0)
+
+Klick auf die Nadel einer Notiz schaltet zwischen **lose** (normales Fenster) und **gepinnt** (auf dem Desktop hinter anderen Fenstern, nicht verschiebbar) um. **Modifikatortaste + Klick** (Einstellung „Immer im Vordergrund“, Standard Strg; wählbar: Strg, Alt, Umschalt, Meta) schaltet **immer im Vordergrund** ein oder aus – die Nadel steht dann aufrecht und ragt noch nicht ins Papier; die Notiz bleibt verschiebbar. Hinweis: Alt+Klick fängt KWin oft für das Verschieben von Fenstern ab.
+
+
+## Sicherung der Einstellungen (ab 1.18.5)
+
+Neben den Notizen (`notes.json`) werden auch die Einstellungen in `~/.local/share/freenotes/settings.json` gesichert und nach einem Update wiederhergestellt, falls Plasma das Widget neu angelegt hat.
+
+
+## Qt-Version für Xfce, GNOME & Co.
+
+Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`).

@@ -1,0 +1,199 @@
+# freenotes – Technische Doku (Version 1.22.8)
+
+**Plugin-ID:** `org.chesi.freenotes`  
+**Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
+**Mindestens:** Plasma 6.0
+
+## Versionierung
+
+Schema `major.minor.patch` (x.0.0 / 0.x.0 / 0.0.x). Die Version steht an drei Stellen und muss bei
+Änderungen gemeinsam angepasst werden:
+
+1. `plasmoid/metadata.json` → `KPlugin.Version`
+2. `plasmoid/contents/ui/main.qml` → `appVersion`
+3. Dateiname des Pakets (`FreeStickyNotes-<version>.zip` / `.plasmoid`)
+
+## Aufbau
+
+```
+plasmoid/
+  metadata.json
+  contents/
+    config/main.xml      notesData (JSON), notesVisible, initialized
+    ui/main.qml          Symbol, Datenmodell, Speichern/Laden, Instantiator
+    ui/NoteDialog.qml    ein Notizfenster (PlasmaCore.Dialog)
+    scripts/             read_positions.sh + kwin_positions.js (Fensterpositionen unter Wayland)
+    icons/               freenotes-symbolic.svg (nur Vorlage, das Symbol wird in main.qml gezeichnet)
+    locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
+translate/               template.pot, *.po, build_translations.py
+install.sh
+```
+
+## Funktionsweise
+
+* Jede Notiz ist ein `PlasmaCore.Dialog` ohne Hintergrund (`NoBackground`), den ein `Instantiator`
+  pro Zeile des `ListModel` erzeugt. Plasmashell darf Fenster auch unter Wayland selbst
+  positionieren, daher werden `x`/`y` direkt gesetzt und gespeichert.
+* Verschieben: `DragHandler` in der Kopfzeile ruft `dlg.startSystemMove()` auf, KWin verschiebt das Fenster. Größe ändern: Griff unten rechts
+  ändert `noteW/noteH` (das Fenster folgt der Größe des `mainItem`).
+* Speichern: 600 ms nach der letzten Änderung (`saveTimer`) als JSON in `Plasmoid.configuration.notesData`.
+* Das Kontextmenü ist ein eigenes Overlay im Notizfenster (kein Popup-Fenster), damit es unter Wayland
+  nicht positioniert werden muss. Ist die Notiz zu niedrig, wird sie solange das Menü offen ist vergrößert.
+
+## Speicherorte
+
+1. Plasma-Konfiguration der Widget-Instanz (`notesData`)
+2. `~/.local/share/freenotes/notes.json` (+ `.prev`), geschrieben über die „executable“-Engine
+   (`mkdir`, `base64 -d`), gelesen beim Start, wenn (1) leer ist
+3. `tools/rescue_notes.py` sucht zusätzlich in `~/.config/*appletsrc*`
+
+## Datenformat (`notesData`)
+
+```json
+[{"id":"…","text":"…","color":"#FFF59D","x":200,"y":200,"w":280,"h":260,"fs":15}]
+```
+
+## Bekannte Grenzen
+
+* Notizen gehören zur Widget-Instanz (siehe README).
+* **Wayland:** Nach dem Verschieben durch KWin kennt die App die neue Position nicht von selbst. Sie wird deshalb per
+  KWin-Skript (`contents/scripts/`, benötigt `busctl` und `journalctl`) ausgelesen. Schlägt das fehl, steht „Positionen lesen
+  fehlgeschlagen“ im Tooltip des Symbols.
+* Positionen sind absolute Bildschirmkoordinaten; bei geänderter Monitoranordnung kann eine Notiz außerhalb liegen
+  (Abhilfe:
+  `x`/`y` in `notesData` der Konfigurationsdatei anpassen).
+* Ob eine Notiz im Vordergrund bleibt, entscheidet KWin (Fensterregeln können „Immer im Vordergrund“ erzwingen).
+
+## Entwickeln / testen
+
+```bash
+kpackagetool6 -t Plasma/Applet -u plasmoid          # Update
+plasmoidviewer -a plasmoid                          # Test ohne Plasma-Neustart (Paket plasma-sdk)
+journalctl --user -f | grep -i freenotes            # QML-Fehler
+```
+
+## Änderungsprotokoll
+
+- **1.24.0** – Markierten Text per Drag & Drop kopieren: die Markierung anfassen und in eine andere Notiz oder ein anderes Programm ziehen (nur Kopie; Text und HTML, ohne Datei-Symbole). Von außen auf eine Notiz gezogener Text wird an der Einfügemarke eingefügt. Ein einfacher Klick in die Markierung hebt sie weiterhin auf.
+- **1.23.5** – Schatten der Klappe läuft jetzt bis zu den beiden Spitzen der Kurve und dort sanft gegen 0 aus (vorher endete er abrupt vor der Kurve). Jede Schattenlage folgt der Klappenkurve, der Versatz sinkt zu den Enden hin auf 0.
+- **1.23.4** – Gepinnte Notizen: kein Schatten mehr an der Oberkante (der Schattenbeginn war nach dem Entfernen des 5-px-Versatzes in 1.23.2 nach oben gerutscht).
+- **1.23.3** – Schatten: die beiden Enden am Schrägschnitt der Papierecke sind jetzt weich gerundet (Radius wächst mit dem Abstand) statt spitz.
+- **1.23.2** – Schatten gleichmäßig: der Schatten ist nicht mehr 5 px nach unten versetzt (das erzeugte unter dem Blatt einen gleichfarbigen Streifen, bevor er ausblendete). Unten, seitlich und oben verläuft er jetzt gleich.
+- **1.23.1** – Scrollbalken blendet sich auch unter Plasma aus (nur beim Scrollen bzw. mit der Maus darüber sichtbar); der Plasma-Stil zeigte ihn seit dem Wechsel auf Flickable (1.22.9) immer.
+- **1.23.0** – Nadel: Mittelklick schaltet "immer im Vordergrund" ein/aus (zusätzlich zu Modifikator + Klick). Tooltip und Übersetzungen angepasst.
+- **1.22.11** – Text, der durch die schräg abgeschnittene Papierecke läuft, wird an der Blattkante abgeschnitten (Maske in Blattform, `QtQuick.Effects`). Nur mit GPU-/RHI-Rendering aktiv; im Software-Renderer bleibt es beim bisherigen Verhalten.
+- **1.22.10** – Ursache des abgeschnittenen Streifens unten gefunden: Qt blendet Text im `bottomPadding` des Editors aus (Zeilen unterhalb "Höhe minus 34 px" wurden gar nicht gezeichnet). Jetzt `bottomPadding: 0` und der Platz am Textende kommt über `Flickable.bottomMargin`. Der Text reicht damit bis zum unteren Rand und läuft unter der Ecke durch.
+- **1.22.9** – Notizinhalt reicht jetzt bis zum unteren Rand: die ScrollView wurde durch ein schlichtes Flickable ersetzt (der Plasma-Stil reservierte unten ca. 28 px Platz). Am Ende bleibt weiter etwas Leerraum, damit die letzte Zeile nicht unter der Ecke liegt.
+* **1.22.8** – Textbereich: ScrollView-Innenabstände ausdrücklich auf 0 (der Plasma-Stil kann sonst unten Platz reservieren, sodass der Text nicht bis zum Rand reichte).
+* **1.22.7** – Der Textbereich reicht bis zum unteren Rand (kein 28-px-Streifen mehr); der Text läuft unter der Papierecke durch (Klappe liegt über dem Text, `z: 5`), und `bottomPadding: 34` im Editor lässt das Ende des Textes über Ecke und Anfasser hinaus scrollen. Gekürzte Dateinamen: Sicherheitsabstand von 28 auf 20 px verringert.
+* **1.22.6** – Gekürzte Dateinamen nutzen die Notizbreite besser (verfügbare Breite aus dem Editor statt der pauschal verkleinerten Bildbreite; rechts blieb zu viel Leerraum).
+* **1.22.5** – Fix: Der Titel einer Notiz, die mit einem Datei-Link beginnt, zeigte `[](file:///…`. Qt legt das Symbol in einen eigenen leeren Link-Block; `htmlToPlain()` entfernt solche Blöcke, `titleLine()` ignoriert leere `[](…)`-Links. Titel und Klartext-Spiegel werden einmal pro Fenster neu gebildet.
+* **1.22.4** – Fix Export: Umlaute und Sonderzeichen (☐, ♪ …) landeten doppelt kodiert ("Ã¼", "â") in den Exportdateien, weil `Qt.btoa()` Zeichenketten selbst als UTF-8 kodiert. `utf8Base64()` in configGeneral.qml kodiert jetzt von Hand; das Lesen der Sicherungsdatei fällt auf normal kodiertes JSON zurück. Hinweis: `main.qml` schreibt `notes.json`/`settings.json` weiterhin mit `Qt.btoa(bin)` (doppelt kodiert, beim Lesen symmetrisch rückgängig gemacht).
+* **1.22.3** – Export: neuer Dateityp "ZIP mit allen drei Formaten (*.zip)" – enthält `freenotes.json`, `freenotes.txt` und `freenotes.md` (erstellt mit `zip`, Rückfall Python `zipfile`). Bilder sind wie bei den Einzelformaten nicht enthalten.
+* **1.22.2** – Export: JSON (wieder importierbar) ist jetzt das voreingestellte Format (erster Eintrag der Dateityp-Liste, Standardendung `.json`).
+* **1.22.1** – Einstellungsdialog kompakter (ohne Scrollen sichtbar): Schatten und Papierecke in einer Zeile ("Anzeige:"), Export ohne eigenen Abschnittskopf.
+* **1.22.0** – Datei-Links: Linktext ist der Dateiname, abhängig von der Notizbreite in der Mitte gekürzt (`nameFit()`, Messung per TextMetrics, Endung bleibt; passt sich beim Ändern der Größe an, das Ziel behält den vollen Namen) und jeder Datei-Link steht allein in einem Absatz. Beides erledigt `remarkLinks()` (idempotent; läuft nach dem Einfügen, beim Laden, bei Größenänderung und beim Umschalten der Dateisymbole).
+* **1.21.2** – Umschalten der Einstellung "Dateisymbole" stellt auch bestehende Datei-Links um (`remarkLinks()` in NoteDialog.qml: erkennt Symbol am Linkanfang – Bild oder Textsymbol –, ersetzt es passend zur Dateiendung; berücksichtigt, dass Qt ein Bild im Link in einen eigenen `<a>`-Block legt). Reste von `image://icon/` aus 1.21.0 werden in Plasma automatisch durch echte Symbole ersetzt, sobald die Symboldateien gefunden sind.
+* **1.21.1** – Fix Plasma: `image://icon/` lieferte in plasmashell nur weiße Platzhalter. Jetzt sucht `scripts/resolve_icons.sh` beim Start die Symboldateien des aktuellen Themes (kreadconfig6/gsettings, Breeze/Adwaita/hicolor als Rückfall) und die Notizen binden sie als `file://`-Bild ein (`iconPaths`, `isIconSrc()`). Findet das Skript nichts, erscheinen Textsymbole. Die Qt-Version nutzt weiter den eigenen `image://icon/`-Lieferanten (`hasIconProvider`).
+* **1.21.0** – Dateisymbole als Systemsymbole (`<img src="image://icon/NAME">` im Rich-Text, Namen aus `fileKinds` in NoteDialog.qml, freedesktop-Symbolnamen). Neue Einstellung `fileIcons` (1 = Systemsymbole, Standard; 0 = Textsymbole), auch in der Einstellungs-Sicherung. Symbole sind nur Anzeige: nicht im Klartext-Spiegel, keine Größenanpassung, beim Verschieben des Links bleibt das Symbol erhalten, ein Klick auf das Symbol öffnet den Link.
+* **1.20.5** – Fix: Netzwerk-Links (smb://, sftp://, ftp:// …) erhielten kein Dateisymbol, nur lokale file://-Pfade. Jetzt bekommen sie das Symbol nach Dateiendung (http/https nur bei bekannter Endung).
+* **1.20.4** – Fix: Dateisymbole erschienen unter X11 nicht (keine Farb-Emoji-Schrift installiert). Jetzt einfache Textsymbole (▶ ▤ ☰ ▦ ◧ ⊞ ☷ `>_` ⚙ ◉ Aa △ ▪), die in jeder üblichen Schrift vorhanden sind. E-Books (epub, mobi, fb2 …) ☷.
+* **1.20.3** – Code/Skripte erhalten das Terminal-Symbol `>_` (Text statt Emoji).
+* **1.20.2** – Code/Skripte wieder 💻.
+* **1.20.1** – Dateisymbole: Code/Skripte ⌨️ (Terminal/Tastatur), Präsentationen 📈.
+* **1.20.0** – Datei-Links erhalten ein Symbol je nach Dateityp (`fileMarker()` in NoteDialog.qml, Zuordnung nach Endung; Standard 📎). Gilt auch für Videos (🎬).
+* **1.19.0** – Videodateien (mp4, mkv, webm, avi, mov u. a.) werden per Drag & Drop als Link mit Film-Symbol eingefügt; ein Klick öffnet sie im Standard-Player. Bewusst kein eingebauter Video-Player (Speicher/CPU, Absturzrisiko in plasmashell).
+* **1.18.5** – Tooltip der Nadel erklärt alle drei Zustände inkl. Modifikator + Klick für "immer im Vordergrund" (Name der Taste aus der Einstellung).
+* **1.18.5** – Einstellungen werden zusätzlich in `~/.local/share/freenotes/settings.json` gesichert (wie die Notizen). Legt Plasma das Widget beim Update/Neustart neu an (Konfiguration leer, `initialized` fehlt), werden die Einstellungen von dort wiederhergestellt.
+* **1.18.5** – Notizfenster erscheinen nicht mehr in der Taskleiste und im Fensterwechsler (KWin-Skript setzt `skipTaskbar`/`skipSwitcher`; ein eigenes Fenstersymbol ist aus QML nicht möglich, die Fenster tragen das plasmashell-Symbol).
+* **1.18.5** – Fix: Einstellung "Immer im Vordergrund" (Modifikatortaste) sprang beim Öffnen/Speichern des Einstellungsdialogs auf Strg zurück. Die ComboBox ist jetzt per `currentIndex`/`onActivated` an `cfg_topModifier` gebunden statt als Alias.
+* **1.18.5** – Symbol im Systemabschnitt/auf dem Desktop (einfarbig, in QML gezeichnet) mit abgeschnittener, umgeklappter Ecke unten links.
+* **1.18.5** – Programmsymbol: gelbe Haftnotiz mit roter Nadel (`icons/org.chesi.freenotes.svg`, von `install.sh` nach `~/.local/share/icons/hicolor/scalable/apps/` kopiert; `Icon` in metadata.json und `Plasmoid.icon`). Das Symbol im Systemabschnitt bleibt das gezeichnete einfarbige.
+* **1.18.5** – Einstellung "Immer im Vordergrund" steht in einem neuen Abschnitt "Verhalten".
+* **1.18.5** – Gepinnt: Schatten beginnt erst unterhalb der runden oberen Ecken (kein Schatten mehr in den Ecken).
+* **1.18.5** – Nadel: Winkel-Symbol im Zustand "immer im Vordergrund" entfernt; lose Nadel nicht mehr transparent.
+* **1.18.5** – Gepinnte Notizen: Schatten ohne Oberkante, an den Seiten keilförmig von oben (0) nach unten (voll), unten wie bisher.
+* **1.18.5** – "Immer im Vordergrund" wird per Modifikatortaste + Klick auf die Nadel umgeschaltet (Einstellung `topModifier`: Strg [Standard], Alt, Umschalt, Meta); normaler Klick schaltet nur lose ↔ gepinnt. Hinweis: Alt+Klick wird von KWin oft für Fensterverschieben abgefangen.
+* **1.18.5** – Dritter Zustand der Nadel: "immer im Vordergrund". Klick auf die Nadel wechselt lose → gepinnt (Desktop, hinter Fenstern) → immer im Vordergrund → lose. Neues Notizfeld `top` (gespeichert als `top`), Fenstertitel-Suffix `:T`, KWin-Skript setzt `keepAbove`; Symbol: aufrecht mit kleinem Winkel (^) über dem Kopf. Notizen im Vordergrund bleiben verschiebbar.
+* **1.18.5** – Fix: `ListModel audioModel` lag direkt im Dialog (nur ein Item erlaubt → "NoteDialog unavailable"); jetzt innerhalb von `mainItem`. Gilt allgemein: nicht-visuelle Objekte gehören in `mainItem`.
+* **1.18.5** – Einstellungen: Hinweistext unter "Pinnen" und der Abschnitt "Start" (Autostart-Option) entfernt. `showOnStart` bleibt in main.xml (Standard an), ist aber nicht mehr in der Oberfläche einstellbar.
+* **1.18.5** – Stecknadel in der Komplementärfarbe der Notizfarbe (`pinHue` in NoteDialog.qml; bei grauen Notizen weiterhin rot).
+* **1.18.5** – Beim Hinzufügen weiterer Elemente werden bestehende Player nicht mehr neu erzeugt (stabiles `audioModel` statt Array-Modell): laufende Wiedergabe bleibt erhalten, große Dateien werden nicht erneut geladen/gestoppt – behebt Einfrieren mit 100 % CPU.
+* **1.18.5** – Große Audiodateien (z. B. 80 MB m4a) lassen die Notiz nicht mehr einfrieren: der Player lädt die Datei erst beim ersten Abspielen (`armed` in AudioPlayer.qml); bis dahin zeigt er den Dateinamen als Titel.
+* **1.18.5** – Neue Einstellung "Farbintensität" (Regler 0–200 %, Standard 100 %, `colorIntensity`): skaliert die Sättigung aller Notizfarben (`paperColor` in NoteDialog.qml).
+* **1.18.5** – Elemente verschieben per Drag & Drop (auch in andere Notizen): Bilder und Links/Dateien einfach ziehen, Audio-Player mit Strg+Ziehen. Intern MIME-Typ `application/x-fsn` (JSON mit Quell-Notiz, Art, URL, Textbereich); `elementUnder()`, `startDrag()`, `dropElement()`, `removeElement()` in NoteDialog.qml. Zwischen Notizen = Verschieben (Quelle entfernt das Element nach erfolgreichem Drop), innerhalb einer Notiz = Umsetzen.
+* **1.18.5** – Kontextmenü schließt sich, wenn das Notizfenster den Fokus verliert (Klick außerhalb der Notiz); die Notiz springt dann auf ihre alte Größe zurück.
+* **1.13.4** – Titelleisten-Symbole "+" und "⋯" gezeichnet statt als Schriftzeichen, exakt auf einer Linie.
+* **1.13.3** – Schatten größer (26 px Rand, 21 Schichten, Versatz 5 px).
+* **1.13.2** – Schatten läuft quadratisch bis 0 aus (14 Schichten, äußerste praktisch unsichtbar).
+* **1.13.1** – Schatten weicher: 16 abgerundete Schichten statt 9 eckiger, geringere Deckkraft pro Schicht.
+* **1.13.0** – Schatten um die Notizen (Einstellung `showShadow`, Standard an): Fenster = Notiz + 18 px Rand, gestapelte Umrisse des Blattes inkl. abgeschnittener Ecke. Notizen sitzen dadurch einmalig 18 px weiter innen im Fenster.
+* **1.12.0** – Drag & Drop: blinkender Einfügestrich folgt der Maus (DropArea `followCaret`, `dragCaret`); Handcursor über Play/Pause des Players (Pfeil über dem Rest des Players); es spielt immer nur ein Player (`currentPlayer` in main.qml).
+* **1.11.1** – Audio-Player steht immer in einer eigenen Zeile: beim Drop (und beim Laden alter Notizen) wird vor/nach dem ♪ ein Absatz ergänzt.
+* **1.11.0** – Mausrad über dem Audioplayer ändert die Lautstärke (5 %-Schritte, kurze Anzeige "Lautstärke n %").
+* **1.10.4** – Klick/Hover auf Links exakt auf dem Linktext (`linkUnder`): `TextEdit.linkAt()` lieferte auch für leere Zeilen neben einem Link dessen Adresse, daher Handcursor in der leeren Zeile darüber.
+* **1.10.3** – Player übernimmt Notizfarbe und Schriftgröße live (Bindings statt einmaliger Zuweisung); Diagnosemodus Strg+Alt+D (rot = Cursorzeile, grün = Zeile unter der Maus laut Qt) zur Suche nach dem Versatz von Cursor/Hover.
+* **1.10.2** – Verstümmelte Sonderzeichen (UTF-8 als Latin-1/cp1252 gelesen, auch mehrfach, z. B. Titel "Ã¢Â™Âª" statt ♪) werden beim Laden repariert (`MD.demojibake`); Sicherung/Export werden als Base64 gelesen (unabhängig von der Locale von plasmashell).
+* **1.10.1** – Player-Überzug exakt so hoch wie seine Zeile (ragte in die nächste Zeile; Hand-Cursor/Klick am oberen Rand des darunterliegenden Links).
+* **1.10.0** – Neue Einstellung "Textfarbe" (Standard #070304, Farbwähler + Zurücksetzen); gilt für Notiztext, Titel, Menü und Player (`textColor` in main.xml).
+* **1.9.4** – Minimalplayer: Play/Pause als gezeichnetes Symbol exakt mittig; Schrift- und Playerfarbe #070304.
+* **1.9.3** – Links/Kästchen werden beim Loslassen ausgeführt (nach dem Öffnen eines anderen Programms kam das Loslassen nie an, die Maus "hing" und weitere Klicks gingen verloren); Rechtsklick-Menü und Klick-Überzug zu einer MouseArea zusammengelegt (Handcursor).
+* **1.9.2** – Gespeichertes HTML ist kodierungssicher (Nicht-ASCII als &#…;, ohne `<meta>`); verstümmelte Zeichen (â\u0080\u008b statt unsichtbarem Trenner) aus älteren Ständen werden beim Laden repariert.
+* **1.9.1** – Bilder flackerten (wechselnde Größe), weil die Scrollleiste die verfügbare Breite änderte; Bildbreite hängt jetzt nur noch von der Notizbreite ab.
+* **1.9.0** – Audio-Dateien (Drag & Drop) erscheinen als Minimalplayer (`AudioPlayer.qml`, QtMultimedia): eine Zeile mit Play/Pause links, Titel (ID3 oder Dateiname), die ganze Fläche ist der Fortschrittsbalken (Gespieltes mit umgekehrten Farben), Klick/Ziehen springt. Gespeichert als ♪-Link `audio:file://…`; Overlay über der ♪-Zeile. Benötigt `qml6-module-qtmultimedia`.
+* **1.8.3** – Links und Kästchen reagieren auf einfachen Klick (MouseArea über dem Editor statt TapHandler), Handcursor über Links; Menüeintrag "Auf Desktop pinnen" entfernt (Stecknadel bleibt).
+* **1.8.2** – Web-Links (aus dem Browser gezogen) werden als Link eingefügt; Strg+Klick auf Links/Dateien robuster; Links im Klartext-Spiegel/Export als [Text](URL).
+* **1.8.1** – Bilder passen sich beim Ändern der Notizgröße (und beim Laden) automatisch an die Breite an.
+* **1.8.0** – Ein einziger WYSIWYG-Rich-Text-Editor: Bilder bleiben beim Bearbeiten sichtbar, Markdown wird beim Tippen umgesetzt (`**`, `*`, `# `, `- `, `[] `), Nachformatieren über das Kontextmenü. Speicherung als HTML (`html`-Rolle) plus Klartext-Spiegel (`text`, für Titel/Export); alte Markdown-Notizen werden beim Laden konvertiert. Vorschau-/Bearbeiten-Modus entfällt.
+* **1.7.1** – Bearbeiten/Vorschau jetzt über das Kontextmenü ("Notiz bearbeiten" / "Bearbeiten beenden") statt per Klick/Fokus; leere Notizen starten im Bearbeiten-Modus.
+* **1.7.0** – Inhalte: Markdown-Notizen mit Vorschau (`ui/md.js`: Überschriften, fett/kursiv, Listen, Checkboxen mit Klick, Links, Bilder), Bearbeiten im Quelltext bei Fokus. Bilder per Strg+V (`scripts/paste_image.sh`, wl-paste/xclip) und Drag & Drop nach `~/.local/share/freenotes/images/` (`![](img:Name)`), Dateien als Links. Formatzeile im Kontextmenü, Strg+B/I, Titel ohne Markdown-Zeichen, Export (.md löst Bildverweise zu file://-Pfaden auf).
+* **1.6.5** – Nadel (beide Zustände) 2 px nach links.
+* **1.6.4** – Ungepinnte Nadel senkrechter (Neigung -20° statt -38°). Pin-Sperre bestätigt funktionsfähig.
+* **1.6.3** – Nadel länger: ungepinnt 11 px, gepinnt 6 px (bleibt sichtbar).
+* **1.6.2** – Zurücksetzen gepinnter Notizen repariert (KWin erwartet: Geometrie kopieren, ändern, zurückschreiben; vorher stillschweigend wirkungslos). Titelleiste bei gepinnten Notizen zusätzlich mit Maus-Absorber und Guard im Drag-Handler abgesichert.
+* **1.6.1** – Pin überarbeitet: nur runder Kopf, ungepinnt in die andere Richtung geneigt (-38°), beim Eindrücken wird die Nadel kürzer. Gepinnte Notizen werden zusätzlich vom KWin-Skript an ihre Sollposition zurückgesetzt (z. B. bei Alt+Ziehen; Positionen kommen als Argument an `read_positions.sh`), Kontrolle alle 5 s solange etwas gepinnt ist. Pinnen liest zuerst die aktuelle Position.
+* **1.6.0** – Auf Desktop pinnen: rote Stecknadel links in der Titelleiste (Klick = pinnen/lösen, auch im Kontextmenü). Gepinnte Notizen sind nicht verschiebbar und bleiben über das KWin-Skript "immer im Hintergrund" (Fenstertitel `FSN:<id>:P`). Einstellung "Neue Notizen auf den Desktop pinnen" (`pinNew`); Notiz-JSON-Feld `pin`.
+* **1.5.1** – Titelleiste zeigt die erste nicht leere Zeile der Notiz (fett, gekürzt mit …); bei leerer Notiz weiter die Punkte. Der in 1.6.0 versuchte KDE-Autostart-Eintrag wurde verworfen (Basis bleibt 1.5.0).
+* **1.5.0** – Einstellungsdialog (Rechtsklick auf das Symbol → Einstellungen): Standardgröße neuer Notizen, Papierecke an/aus, Autostart (Notizen beim Start von Plasma anzeigen), Export aller Notizen als .txt/.md/.json. Neue Dateien `contents/config/config.qml`, `contents/ui/configGeneral.qml`; neue Config-Einträge defaultWidth, defaultHeight, showCorner, showOnStart. Hinweis: Der Zustand "alle ausgeblendet" wird nicht mehr über Sitzungen gemerkt, sondern durch showOnStart bestimmt.
+* **1.4.8** – Ecke nach Bildvorlage ecke2.jpg: Klappe ohne Kontur, flache Oberkante, abgerundete Spitze, geschwungene Rechtskante; olivfarben an der Schnittkante, cremig-hell zur Spitze; weicher, schwacher Schatten.
+* **1.4.7** – Papierecke auf halbe Größe verkleinert (Schnitt 27 px), Form unverändert.
+* **1.4.6** – Papierecke deutlich größer/übertrieben nach Zeichnung des Nutzers: Schnitt 54 px, Klappe mit flacher Oberkante, Spitze bei 34|37 und geschwungener Rechtskante, die rechts vom Schnitt auf die Unterkante trifft; kräftigerer, weicher Schatten.
+* **1.4.5** – Ecke unten links neu nach Bildvorlage: kleine Klappe (Dreieck mit gerundeter Spitze) auf schräger Schnittkante, golden-dunkel an der Kante, cremig-hell zur Spitze, dezenter Schatten.
+* **1.4.4** – Ecke neu gebaut wie eine echte umgeblätterte Papierecke: Klappe als abgerundetes, fast rechtwinkliges Dreieck
+  (Spitze bei 0,8 × `bg.corner`), nahezu gerade Knickkante, Verlauf von hell (Weißanteil, `Qt.tint`) an der Knickkante zu
+  goldenem Rand, Schatten aus zehn dünnen Lagen. `bg.corner` = 48 px.
+* **1.4.3** – Umgeblätterte Ecke nach Bildvorlage: geschwungene Knickkante (Ecke wird weggeschnitten), runde Klappe
+  (`PathCubic`) mit hellem Verlauf zur Knickkante und goldenem Rand, dreilagiger Schlagschatten (`bg.corner` = 40 px).
+* **1.4.2** – Deutlich umgeschlagene Ecke wie in der Vorlage: Blatt unten links schräg abgeknickt, hell glänzende Klappe mit
+  leicht eingerollter Spitze, zweilagiger Schatten (`bg.corner` = 34 px).
+* **1.4.1** – Ecke unten links wie bei einem Post-it: weich gerundete Außenkante, heller eingerollter Wulst (Verlauf),
+  Schatten an der Knickkante, dezenter Farbverlauf über das Blatt (`PathQuad`, Größe `bg.corner`).
+* **1.4.0** – Papier-Optik: untere linke Ecke steht wie umgeschlagenes Papier hoch (`Shape` mit Blatt, Schatten und
+  Rückseite der Ecke; Größe über `bg.corner`).
+* **1.3.0** – Notizen werden zusätzlich in `~/.local/share/freenotes/notes.json` gesichert (plus `notes.json.prev`) und
+  daraus wiederhergestellt, wenn die Widget-Konfiguration leer ist. `install.sh` entfernt das Paket nicht mehr vor der
+  Installation (Plasma löscht sonst die Widget-Instanz samt Notizen) und legt eine Kopie der appletsrc an.
+  Neu: `tools/rescue_notes.py` rettet Notizen aus alten Plasma-Konfigurationen.
+* **1.2.3** – Kontextmenü wird immer vollständig angezeigt (ohne Scrollen): ist die Notiz zu niedrig, wird sie nur
+  während das Menü offen ist vergrößert und danach wieder auf die alte Größe gesetzt.
+* **1.2.2** – `install.sh` startet die Plasma-Shell selbst neu (`systemctl --user restart plasma-plasmashell`, sonst
+  `setsid nohup plasmashell`), damit sie nicht mit dem Terminal beendet wird. Option `--no-restart`.
+* **1.2.1** – Fix: Symbol im Systemabschnitt blieb leer. Das monochrome Symbol wird jetzt direkt in QML gezeichnet
+  (Textfarbe des Themes, feste Größe) statt als SVG geladen; außerdem gibt es eine (unsichtbare) `fullRepresentation`,
+  die der Systemabschnitt erwartet.
+* **1.2.0** – „Positionen speichern“ (Widget-Menü und Notizmenü): ein kurzes KWin-Skript liest die echten Fensterpositionen
+  (Fenstertitel `FSN:<id>`), Ausgabe über das Journal, danach werden sie gespeichert. Läuft automatisch alle 30 s und kurz
+  nach dem Verlassen einer Notiz. `install.sh` installiert jetzt sauber neu und erzeugt den Plugin-Index neu
+  (Voraussetzung dafür, dass das Widget im Systemabschnitt auftaucht).
+* **1.1.1** – Verschieben per `startSystemMove()` (KWin übernimmt, kein Springen mehr). Monochromes Symbol
+  (`contents/icons/freenotes-symbolic.svg`, wird in Textfarbe eingefärbt) statt gelbem Zettel.
+* **1.1.0** – Widget kann im Systemabschnitt der Kontrollleiste (System Tray) angezeigt werden
+  (`X-Plasma-NotificationArea`, Status „aktiv“).
+* **1.0.4** – Weicheres Verschieben (Regler mit Verstärkung 0,35 statt Schritt-Pause). Schwarzes Rechteck beim Hinzufügen
+  behoben: Widget ohne Plasma-Hintergrund, eigenes Zettel-Symbol statt Theme-Icon.
+* **1.0.3** – Fix: Bildschirmbegrenzung las `geometry` von `Qt.application.screens` (dort nicht vorhanden); nutzt jetzt `virtualX/virtualY/width/height`.
+* **1.0.2** – Fix: Widget lud nicht („Connections“ stand direkt im Dialog statt im mainItem).
+* **1.0.1** – Fix: Notiz „lief davon“ und verschwand beim Verschieben unter Wayland. Verschieben wird jetzt
+  pro Schritt entschleunigt (40 ms) und begrenzt, Positionen werden auf den sichtbaren Bildschirmbereich
+  geklemmt (auch beim Laden). Neu: Widget-Menü „Notizpositionen zurücksetzen“.
+* **1.0.0** – Erste Version.

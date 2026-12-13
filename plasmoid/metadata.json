@@ -1,0 +1,30 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Michele Chesi"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Freely movable sticky notes for the desktop",
+        "Description[da]": "Frit flytbare klistermærker til skrivebordet",
+        "Description[de]": "Frei verschiebbare Haftnotizen für den Desktop",
+        "Description[fr]": "Notes autocollantes librement déplaçables pour le bureau",
+        "Description[it]": "Note adesive liberamente spostabili per il desktop",
+        "EnabledByDefault": true,
+        "Icon": "org.chesi.freenotes",
+        "Id": "org.chesi.freenotes",
+        "License": "GPL-3.0+",
+        "Name": "Free Sticky Notes",
+        "Name[da]": "Frie klistermærker",
+        "Name[de]": "Freie Haftnotizen",
+        "Name[fr]": "Notes libres",
+        "Name[it]": "Note adesive libere",
+        "Version": "1.24.0",
+        "Website": "https://chesi.net"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

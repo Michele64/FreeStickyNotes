@@ -1,0 +1,15 @@
+#!/bin/sh
+# Free Sticky Notes - Ersatz für GNU "base64" unter macOS: ignoriert -w0 / -w N (macOS gibt ohnehin eine Zeile aus,
+# wenn man nichts angibt) und reicht den Rest ans System-base64 weiter.
+args=""
+skip=0
+for a in "$@"; do
+    if [ "$skip" = 1 ]; then skip=0; continue; fi
+    case "$a" in
+        -w0|-w[0-9]*|--wrap=*) continue ;;
+        -w|--wrap) skip=1; continue ;;
+    esac
+    args="$args '$(printf %s "$a" | sed "s/'/'\\\\''/g")'"
+done
+eval "set -- $args"
+exec /usr/bin/base64 "$@"

@@ -1,0 +1,194 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import QtQuick.Dialogs
+import QtQuick.Window
+import "tr.js" as T
+
+QQC2.ApplicationWindow {
+    id: win
+    title: T.i18n("Free Sticky Notes") + " – " + T.i18n("Settings")
+    width: 520
+    height: 560
+    minimumWidth: 460
+    minimumHeight: 480
+    visible: false
+    color: sysPal.window
+    // Die Steuerelemente übernehmen die Farben des Systems (sonst schwarze Schrift auf dunklem Hintergrund im Dark Mode, z. B. unter Windows)
+    // dunkel erkannt am Hintergrund; Schaltflächen/Felder daraus ableiten (die Systempalette liefert unter Windows im Dark Mode nicht überall brauchbare Werte)
+    readonly property bool dark: sysPal.window.hslLightness < 0.5
+    readonly property color fg: dark ? "#e8e8e8" : sysPal.windowText
+    palette.window: sysPal.window
+    palette.windowText: fg
+    palette.base: dark ? Qt.lighter(sysPal.window, 0.75) : sysPal.base
+    palette.alternateBase: dark ? Qt.lighter(sysPal.window, 1.1) : sysPal.alternateBase
+    palette.text: fg
+    palette.button: dark ? Qt.lighter(sysPal.window, 1.5) : sysPal.button
+    palette.buttonText: fg
+    palette.highlight: sysPal.highlight
+    palette.highlightedText: dark ? "#ffffff" : sysPal.highlightedText
+    palette.mid: dark ? Qt.lighter(sysPal.window, 2.0) : sysPal.mid
+    palette.light: dark ? Qt.lighter(sysPal.window, 2.4) : sysPal.light
+    palette.dark: dark ? Qt.darker(sysPal.window, 1.5) : sysPal.dark
+    palette.brightText: dark ? "#ffffff" : sysPal.brightText      // Schrift inaktiver Tabs
+    palette.placeholderText: dark ? "#9a9a9a" : sysPal.placeholderText
+
+    SystemPalette { id: sysPal }
+    ColorDialog {
+        id: colorDlg
+        title: T.i18n("Text color")
+        selectedColor: cfg.textColor
+        onAccepted: win.setv("textColor", selectedColor.toString().substring(0, 7).toLowerCase())
+    }
+    readonly property var presets: ["#070304", "#212121", "#3E2723", "#1A237E", "#1B5E20", "#B71C1C", "#FFFFFF"]
+
+    function setv(k, v) { cfg[k] = v; }
+    function showAbout() { tabs.currentIndex = 1; }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+        QQC2.TabBar {
+            id: tabs
+            Layout.fillWidth: true
+            QQC2.TabButton { text: T.i18n("General") }
+            QQC2.TabButton { text: T.i18n("About") }
+        }
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: tabs.currentIndex
+
+    QQC2.ScrollView {
+        contentWidth: availableWidth
+        GridLayout {
+            width: win.width - 32
+            x: 16
+            y: 12
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 10
+
+            QQC2.Label { text: T.i18n("Default size:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            RowLayout {
+                QQC2.SpinBox { from: 160; to: 900; stepSize: 10; editable: true; value: cfg.defaultWidth; onValueModified: win.setv("defaultWidth", value) }
+                QQC2.Label { text: "×" }
+                QQC2.SpinBox { from: 120; to: 900; stepSize: 10; editable: true; value: cfg.defaultHeight; onValueModified: win.setv("defaultHeight", value) }
+                QQC2.Label { text: "px" }
+            }
+
+            QQC2.Label { text: T.i18n("Pinning:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox { text: T.i18n("Pin new notes to the desktop"); checked: cfg.pinNew; onToggled: win.setv("pinNew", checked) }
+
+            QQC2.Label { text: T.i18n("Behavior"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            QQC2.Label { text: T.i18n("Always on top:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            RowLayout {
+                QQC2.ComboBox {
+                    model: [T.i18n("Ctrl"), T.i18n("Alt"), T.i18n("Shift"), T.i18n("Meta")]
+                    currentIndex: cfg.topModifier
+                    onActivated: win.setv("topModifier", currentIndex)
+                }
+                QQC2.Label { text: T.i18n("+ click on the pin") }
+            }
+
+            QQC2.Label { text: T.i18n("Appearance"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            QQC2.Label { text: T.i18n("Color intensity:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            RowLayout {
+                QQC2.Slider { from: 0; to: 200; stepSize: 5; snapMode: QQC2.Slider.SnapAlways; value: cfg.colorIntensity; onMoved: win.setv("colorIntensity", Math.round(value)); Layout.preferredWidth: 200 }
+                QQC2.Label { text: Math.round(cfg.colorIntensity) + " %"; Layout.minimumWidth: 44 }
+                QQC2.Button { text: T.i18n("Reset"); onClicked: win.setv("colorIntensity", 100) }
+            }
+
+            QQC2.Label { text: T.i18n("File icons:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.ComboBox {
+                model: [T.i18n("System icons"), T.i18n("Text symbols")]
+                currentIndex: cfg.fileIcons === 1 ? 0 : 1
+                onActivated: win.setv("fileIcons", currentIndex === 0 ? 1 : 0)
+            }
+
+            QQC2.Label { text: T.i18n("Text color:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            RowLayout {
+                spacing: 6
+                Rectangle {
+                    width: 28; height: 22; radius: 3; color: cfg.textColor; border.color: sysPal.text
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: colorDlg.open() }
+                }
+                QQC2.TextField {
+                    id: hexField
+                    Layout.preferredWidth: 90
+                    text: cfg.textColor.toUpperCase()
+                    maximumLength: 7
+                    onEditingFinished: if (/^#[0-9a-fA-F]{6}$/.test(text)) win.setv("textColor", text.toLowerCase())
+                }
+                QQC2.Button { text: T.i18n("Choose…"); onClicked: colorDlg.open() }
+                QQC2.Button { text: T.i18n("Reset"); onClicked: win.setv("textColor", "#070304") }
+            }
+            Item { width: 1; height: 1 }
+            Row {
+                spacing: 5
+                Repeater {
+                    model: win.presets
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: 22; height: 22; radius: 11; color: modelData
+                        border.width: Qt.colorEqual(modelData, cfg.textColor) ? 2 : 1
+                        border.color: Qt.colorEqual(modelData, cfg.textColor) ? sysPal.highlight : "#888888"
+                        MouseArea { anchors.fill: parent; onClicked: win.setv("textColor", modelData) }
+                    }
+                }
+            }
+
+            QQC2.Label { text: T.i18n("Shadow:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox { text: T.i18n("Show a drop shadow around notes"); checked: cfg.showShadow; onToggled: win.setv("showShadow", checked) }
+            QQC2.Label { text: T.i18n("Paper corner:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox { text: T.i18n("Show curled corner at the bottom left"); checked: cfg.showCorner; onToggled: win.setv("showCorner", checked) }
+
+            QQC2.Label { text: T.i18n("Autostart:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox {
+                id: autoCheck
+                text: T.i18n("Start at login")
+                checked: backend.autostartEnabled()
+                onToggled: backend.setAutostart(checked)
+                Connections { target: win; function onVisibleChanged() { if (win.visible) autoCheck.checked = backend.autostartEnabled() } }
+            }
+
+            Item { Layout.columnSpan: 2; height: 8 }
+            QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
+        }
+    }
+
+    // ---- Über ----
+    Item {
+        ColumnLayout {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 48, 400)
+            spacing: 10
+            Image {
+                Layout.alignment: Qt.AlignHCenter
+                source: iconUrl
+                sourceSize.width: 96
+                sourceSize.height: 96
+                Layout.preferredWidth: 96
+                Layout.preferredHeight: 96
+            }
+            QQC2.Label { Layout.alignment: Qt.AlignHCenter; text: T.i18n("Free Sticky Notes") + " " + appVersion; font.pixelSize: 20 }
+            QQC2.Label { Layout.alignment: Qt.AlignHCenter; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; opacity: 0.8; text: T.i18n("Freely movable sticky notes for the desktop") }
+            Rectangle { Layout.fillWidth: true; height: 1; color: sysPal.mid }
+            GridLayout {
+                columns: 2
+                columnSpacing: 14
+                rowSpacing: 6
+                Layout.alignment: Qt.AlignHCenter
+                QQC2.Label { text: T.i18n("Website:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
+                QQC2.Label { text: "<a href='https://chesi.net'>https://chesi.net</a>"; onLinkActivated: link => Qt.openUrlExternally(link); linkColor: "#2980b9" }
+                QQC2.Label { text: T.i18n("License:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
+                QQC2.Label { text: "GPL-3.0+" }
+                QQC2.Label { text: T.i18n("Author:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
+                QQC2.Label { text: "Michele Chesi" }
+            }
+        }
+    }
+
+        }
+    }
+}

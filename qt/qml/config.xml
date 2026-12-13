@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="notesData" type="String">
+      <default>[]</default>
+    </entry>
+    <entry name="notesVisible" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="defaultWidth" type="Int">
+      <default>280</default>
+      <min>160</min>
+      <max>900</max>
+    </entry>
+    <entry name="defaultHeight" type="Int">
+      <default>260</default>
+      <min>120</min>
+      <max>900</max>
+    </entry>
+    <entry name="textColor" type="String">
+      <default>#070304</default>
+    </entry>
+    <entry name="colorIntensity" type="Int">
+      <default>100</default>
+      <min>0</min>
+      <max>200</max>
+    </entry>
+    <entry name="topModifier" type="Int">
+      <default>0</default>
+      <min>0</min>
+      <max>3</max>
+    </entry>
+    <entry name="fileIcons" type="Int">
+      <default>1</default>
+      <min>0</min>
+      <max>1</max>
+    </entry>
+    <entry name="showShadow" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showCorner" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showOnStart" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="pinNew" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="initialized" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

@@ -1,0 +1,277 @@
+# Free Sticky Notes fr translation, version 1.24.0
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.24.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Notes libres"
+
+msgid "New note"
+msgstr "Nouvelle note"
+
+msgid "Hide all notes"
+msgstr "Masquer toutes les notes"
+
+msgid "Show all notes"
+msgstr "Afficher toutes les notes"
+
+msgid "Write something…"
+msgstr "Écrire quelque chose …"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Cut"
+msgstr "Couper"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Larger text"
+msgstr "Texte plus grand"
+
+msgid "Smaller text"
+msgstr "Texte plus petit"
+
+msgid "Reset note positions"
+msgstr "Réinitialiser les positions des notes"
+
+msgid "Save positions"
+msgstr "Enregistrer les positions"
+
+msgid "Reading positions failed"
+msgstr "Échec de la lecture des positions"
+
+msgid "Delete note"
+msgstr "Supprimer la note"
+
+msgid "Click again to delete"
+msgstr "Cliquer à nouveau pour supprimer"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "There are no notes to export."
+msgstr "Il n'y a aucune note à exporter."
+
+msgid "Export failed."
+msgstr "Échec de l'exportation."
+
+msgid "Export notes"
+msgstr "Exporter les notes"
+
+msgid "Text file (*.txt)"
+msgstr "Fichier texte (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP avec les trois formats (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, réimportable (*.json)"
+
+msgid "New notes"
+msgstr "Nouvelles notes"
+
+msgid "Default size:"
+msgstr "Taille par défaut :"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Autostart:"
+msgstr "Démarrage automatique :"
+
+msgid "Start at login"
+msgstr "Démarrer à l'ouverture de session"
+
+msgid "Paper corner:"
+msgstr "Coin de papier :"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Afficher le coin corné en bas à gauche"
+
+msgid "Startup"
+msgstr "Démarrage"
+
+msgid "Export"
+msgstr "Exportation"
+
+msgid "Notes:"
+msgstr "Notes :"
+
+msgid "Export all notes …"
+msgstr "Exporter toutes les notes …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Afficher les notes automatiquement au démarrage de Plasma"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "Le widget démarre toujours avec Plasma. Sans cette option, les notes restent masquées jusqu'à ce que vous cliquiez sur l'icône de la zone de notification."
+
+msgid "Pin to desktop"
+msgstr "Épingler au bureau"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Show or hide notes"
+msgstr "Afficher ou masquer les notes"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Notes autocollantes librement déplaçables pour le bureau"
+
+msgid "Website:"
+msgstr "Site web :"
+
+msgid "License:"
+msgstr "Licence :"
+
+msgid "Author:"
+msgstr "Auteur :"
+
+msgid "Behavior"
+msgstr "Comportement"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Clic, clic milieu ou %1 + clic : revenir à une fenêtre normale"
+
+msgid "Click: unpin from desktop"
+msgstr "Clic : détacher du bureau"
+
+msgid "Click: pin to desktop"
+msgstr "Clic : épingler au bureau"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Clic milieu ou %1 + clic : toujours au premier plan"
+
+msgid "Always on top:"
+msgstr "Toujours au premier plan :"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Maj"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ clic sur la punaise"
+
+msgid "Always on top"
+msgstr "Toujours au premier plan"
+
+msgid "Back to normal window"
+msgstr "Revenir à une fenêtre normale"
+
+msgid "Unpin from desktop"
+msgstr "Détacher du bureau"
+
+msgid "Pinning:"
+msgstr "Épinglage :"
+
+msgid "Pin new notes to the desktop"
+msgstr "Épingler les nouvelles notes au bureau"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Les notes épinglées (punaise) restent sur le bureau derrière les autres fenêtres et ne peuvent pas être déplacées. Cliquez sur la punaise dans la note pour l'épingler ou la détacher."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Installez wl-clipboard (ou xclip) pour coller des images."
+
+msgid "No image in the clipboard."
+msgstr "Aucune image dans le presse-papiers."
+
+msgid "Could not copy the image."
+msgstr "Impossible de copier l'image."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "L'audio nécessite le module QML Qt Multimedia (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Couleur du texte :"
+
+msgid "Text color"
+msgstr "Couleur du texte"
+
+msgid "Choose…"
+msgstr "Choisir …"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Volume %1 %"
+msgstr "Volume %1 %"
+
+msgid "Color intensity:"
+msgstr "Intensité des couleurs :"
+
+msgid "File icons:"
+msgstr "Icônes de fichiers :"
+
+msgid "System icons"
+msgstr "Icônes système"
+
+msgid "Text symbols"
+msgstr "Symboles texte"
+
+msgid "Display:"
+msgstr "Affichage :"
+
+msgid "Shadow"
+msgstr "Ombre"
+
+msgid "Paper corner"
+msgstr "Coin de papier"
+
+msgid "Shadow:"
+msgstr "Ombre :"
+
+msgid "Show a drop shadow around notes"
+msgstr "Afficher une ombre autour des notes"
+
+msgid "Select some text first."
+msgstr "Sélectionnez d'abord du texte."
+
+msgid "Select text only (no images)."
+msgstr "Sélectionnez uniquement du texte (sans images)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 note"
+msgstr[1] "%1 notes"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 note exportée vers %2"
+msgstr[1] "%1 notes exportées vers %2"

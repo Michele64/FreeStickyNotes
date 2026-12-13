@@ -1,0 +1,453 @@
+// GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
+/*
+ * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
+ * Version 1.24.0
+ */
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Layouts
+import QtQml.Models
+import "md.js" as MD
+import "tr.js" as T
+
+Item {
+    width: 0
+    height: 0
+    id: root
+
+    readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0"]
+    property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
+    readonly property bool showCorner: cfg.showCorner
+    readonly property real colorIntensity: cfg.colorIntensity / 100
+    // Modifikatortaste für "immer im Vordergrund" (Klick auf die Nadel): 0 Strg, 1 Alt, 2 Umschalt, 3 Meta
+    readonly property int topModifier: [Qt.ControlModifier, Qt.AltModifier, Qt.ShiftModifier, Qt.MetaModifier][Math.max(0, Math.min(3, cfg.topModifier))]
+    readonly property string topModifierName: [T.i18n("Ctrl"), T.i18n("Alt"), T.i18n("Shift"), T.i18n("Meta")][Math.max(0, Math.min(3, cfg.topModifier))]
+    // Dateisymbole: 0 = Textsymbole, 1 = Systemsymbole (image://icon/...)
+    readonly property int fileIcons: cfg.fileIcons
+    // Symboldateien des Themes (Name -> file://-URL), per resolve_icons.sh gesucht; in der Qt-Version liefert stattdessen image://icon/
+    readonly property bool hasIconProvider: true
+    property var iconPaths: ({})
+    readonly property var iconNames: ["video-x-generic", "application-pdf", "x-office-document", "x-office-spreadsheet", "x-office-presentation", "package-x-generic", "application-epub+zip", "text-x-script", "application-x-executable", "application-x-cd-image", "font-x-generic", "applications-graphics", "application-octet-stream"]
+    function resolveIcons() {
+        if (hasIconProvider)
+            return;
+        var url = Qt.resolvedUrl("../scripts/resolve_icons.sh").toString();
+        var path = decodeURIComponent(url.replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("sh '" + path.replace(/'/g, "'\\''") + "' '" + iconNames.join(" ") + "' # FSN-ICONS " + execCounter);
+    }
+    function applyIcons(out) {
+        var m = {};
+        out.split("\n").forEach(function (ln) {
+            var i = ln.indexOf("=");
+            if (i > 0)
+                m[ln.substring(0, i)] = "file://" + encodeURI(ln.substring(i + 1).trim());
+        });
+        iconPaths = m;
+    }
+    readonly property bool showShadow: cfg.showShadow
+    readonly property color textColor: /^#[0-9a-fA-F]{6}$/.test(cfg.textColor) ? cfg.textColor : "#070304"
+    property bool notesVisible: true
+    property int pinnedCount: 0
+    property bool loaded: false
+    property int resetCounter: 0
+    property bool posFailed: false
+    property int execCounter: 0
+    property bool allowEmptyBackup: false
+
+
+    ListModel {
+        id: notesModel
+        function countPinned() {
+            var c = 0;
+            for (var i = 0; i < count; ++i)
+                if (get(i).pinned || get(i).alwaysTop)
+                    ++c;
+            root.pinnedCount = c;
+        }
+        onCountChanged: countPinned()
+    }
+
+    Timer {
+        id: saveTimer
+        interval: 600
+        onTriggered: root.saveNow()
+    }
+
+    // Positionen regelmäßig sichern (Wayland meldet Fensterpositionen nicht von selbst)
+    Timer {
+        interval: 30000
+        repeat: true
+        running: root.loaded && root.notesVisible && notesModel.count > 0
+        onTriggered: root.readPositions()
+    }
+    // gepinnte Notizen regelmäßig an ihre Position zurücksetzen lassen
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.loaded && root.notesVisible && root.pinnedCount > 0
+        onTriggered: root.readPositions()
+    }
+    Timer {
+        id: positionSoon
+        interval: 1200
+        onTriggered: root.readPositions()
+    }
+
+    ExecSource {
+        id: exec
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            var out = String(data["stdout"] || "").trim();
+            if (source.indexOf("FSN-ICONS") !== -1)
+                root.applyIcons(out);
+            else if (source.indexOf("FSN-RESTORESET") !== -1)
+                root.applySettings(out);
+            else if (source.indexOf("FSN-RESTORE") !== -1)
+                root.applyRestore(out);
+            else if (source.indexOf("read_positions.sh") !== -1)
+                root.applyPositions(out);
+            // Schreibbefehle (FSN-WRITE) liefern keine Ausgabe
+        }
+    }
+
+    // ---------- Steuerung ----------
+    function newId() {
+        return Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    }
+
+    function addNote(afterIndex) {
+        var n = notesModel.count;
+        var nx = 200 + (n % 8) * 32;
+        var ny = 200 + (n % 8) * 32;
+        var col = noteColors[n % noteColors.length];
+        if (afterIndex !== undefined && afterIndex >= 0 && afterIndex < n) {
+            var o = notesModel.get(afterIndex);
+            nx = o.nx + 36;
+            ny = o.ny + 36;
+            col = o.noteColor;
+        }
+        notesModel.append({
+            noteId: newId(), text: "", html: "", noteColor: col,
+            nx: nx, ny: ny, nw: cfg.defaultWidth, nh: cfg.defaultHeight, fontSize: 15,
+            pinned: cfg.pinNew, alwaysTop: false
+        });
+        root.notesVisible = true;
+        saveTimer.restart();
+    }
+
+    function updateNote(i, props) {
+        if (i < 0 || i >= notesModel.count)
+            return;
+        for (var k in props)
+            notesModel.setProperty(i, k, props[k]);
+        notesModel.countPinned();
+        saveTimer.restart();
+    }
+
+    function removeNote(i) {
+        Qt.callLater(function () {
+            if (i >= 0 && i < notesModel.count) {
+                notesModel.remove(i);
+                allowEmptyBackup = true;
+                saveNow();
+            }
+        });
+    }
+
+    // Fensterpositionen per KWin-Skript auslesen und speichern
+    function readPositions() {
+        if (!loaded || notesModel.count === 0)
+            return;
+        var changed = false;
+        for (var i = 0; i < notesModel.count; ++i) {
+            var w = notesInst.objectAt(i);
+            var o = notesModel.get(i);
+            if (!w || !w.visible || o.pinned)
+                continue;
+            var x = Math.round(w.x), y = Math.round(w.y);
+            if (o.nx !== x || o.ny !== y) {
+                notesModel.setProperty(i, "nx", x);
+                notesModel.setProperty(i, "ny", y);
+                changed = true;
+            }
+        }
+        if (changed)
+            saveNow();
+    }
+
+    // Pinnen erst nach dem Lesen der aktuellen Position, damit die Notiz dort bleibt, wo sie liegt
+    property var pendingPins: []
+    function pinNote(id) {
+        readPositions();
+        for (var i = 0; i < notesModel.count; ++i)
+            if (notesModel.get(i).noteId === id) {
+                notesModel.setProperty(i, "pinned", true);
+                notesModel.countPinned();
+                saveTimer.restart();
+            }
+    }
+    Timer { id: pendingPinTimer; interval: 4000; onTriggered: root.flushPendingPins() }
+    function flushPendingPins() {
+        var ids = pendingPins;
+        pendingPins = [];
+        for (var k = 0; k < ids.length; ++k)
+            for (var i = 0; i < notesModel.count; ++i)
+                if (notesModel.get(i).noteId === ids[k]) {
+                    notesModel.setProperty(i, "pinned", true);
+                    notesModel.countPinned();
+                    saveTimer.restart();
+                }
+    }
+
+    function readPositionsSoon() {
+        positionSoon.restart();
+    }
+
+    function applyPositions(out) {
+        var m = /FSNPOS\s*(.*)/.exec(out);
+        if (!m) {
+            flushPendingPins();
+            posFailed = true;
+            console.warn("freenotes: Positionen nicht lesbar: " + out);
+            return;
+        }
+        posFailed = false;
+        var changed = false;
+        var recs = m[1].split(";");
+        for (var r = 0; r < recs.length; ++r) {
+            var f = recs[r].split(",");
+            if (f.length < 5)
+                continue;
+            var x = parseInt(f[1]), y = parseInt(f[2]);
+            if (isNaN(x) || isNaN(y))
+                continue;
+            for (var i = 0; i < notesModel.count; ++i) {
+                if (notesModel.get(i).noteId === f[0]) {
+                    var o = notesModel.get(i);
+                    if (!o.pinned && (o.nx !== x || o.ny !== y)) {
+                        notesModel.setProperty(i, "nx", x);
+                        notesModel.setProperty(i, "ny", y);
+                        changed = true;
+                    }
+                    break;
+                }
+            }
+        }
+        flushPendingPins();
+        if (changed)
+            saveNow();
+    }
+
+    function getNote(i) {
+        return (i >= 0 && i < notesModel.count) ? notesModel.get(i) : null;
+    }
+
+    // Alle Notizen in eine sichtbare Kaskade zurücksetzen (z. B. wenn eine Notiz verschwunden ist)
+    function resetPositions() {
+        for (var i = 0; i < notesModel.count; ++i) {
+            notesModel.setProperty(i, "nx", 200 + (i % 8) * 32);
+            notesModel.setProperty(i, "ny", 200 + (i % 8) * 32);
+        }
+        resetCounter++;
+        root.notesVisible = true;
+        saveNow();
+    }
+
+    function setAllVisible(v) {
+        root.notesVisible = v;
+        cfg.notesVisible = v;
+    }
+
+    function toggleAll() {
+        if (notesModel.count === 0) {
+            addNote();
+            return;
+        }
+        setAllVisible(!root.notesVisible);
+    }
+
+    function snapshotJson() {
+        var arr = [];
+        for (var i = 0; i < notesModel.count; ++i) {
+            var o = notesModel.get(i);
+            arr.push({
+                id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true
+            });
+        }
+        return JSON.stringify(arr);
+    }
+
+    function saveNow() {
+        if (!loaded)
+            return;
+        var json = snapshotJson();
+        cfg.notesData = json;
+        cfg.notesVisible = root.notesVisible;
+        // Zusätzliche Sicherung außerhalb der Plasma-Konfiguration (überlebt Neuinstallation/Entfernen des Widgets).
+        // Eine leere Liste überschreibt die Sicherung nur, wenn der Nutzer selbst alle Notizen gelöscht hat.
+        if (notesModel.count > 0 || allowEmptyBackup)
+            writeBackup(json);
+    }
+
+    function utf8Base64(str) {
+        var bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (m, h) {
+            return String.fromCharCode(parseInt(h, 16));
+        });
+        return Qt.btoa(bin);
+    }
+
+    // Sicherung: ~/.local/share/freenotes-qt/notes.json (+ notes.json.prev = vorheriger Stand)
+    function writeBackup(json) {
+        execCounter++;
+        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && "
+            + "{ [ -f notes.json ] && cp -f notes.json notes.json.prev; "
+            + "printf %s '" + utf8Base64(json) + "' | base64 -d > notes.json.tmp && mv -f notes.json.tmp notes.json; } "
+            + "# FSN-WRITE " + execCounter);
+    }
+
+    function restoreBackup() {
+        execCounter++;
+        exec.connectSource("base64 -w0 \"$HOME/.local/share/freenotes-qt/notes.json\" 2>/dev/null # FSN-RESTORE " + execCounter);
+    }
+
+    // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
+    // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    property bool freshInstance: false
+    function writeSettings() {
+        var o = {};
+        for (var i = 0; i < settingKeys.length; ++i)
+            o[settingKeys[i]] = cfg[settingKeys[i]];
+        execCounter++;
+        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && "
+            + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "
+            + "# FSN-WRITE " + execCounter);
+    }
+    function restoreSettings() {
+        execCounter++;
+        exec.connectSource("base64 -w0 \"$HOME/.local/share/freenotes-qt/settings.json\" 2>/dev/null # FSN-RESTORESET " + execCounter);
+    }
+    function applySettings(out) {
+        var o = null;
+        try { o = JSON.parse(decodeURIComponent(escape(Qt.atob(out)))); } catch (e) { o = null; }
+        if (o) {
+            for (var i = 0; i < settingKeys.length; ++i) {
+                var k = settingKeys[i];
+                if (o[k] !== undefined && o[k] !== null)
+                    cfg[k] = o[k];
+            }
+        }
+        freshInstance = false;
+        writeSettings();
+    }
+    Timer { id: settingsTimer; interval: 800; onTriggered: if (!root.freshInstance) root.writeSettings() }
+    Connections {
+        target: cfg
+        function onValueChanged(key, value) {
+            if (root.settingKeys.indexOf(key) >= 0)
+                settingsTimer.restart();
+        }
+    }
+
+    function importNotes(arr) {
+        for (var i = 0; i < arr.length; ++i) {
+            var o = arr[i];
+            notesModel.append({
+                noteId: o.id || newId(),
+                text: MD.demojibake(o.text || ""),
+                html: MD.fixHtml(o.html || ""),
+                noteColor: o.color || noteColors[0],
+                nx: o.x !== undefined ? o.x : 200,
+                ny: o.y !== undefined ? o.y : 200,
+                nw: o.w || 280,
+                nh: o.h || 260,
+                fontSize: o.fs || 15,
+                pinned: o.pin === true,
+                alwaysTop: o.top === true
+            });
+        }
+    }
+
+    // Ergebnis des Lesens der Sicherung (nur wenn die Widget-Konfiguration leer war)
+    function applyRestore(out) {
+        var arr = [];
+        try {
+            // Base64 -> UTF-8 (unabhängig von der Locale von plasmashell)
+            arr = JSON.parse(decodeURIComponent(escape(Qt.atob(out))));
+        } catch (e) {
+            arr = [];
+        }
+        if (notesModel.count === 0 && arr.length > 0) {
+            importNotes(arr);
+            saveNow();
+        } else if (notesModel.count === 0 && !cfg.initialized) {
+            addNote();
+        }
+        cfg.initialized = true;
+    }
+
+    function loadNotes() {
+        // Neue Widget-Instanz (Plasma hat die Konfiguration verworfen)? Dann Einstellungen aus der Sicherung holen
+        resolveIcons();
+        freshInstance = !cfg.initialized;
+        if (freshInstance)
+            restoreSettings();
+        else
+            writeSettings();
+        var arr = [];
+        try {
+            arr = JSON.parse(cfg.notesData);
+        } catch (e) {
+            arr = [];
+        }
+        importNotes(arr);
+        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol
+        root.notesVisible = cfg.showOnStart;
+        loaded = true;
+        if (notesModel.count === 0) {
+            restoreBackup();            // Konfiguration leer -> Sicherung prüfen
+        } else {
+            cfg.initialized = true;
+            writeBackup(snapshotJson());
+        }
+    }
+
+    function trayNew() { addNote(); }
+    function trayToggle() { toggleAll(); }
+    function trayReset() { resetPositions(); }
+
+    Component.onCompleted: loadNotes()
+    Component.onDestruction: saveNow()
+
+
+    // ---------- Panel-/Desktop-Symbol ----------
+    // Der Systemabschnitt erwartet neben der kompakten auch eine volle Darstellung. Sie wird nicht
+    // geöffnet (Klick auf das Symbol blendet die Notizen ein/aus), muss aber existieren.
+
+
+    // ---------- Die Notizfenster ----------
+    Instantiator {
+        id: notesInst
+        model: notesModel
+        delegate: NoteDialog {
+            controller: root
+            noteIndex: index
+            noteId: model.noteId
+            noteColor: model.noteColor
+            fontSize: model.fontSize
+            pinned: model.pinned
+            alwaysTop: model.alwaysTop
+            noteW: model.nw
+            noteH: model.nh
+            startText: model.text
+            startHtml: model.html
+            x: model.nx
+            y: model.ny
+            visible: root.notesVisible
+        }
+    }
+}

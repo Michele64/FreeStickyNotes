@@ -1,0 +1,74 @@
+# freenotes-qt – Technische Doku (Version 1.11.0)
+
+**Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
+
+## Versionierung
+
+Schema `major.minor.patch` (x.0.0 / 0.x.0 / 0.0.x), unabhängig vom Plasmoid: `APP_VERSION` in `app.py`, Dateiname des Pakets
+(`FreeStickyNotes-Qt-<version>.zip`), Kopfzeilen von `install.sh`, `README.md`, dieser Datei.
+
+## Aufbau
+
+```
+qt/
+  app.py            Start: Einstellungen (QQmlPropertyMap "cfg"), Backend (Shell-Befehle), Übersetzungen (.po), Tray, Einzelinstanz (QLockFile)
+  install.sh        Installation nach ~/.local/share/freenotes-qt-app (+ Launcher ~/.local/bin/freenotes-qt, .desktop, Autostart)
+  qml/
+    main.qml        GENERIERT: Datenmodell, Speichern/Laden, Instantiator der Notizfenster
+    NoteDialog.qml  GENERIERT: ein Notizfenster (QtQuick Window, frameless, Qt.Tool)
+    AudioPlayer.qml GENERIERT
+    md.js           kopiert
+    config.xml      kopiert aus plasmoid/contents/config/main.xml (Vorgabewerte der Einstellungen)
+    Settings.qml, ExecSource.qml, Init.qml, tr.js   handgeschrieben
+  scripts/paste_image.sh   kopiert
+tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
+```
+
+## Unterschiede zum Plasmoid
+
+* `PlasmaCore.Dialog` → `Window`; Flags: `FramelessWindowHint | Tool`, gepinnt `WindowStaysOnBottomHint`, Vordergrund `WindowStaysOnTopHint`.
+* `P5Support.DataSource` (executable) → `ExecSource.qml` über Python `Backend.run()` (QProcess, `sh -c`).
+* `Plasmoid.configuration` → `cfg` (QQmlPropertyMap, gespeichert in `config.json`, ohne `notesData`).
+* `i18n()` → `T.i18n()` (`tr.js`, Katalog aus den .po-Dateien von `translate/`).
+* Positionen: direkt aus `Window.x/y` (`readPositions` in main.qml), kein KWin-Skript.
+* Datenordner `~/.local/share/freenotes-qt/` statt `freenotes/` (per Ersetzung im Generator).
+
+## Änderungsprotokoll
+
+- **1.11.0** – Text per Drag & Drop kopieren (wie Plasmoid 1.24.0).
+- **1.10.0** – Autostart als Checkbox im Einstellungsfenster ("Beim Anmelden starten"; Linux: `~/.config/autostart`, Windows: Registry `Run`, macOS: LaunchAgent). X11: Notizfenster erscheinen nicht mehr im Dock (Plank) bzw. in der Taskleiste (`_NET_WM_STATE_SKIP_TASKBAR`/`SKIP_PAGER` per Xlib, ohne zusätzliche Abhängigkeit). Neue Texte in de/da/it/fr.
+- **1.9.5** – Textfarbe: Farbfeld und neue Schaltfläche "Wählen …" öffnen den Farbwähler (QtQuick.Dialogs.ColorDialog), Hex-Feld und Vorgabefarben wie bisher.
+- **1.9.4** – Einstellungsfenster im Dark Mode: Schrift inaktiver Tabs (`palette.brightText`) war schwarz, jetzt hell.
+- **1.9.3** – Windows: Qt-Quick-Stil "Basic" statt des nativen Windows-Stils. Der native Stil zeichnete Schaltflächen und Auswahlfelder immer hell und ignorierte die abgeleitete Dark-Mode-Palette (weiße Schrift auf weißem Button).
+- **1.9.2** – Einstellungsfenster im Dark Mode: Palette wird aus dem Fensterhintergrund abgeleitet (Schaltflächen, Felder, Schrift); die Systempalette lieferte unter Windows weiße Schaltflächen mit weißer Schrift.
+- **1.9.1** – Einstellungsfenster im Dark Mode lesbar (u. a. Windows): Das Fenster ist jetzt ein `ApplicationWindow` und gibt die Systempalette (`SystemPalette`) an alle Steuerelemente weiter; vorher war nur der Hintergrund dunkel und die Schrift schwarz.
+- **1.9.0** – Windows-Unterstützung (ungetestet auf echter Hardware): `install_win.bat`/`install_win.ps1` (venv mit PySide6 in `%LOCALAPPDATA%\freenotes-qt-app`, Startmenü-Eintrag, optional Autostart, Fortschrittsanzeige). Plattform-Anpassungen: das Backend führt die Befehle der Oberfläche unter Windows selbst in Python aus (`win_command`: Notizen sichern/lesen, Bild aus der Zwischenablage über `QClipboard`, Bild kopieren) statt über `/bin/sh`; `file:///C:/…`-Pfade (`urlToPath`); Dateisymbole vom Explorer (QFileIconProvider); Sprache aus dem System statt aus Umgebungsvariablen; keine Icon-Theme-Abfrage. Zum Testen auf anderen Systemen: `FSN_FAKE_WIN=1`. Linux/macOS unverändert.
+- **1.7.5** – Klappenschatten läuft zu den Spitzen hin aus (wie Plasmoid 1.23.5).
+- **1.8.0** – macOS-Unterstützung (ungetestet): `install_mac.sh` legt `~/Applications/Freie Haftnotizen.app` an (venv mit PySide6, Menüleistensymbol, optional LaunchAgent). Plattform-Anpassungen: Finder-Dateisymbole (QFileIconProvider), `base64`-Ersatz (`macos/bin/base64`), Bild-Einfügen per AppleScript/xxd in `paste_image.sh`, Notizfenster unter macOS `Qt.Window` statt `Qt.Tool`, keine Icon-Theme-Abfrage. Linux unverändert.
+- **1.7.4** – Gepinnt: kein Schatten an der Oberkante (wie Plasmoid 1.23.4).
+- **1.7.3** – Schattenenden am Schrägschnitt gerundet (wie Plasmoid 1.23.3).
+- **1.7.2** – Schatten gleichmäßig (wie Plasmoid 1.23.2).
+- **1.7.1** – Scrollbalken blendet sich aus (wie Plasmoid 1.23.1).
+- **1.7.0** – Mittelklick auf die Nadel schaltet "immer im Vordergrund" ein/aus (wie Plasmoid 1.23.0).
+- **1.6.5** – Text wird an der schrägen Papierecke abgeschnitten (wie Plasmoid 1.22.11).
+- **1.6.4** – Text reicht bis zum unteren Rand (Ursache: bottomPadding des Editors; wie Plasmoid 1.22.10).
+- **1.6.3** – Notizinhalt reicht bis zum unteren Rand (Flickable statt ScrollView, wie im Plasmoid 1.22.9).
+* **1.6.2** – ScrollView-Innenabstände auf 0 (Stand Plasmoid 1.22.8).
+* **1.6.1** – Textbereich bis zum unteren Rand, Text läuft unter der Papierecke durch; Dateinamen etwas weniger stark gekürzt (Stand Plasmoid 1.22.7).
+* **1.6.0** – Update über `install.sh`: Eine laufende App wird zuerst sauber beendet (SIGTERM; die App behandelt SIGTERM/SIGINT wie "Beenden" und speichert) und nach der Installation automatisch neu gestartet (nur wenn sie vorher lief und eine grafische Sitzung vorhanden ist). Hängt sie, wird sie nach 5 s hart beendet.
+* **1.5.2** – Gekürzte Dateinamen nutzen die Notizbreite besser (Stand Plasmoid 1.22.6).
+* **1.5.1** – Fix: Notiztitel bei Notizen, die mit einem Datei-Link beginnen (Stand Plasmoid 1.22.5).
+* **1.5.0** – Datei-Links: Dateiname je nach Notizbreite gekürzt, jeder Link in eigener Zeile (Stand Plasmoid 1.22.0). Das ZIP enthält jetzt den Ordner `FreeStickyNotes-Qt/`.
+* **1.4.2** – Umschalten der Dateisymbole stellt bestehende Datei-Links um (Stand Plasmoid 1.21.2).
+* **1.4.1** – Nachführung des Plasmoids 1.21.1 (Erkennung von Symbol-Bildern); Verhalten unverändert.
+* **1.4.0** – Dateisymbole als Systemsymbole: eigener Bildlieferant `image://icon/` in `app.py` (`IconProvider`, nutzt `QIcon.fromTheme`, Ersatznamen, gezeichnetes Blatt ohne Thema; Symbolthema wird über gsettings/xfconf/kreadconfig erkannt, Umgebungsvariable `FSN_ICON_THEME` überschreibt). Einstellung „Dateisymbole“ im Einstellungsfenster (Stand Plasmoid 1.21.0).
+* **1.3.5** – Fix: Dateisymbol auch bei Netzwerk-Links (smb://, sftp:// …; Stand Plasmoid 1.20.5).
+* **1.3.4** – Fix: Dateisymbole als einfache Textsymbole statt Emoji (erscheinen auch unter X11 ohne Emoji-Schrift; Stand Plasmoid 1.20.4).
+* **1.3.3** – Code mit Terminal-Symbol `>_` (Stand Plasmoid 1.20.3).
+* **1.3.2** – Code wieder 💻 (Stand Plasmoid 1.20.2).
+* **1.3.1** – Dateisymbole angepasst (Code ⌨️, Präsentation 📈; Stand Plasmoid 1.20.1).
+* **1.3.0** – Datei-Links mit Symbol je nach Dateityp (Stand Plasmoid 1.20.0).
+* **1.2.0** – Videodateien werden als Link mit Film-Symbol eingefügt und im Standard-Player geöffnet (Stand Plasmoid 1.19.0).
+* **1.1.1** – Installer: eine vorhandene eigene Python-Umgebung (`venv`) wird bei erneutem Aufruf wiederverwendet statt jedes Mal neu angelegt.
+* **1.1.0** – Einstellungsfenster mit Reiter "Über" (Symbol, Version, Beschreibung, Webseite, Lizenz, Autor); Reiter "Allgemein" für die Einstellungen.
+* **1.0.0** – Erste Version: Notizfenster aus dem Plasmoid-Code (Stand 1.18.5), Tray-Symbol, Einstellungsfenster, Installer.

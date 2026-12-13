@@ -1,0 +1,572 @@
+/*
+ * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
+ * Version 1.24.0
+ */
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Layouts
+import QtQml.Models
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasma5support as P5Support
+import "md.js" as MD
+
+PlasmoidItem {
+    id: root
+
+    readonly property string appVersion: "1.24.0"
+    readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0"]
+    property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
+    readonly property bool showCorner: Plasmoid.configuration.showCorner
+    readonly property real colorIntensity: Plasmoid.configuration.colorIntensity / 100
+    // Modifikatortaste für "immer im Vordergrund" (Klick auf die Nadel): 0 Strg, 1 Alt, 2 Umschalt, 3 Meta
+    readonly property int topModifier: [Qt.ControlModifier, Qt.AltModifier, Qt.ShiftModifier, Qt.MetaModifier][Math.max(0, Math.min(3, Plasmoid.configuration.topModifier))]
+    readonly property string topModifierName: [i18n("Ctrl"), i18n("Alt"), i18n("Shift"), i18n("Meta")][Math.max(0, Math.min(3, Plasmoid.configuration.topModifier))]
+    // Dateisymbole: 0 = Textsymbole, 1 = Systemsymbole (image://icon/...)
+    readonly property int fileIcons: Plasmoid.configuration.fileIcons
+    // Symboldateien des Themes (Name -> file://-URL), per resolve_icons.sh gesucht; in der Qt-Version liefert stattdessen image://icon/
+    readonly property bool hasIconProvider: false
+    property var iconPaths: ({})
+    readonly property var iconNames: ["video-x-generic", "application-pdf", "x-office-document", "x-office-spreadsheet", "x-office-presentation", "package-x-generic", "application-epub+zip", "text-x-script", "application-x-executable", "application-x-cd-image", "font-x-generic", "applications-graphics", "application-octet-stream"]
+    function resolveIcons() {
+        if (hasIconProvider)
+            return;
+        var url = Qt.resolvedUrl("../scripts/resolve_icons.sh").toString();
+        var path = decodeURIComponent(url.replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("sh '" + path.replace(/'/g, "'\\''") + "' '" + iconNames.join(" ") + "' # FSN-ICONS " + execCounter);
+    }
+    function applyIcons(out) {
+        var m = {};
+        out.split("\n").forEach(function (ln) {
+            var i = ln.indexOf("=");
+            if (i > 0)
+                m[ln.substring(0, i)] = "file://" + encodeURI(ln.substring(i + 1).trim());
+        });
+        iconPaths = m;
+    }
+    readonly property bool showShadow: Plasmoid.configuration.showShadow
+    readonly property color textColor: /^#[0-9a-fA-F]{6}$/.test(Plasmoid.configuration.textColor) ? Plasmoid.configuration.textColor : "#070304"
+    property bool notesVisible: true
+    property int pinnedCount: 0
+    property bool loaded: false
+    property int resetCounter: 0
+    property bool posFailed: false
+    property int execCounter: 0
+    property bool allowEmptyBackup: false
+
+    Plasmoid.icon: "org.chesi.freenotes"
+    Plasmoid.status: PlasmaCore.Types.ActiveStatus   // im Systemabschnitt immer sichtbar
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground | PlasmaCore.Types.ConfigurableBackground
+    preferredRepresentation: compactRepresentation
+    toolTipMainText: i18n("Free Sticky Notes")
+    toolTipSubText: i18np("%1 note", "%1 notes", notesModel.count) + " · v" + appVersion
+                    + (posFailed ? " · " + i18n("Reading positions failed") : "")
+
+    ListModel {
+        id: notesModel
+        function countPinned() {
+            var c = 0;
+            for (var i = 0; i < count; ++i)
+                if (get(i).pinned || get(i).alwaysTop)
+                    ++c;
+            root.pinnedCount = c;
+        }
+        onCountChanged: countPinned()
+    }
+
+    Timer {
+        id: saveTimer
+        interval: 600
+        onTriggered: root.saveNow()
+    }
+
+    // Positionen regelmäßig sichern (Wayland meldet Fensterpositionen nicht von selbst)
+    Timer {
+        interval: 30000
+        repeat: true
+        running: root.loaded && root.notesVisible && notesModel.count > 0
+        onTriggered: root.readPositions()
+    }
+    // gepinnte Notizen regelmäßig an ihre Position zurücksetzen lassen
+    Timer {
+        interval: 5000
+        repeat: true
+        running: root.loaded && root.notesVisible && root.pinnedCount > 0
+        onTriggered: root.readPositions()
+    }
+    Timer {
+        id: positionSoon
+        interval: 1200
+        onTriggered: root.readPositions()
+    }
+
+    P5Support.DataSource {
+        id: exec
+        engine: "executable"
+        connectedSources: []
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            var out = String(data["stdout"] || "").trim();
+            if (source.indexOf("FSN-ICONS") !== -1)
+                root.applyIcons(out);
+            else if (source.indexOf("FSN-RESTORESET") !== -1)
+                root.applySettings(out);
+            else if (source.indexOf("FSN-RESTORE") !== -1)
+                root.applyRestore(out);
+            else if (source.indexOf("read_positions.sh") !== -1)
+                root.applyPositions(out);
+            // Schreibbefehle (FSN-WRITE) liefern keine Ausgabe
+        }
+    }
+
+    // ---------- Steuerung ----------
+    function newId() {
+        return Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    }
+
+    function addNote(afterIndex) {
+        var n = notesModel.count;
+        var nx = 200 + (n % 8) * 32;
+        var ny = 200 + (n % 8) * 32;
+        var col = noteColors[n % noteColors.length];
+        if (afterIndex !== undefined && afterIndex >= 0 && afterIndex < n) {
+            var o = notesModel.get(afterIndex);
+            nx = o.nx + 36;
+            ny = o.ny + 36;
+            col = o.noteColor;
+        }
+        notesModel.append({
+            noteId: newId(), text: "", html: "", noteColor: col,
+            nx: nx, ny: ny, nw: Plasmoid.configuration.defaultWidth, nh: Plasmoid.configuration.defaultHeight, fontSize: 15,
+            pinned: Plasmoid.configuration.pinNew, alwaysTop: false
+        });
+        root.notesVisible = true;
+        saveTimer.restart();
+    }
+
+    function updateNote(i, props) {
+        if (i < 0 || i >= notesModel.count)
+            return;
+        for (var k in props)
+            notesModel.setProperty(i, k, props[k]);
+        notesModel.countPinned();
+        saveTimer.restart();
+    }
+
+    function removeNote(i) {
+        Qt.callLater(function () {
+            if (i >= 0 && i < notesModel.count) {
+                notesModel.remove(i);
+                allowEmptyBackup = true;
+                saveNow();
+            }
+        });
+    }
+
+    // Fensterpositionen per KWin-Skript auslesen und speichern
+    function readPositions() {
+        if (!loaded || notesModel.count === 0)
+            return;
+        var url = Qt.resolvedUrl("../scripts/read_positions.sh").toString();
+        var path = decodeURIComponent(url.replace(/^file:\/\//, ""));
+        // gepinnte Notizen: Sollposition mitgeben, das KWin-Skript setzt sie bei Bedarf zurück
+        var pins = [];
+        for (var i = 0; i < notesModel.count; ++i) {
+            var n = notesModel.get(i);
+            if (n.pinned)
+                pins.push(n.noteId + "," + Math.round(n.nx) + "," + Math.round(n.ny));
+        }
+        execCounter++;
+        exec.connectSource("sh '" + path.replace(/'/g, "'\\''") + "' '" + pins.join(";").replace(/[^a-z0-9,;-]/g, "") + "' # " + execCounter);
+    }
+
+    // Pinnen erst nach dem Lesen der aktuellen Position, damit die Notiz dort bleibt, wo sie liegt
+    property var pendingPins: []
+    function pinNote(id) {
+        pendingPins.push(id);
+        readPositions();
+        pendingPinTimer.restart();      // Rückfall, falls das Lesen nicht antwortet
+    }
+    Timer { id: pendingPinTimer; interval: 4000; onTriggered: root.flushPendingPins() }
+    function flushPendingPins() {
+        var ids = pendingPins;
+        pendingPins = [];
+        for (var k = 0; k < ids.length; ++k)
+            for (var i = 0; i < notesModel.count; ++i)
+                if (notesModel.get(i).noteId === ids[k]) {
+                    notesModel.setProperty(i, "pinned", true);
+                    notesModel.countPinned();
+                    saveTimer.restart();
+                }
+    }
+
+    function readPositionsSoon() {
+        positionSoon.restart();
+    }
+
+    function applyPositions(out) {
+        var m = /FSNPOS\s*(.*)/.exec(out);
+        if (!m) {
+            flushPendingPins();
+            posFailed = true;
+            console.warn("freenotes: Positionen nicht lesbar: " + out);
+            return;
+        }
+        posFailed = false;
+        var changed = false;
+        var recs = m[1].split(";");
+        for (var r = 0; r < recs.length; ++r) {
+            var f = recs[r].split(",");
+            if (f.length < 5)
+                continue;
+            var x = parseInt(f[1]), y = parseInt(f[2]);
+            if (isNaN(x) || isNaN(y))
+                continue;
+            for (var i = 0; i < notesModel.count; ++i) {
+                if (notesModel.get(i).noteId === f[0]) {
+                    var o = notesModel.get(i);
+                    if (!o.pinned && (o.nx !== x || o.ny !== y)) {
+                        notesModel.setProperty(i, "nx", x);
+                        notesModel.setProperty(i, "ny", y);
+                        changed = true;
+                    }
+                    break;
+                }
+            }
+        }
+        flushPendingPins();
+        if (changed)
+            saveNow();
+    }
+
+    function getNote(i) {
+        return (i >= 0 && i < notesModel.count) ? notesModel.get(i) : null;
+    }
+
+    // Alle Notizen in eine sichtbare Kaskade zurücksetzen (z. B. wenn eine Notiz verschwunden ist)
+    function resetPositions() {
+        for (var i = 0; i < notesModel.count; ++i) {
+            notesModel.setProperty(i, "nx", 200 + (i % 8) * 32);
+            notesModel.setProperty(i, "ny", 200 + (i % 8) * 32);
+        }
+        resetCounter++;
+        root.notesVisible = true;
+        saveNow();
+    }
+
+    function setAllVisible(v) {
+        root.notesVisible = v;
+        Plasmoid.configuration.notesVisible = v;
+    }
+
+    function toggleAll() {
+        if (notesModel.count === 0) {
+            addNote();
+            return;
+        }
+        setAllVisible(!root.notesVisible);
+    }
+
+    function snapshotJson() {
+        var arr = [];
+        for (var i = 0; i < notesModel.count; ++i) {
+            var o = notesModel.get(i);
+            arr.push({
+                id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true
+            });
+        }
+        return JSON.stringify(arr);
+    }
+
+    function saveNow() {
+        if (!loaded)
+            return;
+        var json = snapshotJson();
+        Plasmoid.configuration.notesData = json;
+        Plasmoid.configuration.notesVisible = root.notesVisible;
+        // Zusätzliche Sicherung außerhalb der Plasma-Konfiguration (überlebt Neuinstallation/Entfernen des Widgets).
+        // Eine leere Liste überschreibt die Sicherung nur, wenn der Nutzer selbst alle Notizen gelöscht hat.
+        if (notesModel.count > 0 || allowEmptyBackup)
+            writeBackup(json);
+    }
+
+    function utf8Base64(str) {
+        var bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (m, h) {
+            return String.fromCharCode(parseInt(h, 16));
+        });
+        return Qt.btoa(bin);
+    }
+
+    // Sicherung: ~/.local/share/freenotes/notes.json (+ notes.json.prev = vorheriger Stand)
+    function writeBackup(json) {
+        execCounter++;
+        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes\" && cd \"$HOME/.local/share/freenotes\" && "
+            + "{ [ -f notes.json ] && cp -f notes.json notes.json.prev; "
+            + "printf %s '" + utf8Base64(json) + "' | base64 -d > notes.json.tmp && mv -f notes.json.tmp notes.json; } "
+            + "# FSN-WRITE " + execCounter);
+    }
+
+    function restoreBackup() {
+        execCounter++;
+        exec.connectSource("base64 -w0 \"$HOME/.local/share/freenotes/notes.json\" 2>/dev/null # FSN-RESTORE " + execCounter);
+    }
+
+    // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
+    // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    property bool freshInstance: false
+    function writeSettings() {
+        var o = {};
+        for (var i = 0; i < settingKeys.length; ++i)
+            o[settingKeys[i]] = Plasmoid.configuration[settingKeys[i]];
+        execCounter++;
+        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes\" && cd \"$HOME/.local/share/freenotes\" && "
+            + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "
+            + "# FSN-WRITE " + execCounter);
+    }
+    function restoreSettings() {
+        execCounter++;
+        exec.connectSource("base64 -w0 \"$HOME/.local/share/freenotes/settings.json\" 2>/dev/null # FSN-RESTORESET " + execCounter);
+    }
+    function applySettings(out) {
+        var o = null;
+        try { o = JSON.parse(decodeURIComponent(escape(Qt.atob(out)))); } catch (e) { o = null; }
+        if (o) {
+            for (var i = 0; i < settingKeys.length; ++i) {
+                var k = settingKeys[i];
+                if (o[k] !== undefined && o[k] !== null)
+                    Plasmoid.configuration[k] = o[k];
+            }
+        }
+        freshInstance = false;
+        writeSettings();
+    }
+    Timer { id: settingsTimer; interval: 800; onTriggered: if (!root.freshInstance) root.writeSettings() }
+    Connections {
+        target: Plasmoid.configuration
+        function onValueChanged(key, value) {
+            if (root.settingKeys.indexOf(key) >= 0)
+                settingsTimer.restart();
+        }
+    }
+
+    function importNotes(arr) {
+        for (var i = 0; i < arr.length; ++i) {
+            var o = arr[i];
+            notesModel.append({
+                noteId: o.id || newId(),
+                text: MD.demojibake(o.text || ""),
+                html: MD.fixHtml(o.html || ""),
+                noteColor: o.color || noteColors[0],
+                nx: o.x !== undefined ? o.x : 200,
+                ny: o.y !== undefined ? o.y : 200,
+                nw: o.w || 280,
+                nh: o.h || 260,
+                fontSize: o.fs || 15,
+                pinned: o.pin === true,
+                alwaysTop: o.top === true
+            });
+        }
+    }
+
+    // Ergebnis des Lesens der Sicherung (nur wenn die Widget-Konfiguration leer war)
+    function applyRestore(out) {
+        var arr = [];
+        try {
+            // Base64 -> UTF-8 (unabhängig von der Locale von plasmashell)
+            arr = JSON.parse(decodeURIComponent(escape(Qt.atob(out))));
+        } catch (e) {
+            arr = [];
+        }
+        if (notesModel.count === 0 && arr.length > 0) {
+            importNotes(arr);
+            saveNow();
+        } else if (notesModel.count === 0 && !Plasmoid.configuration.initialized) {
+            addNote();
+        }
+        Plasmoid.configuration.initialized = true;
+    }
+
+    function loadNotes() {
+        // Neue Widget-Instanz (Plasma hat die Konfiguration verworfen)? Dann Einstellungen aus der Sicherung holen
+        resolveIcons();
+        freshInstance = !Plasmoid.configuration.initialized;
+        if (freshInstance)
+            restoreSettings();
+        else
+            writeSettings();
+        var arr = [];
+        try {
+            arr = JSON.parse(Plasmoid.configuration.notesData);
+        } catch (e) {
+            arr = [];
+        }
+        importNotes(arr);
+        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol
+        root.notesVisible = Plasmoid.configuration.showOnStart;
+        loaded = true;
+        if (notesModel.count === 0) {
+            restoreBackup();            // Konfiguration leer -> Sicherung prüfen
+        } else {
+            Plasmoid.configuration.initialized = true;
+            writeBackup(snapshotJson());
+        }
+    }
+
+    Component.onCompleted: loadNotes()
+    Component.onDestruction: saveNow()
+
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("New note")
+            icon.name: "list-add"
+            onTriggered: root.addNote()
+        },
+        PlasmaCore.Action {
+            text: root.notesVisible ? i18n("Hide all notes") : i18n("Show all notes")
+            icon.name: root.notesVisible ? "view-hidden" : "view-visible"
+            onTriggered: root.toggleAll()
+        },
+        PlasmaCore.Action {
+            text: i18n("Save positions")
+            icon.name: "document-save"
+            onTriggered: root.readPositions()
+        },
+        PlasmaCore.Action {
+            text: i18n("Reset note positions")
+            icon.name: "view-restore"
+            onTriggered: root.resetPositions()
+        }
+    ]
+
+    // ---------- Panel-/Desktop-Symbol ----------
+    // Der Systemabschnitt erwartet neben der kompakten auch eine volle Darstellung. Sie wird nicht
+    // geöffnet (Klick auf das Symbol blendet die Notizen ein/aus), muss aber existieren.
+    fullRepresentation: Item {
+        implicitWidth: Kirigami.Units.gridUnit * 14
+        implicitHeight: Kirigami.Units.gridUnit * 4
+        Text {
+            anchors.fill: parent
+            anchors.margins: Kirigami.Units.smallSpacing
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+            color: Kirigami.Theme.textColor
+            text: i18n("Free Sticky Notes") + " v" + root.appVersion
+        }
+    }
+
+    compactRepresentation: Item {
+        id: compact
+        readonly property bool onDesktop: Plasmoid.formFactor === PlasmaCore.Types.Planar
+        readonly property real glyphSize: onDesktop ? Kirigami.Units.gridUnit * 3 : Kirigami.Units.iconSizes.smallMedium
+        implicitWidth: onDesktop ? Kirigami.Units.gridUnit * 4 : Kirigami.Units.iconSizes.smallMedium
+        implicitHeight: implicitWidth
+        Layout.minimumWidth: Kirigami.Units.iconSizes.small
+        Layout.minimumHeight: Kirigami.Units.iconSizes.small
+        Layout.preferredWidth: implicitWidth
+        Layout.preferredHeight: implicitHeight
+
+        // Monochromes Symbol, direkt in QML gezeichnet (kein Icon-Theme, keine Datei nötig).
+        // Feste Größe, zentriert: sichtbar, auch wenn der Systemabschnitt dem Item keine Größe zuweist.
+        Item {
+            id: glyph
+            width: compact.glyphSize
+            height: width
+            anchors.centerIn: parent
+            opacity: iconArea.containsMouse ? 1.0 : 0.85
+
+            // Umriss der Notiz mit abgeschnittener, umgeklappter Ecke unten links + drei Textzeilen (Koordinaten 0..100)
+            Shape {
+                id: sh
+                anchors.fill: parent
+                readonly property real k: glyph.width / 100
+                readonly property real lw: Math.max(1.5, glyph.width * 0.085) / k
+                preferredRendererType: Shape.CurveRenderer
+                transform: Scale { xScale: sh.k; yScale: sh.k }
+                ShapePath {
+                    strokeColor: Kirigami.Theme.textColor
+                    strokeWidth: sh.lw
+                    fillColor: "transparent"
+                    joinStyle: ShapePath.RoundJoin
+                    capStyle: ShapePath.RoundCap
+                    startX: 14; startY: 8
+                    PathLine { x: 86; y: 8 }
+                    PathLine { x: 86; y: 92 }
+                    PathLine { x: 38; y: 92 }
+                    PathLine { x: 14; y: 68 }
+                    PathLine { x: 14; y: 8 }
+                }
+                // umgeklappte Ecke
+                ShapePath {
+                    strokeColor: Kirigami.Theme.textColor
+                    strokeWidth: sh.lw
+                    fillColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.35)
+                    joinStyle: ShapePath.RoundJoin
+                    startX: 14; startY: 68
+                    PathLine { x: 38; y: 92 }
+                    PathLine { x: 38; y: 76 }
+                    PathQuad { x: 30; y: 68; controlX: 38; controlY: 68 }
+                    PathLine { x: 14; y: 68 }
+                }
+                ShapePath {
+                    strokeColor: Kirigami.Theme.textColor
+                    strokeWidth: sh.lw
+                    capStyle: ShapePath.RoundCap
+                    startX: 28; startY: 28
+                    PathLine { x: 72; y: 28 }
+                }
+                ShapePath {
+                    strokeColor: Kirigami.Theme.textColor
+                    strokeWidth: sh.lw
+                    capStyle: ShapePath.RoundCap
+                    startX: 28; startY: 42
+                    PathLine { x: 72; y: 42 }
+                }
+                ShapePath {
+                    strokeColor: Kirigami.Theme.textColor
+                    strokeWidth: sh.lw
+                    capStyle: ShapePath.RoundCap
+                    startX: 28; startY: 56
+                    PathLine { x: 52; y: 56 }
+                }
+            }
+        }
+
+        MouseArea {
+            id: iconArea
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.MiddleButton)
+                    root.addNote();
+                else
+                    root.toggleAll();
+            }
+        }
+    }
+
+    // ---------- Die Notizfenster ----------
+    Instantiator {
+        model: notesModel
+        delegate: NoteDialog {
+            controller: root
+            noteIndex: index
+            noteId: model.noteId
+            noteColor: model.noteColor
+            fontSize: model.fontSize
+            pinned: model.pinned
+            alwaysTop: model.alwaysTop
+            noteW: model.nw
+            noteH: model.nh
+            startText: model.text
+            startHtml: model.html
+            x: model.nx
+            y: model.ny
+            visible: root.notesVisible
+        }
+    }
+}

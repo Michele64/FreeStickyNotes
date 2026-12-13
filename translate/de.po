@@ -1,7 +1,7 @@
-# Free Sticky Notes de translation, version 1.25.0
+# Free Sticky Notes de translation, version 1.26.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.25.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.26.0\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -149,8 +149,23 @@ msgstr "Frei verschiebbare Haftnotizen für den Desktop"
 msgid "Updates:"
 msgstr "Updates:"
 
-msgid "Check for a new version"
-msgstr "Nach neuer Version suchen"
+msgid "Checking for updates …"
+msgstr "Suche nach Updates …"
+
+msgid "Version %1 available – install now"
+msgstr "Version %1 verfügbar – jetzt installieren"
+
+msgid "Latest version already installed"
+msgstr "Neueste Version bereits installiert"
+
+msgid "Update check failed – open releases page"
+msgstr "Prüfung fehlgeschlagen – Release-Seite öffnen"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "Wird heruntergeladen und installiert … Plasma startet danach neu."
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "Wird heruntergeladen und installiert … die App startet danach neu."
 
 msgid "Website:"
 msgstr "Webseite:"

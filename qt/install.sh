@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.13.0 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
+# Free Sticky Notes (Qt) 1.14.0 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -50,6 +50,8 @@ cp -r ../translate "$APP/translate"
 rm -f "$APP/translate/build_translations.py" "$APP/translate/template.pot"
 cp ../icons/org.chesi.freenotes.svg "$APP/" && cp ../icons/org.chesi.freenotes.svg "$ICONS/"
 chmod +x "$APP/scripts/"*.sh
+# update.sh für Einstellungen -> Über -> Update (über Umbenennen ersetzen: ein laufendes Update überschreibt sich so nicht selbst)
+if [[ -f ../update.sh ]]; then install -m 755 ../update.sh "$APP/update.sh.new" && mv -f "$APP/update.sh.new" "$APP/update.sh"; fi
 
 cat > "$BIN/freenotes-qt" <<LAUNCH
 #!/bin/sh

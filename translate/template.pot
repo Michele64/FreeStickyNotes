@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.25.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.26.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -144,7 +144,22 @@ msgstr ""
 msgid "Updates:"
 msgstr ""
 
-msgid "Check for a new version"
+msgid "Checking for updates …"
+msgstr ""
+
+msgid "Version %1 available – install now"
+msgstr ""
+
+msgid "Latest version already installed"
+msgstr ""
+
+msgid "Update check failed – open releases page"
+msgstr ""
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr ""
+
+msgid "Downloading and installing … the app restarts afterwards."
 msgstr ""
 
 msgid "Website:"

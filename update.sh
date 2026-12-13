@@ -11,20 +11,27 @@
 #          ./update.sh --force         auch bei gleicher Version neu installieren
 #          ./update.sh --no-pull       ohne git pull (z. B. entpacktes ZIP statt Git-Checkout)
 #          ./update.sh --no-restart    Plasma-Shell nach der Plasmoid-Installation nicht neu starten
+#          ./update.sh --download [plasmoid|qt|all]
+#                                      statt git: neuestes GitHub-Release laden (nach /tmp), entpacken und dessen install.sh ausführen
+#                                      (so aktualisieren sich die Apps selbst: Einstellungen -> Über -> Update)
+#          ./update.sh --latest plasmoid|qt     nur die neueste veröffentlichte Version ausgeben
 set -euo pipefail
 cd "$(dirname "$0")"
 
-WHAT=all; CHECK=0; FORCE=0; PULL=1; RESTART=1
-for a in "$@"; do
-    case "$a" in
-        plasmoid|qt|all) WHAT="$a" ;;
+WHAT=all; CHECK=0; FORCE=0; PULL=1; RESTART=1; DOWNLOAD=0; LATEST=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        plasmoid|qt|all) WHAT="$1" ;;
         --check) CHECK=1 ;;
         --force) FORCE=1 ;;
         --no-pull) PULL=0 ;;
         --no-restart) RESTART=0 ;;
-        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
-        *) echo "Unbekannte Option: $a" >&2; exit 1 ;;
+        --download) DOWNLOAD=1 ;;
+        --latest) shift; LATEST="${1:-}"; [[ "$LATEST" == "plasmoid" || "$LATEST" == "qt" ]] || { echo "--latest braucht plasmoid oder qt" >&2; exit 1; } ;;
+        -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+        *) echo "Unbekannte Option: $1" >&2; exit 1 ;;
     esac
+    shift
 done
 
 ID="org.chesi.freenotes"
@@ -43,6 +50,76 @@ inst_qt() {
         if [[ -f "$f" ]]; then sed -n 's/^APP_VERSION *= *"\(.*\)"/\1/p' "$f" | head -1; return 0; fi
     done
 }
+
+REPO="Michele64/FreeStickyNotes"
+
+# neuestes veröffentlichtes Release einer Komponente: gibt "Version URL-des-ZIPs" aus
+remote_info() {
+    python3 - "$1" "${FSN_RELEASE_API:-https://api.github.com/repos/$REPO/releases?per_page=30}" <<'PY'
+import json, re, sys, urllib.request
+comp, api = sys.argv[1], sys.argv[2]        # api: Test-Hook FSN_RELEASE_API
+req = urllib.request.Request(api,
+                             headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
+rels = json.load(urllib.request.urlopen(req, timeout=20))
+best = None
+for r in rels:
+    if r.get("draft") or r.get("prerelease"):
+        continue
+    m = re.fullmatch(r"qt-v(\d+\.\d+\.\d+)" if comp == "qt" else r"v(\d+\.\d+\.\d+)", r.get("tag_name", ""))
+    if not m:
+        continue
+    name = ("FreeStickyNotes-Qt-%s.zip" if comp == "qt" else "FreeStickyNotes-%s.zip") % m.group(1)
+    url = next((a["browser_download_url"] for a in r.get("assets", []) if a["name"] == name), None)
+    v = tuple(int(x) for x in m.group(1).split("."))
+    if url and (best is None or v > best[0]):
+        best = (v, m.group(1), url)
+if not best:
+    sys.exit(2)
+print(best[1], best[2])
+PY
+}
+
+if [[ -n "$LATEST" ]]; then
+    remote_info "$LATEST" | cut -d' ' -f1
+    exit 0
+fi
+
+if [[ $DOWNLOAD -eq 1 ]]; then
+    COMPS=()
+    case "$WHAT" in
+        plasmoid) COMPS=(plasmoid) ;;
+        qt) COMPS=(qt) ;;
+        *) [[ -n "$(inst_plasmoid)" ]] && COMPS+=(plasmoid); [[ -n "$(inst_qt)" ]] && COMPS+=(qt) ;;
+    esac
+    [[ ${#COMPS[@]} -gt 0 ]] || { echo "Nichts installiert, was aktualisiert werden könnte."; exit 0; }
+    FAILED=0
+    for C in "${COMPS[@]}"; do
+        echo; echo "=== $C ==="
+        echo "[1/4] Neueste Version auf GitHub suchen"
+        if ! INFO=$(remote_info "$C" 2>/dev/null); then echo "Keine Antwort von GitHub (Internet? Release vorhanden?)." >&2; FAILED=1; continue; fi
+        RV=${INFO%% *}; URL=${INFO#* }
+        if [[ "$C" == "qt" ]]; then CUR=$(inst_qt); else CUR=$(inst_plasmoid); fi
+        echo "  installiert: ${CUR:--}   neueste: $RV"
+        if [[ "$CUR" == "$RV" && $FORCE -eq 0 ]]; then echo "Bereits die neueste Version installiert."; continue; fi
+        TMP=$(mktemp -d /tmp/fsn-update.XXXXXX)
+        echo "[2/4] Herunterladen nach $TMP"
+        if command -v curl >/dev/null; then curl -fL --progress-bar -o "$TMP/release.zip" "$URL" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }
+        else python3 -c "import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])" "$URL" "$TMP/release.zip" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }; fi
+        echo "[3/4] Entpacken"
+        python3 -m zipfile -e "$TMP/release.zip" "$TMP/x" >/dev/null
+        echo "[4/4] Installieren"
+        if [[ "$C" == "qt" ]]; then
+            if [[ "$(uname)" == "Darwin" ]]; then ( cd "$TMP/x/FreeStickyNotes-Qt/qt" && bash install_mac.sh ) || FAILED=1
+            else ( cd "$TMP/x/FreeStickyNotes-Qt/qt" && bash ./install.sh ) || FAILED=1; fi
+        else
+            ( cd "$TMP/x/FreeStickyNotes" && if [[ $RESTART -eq 1 ]]; then bash ./install.sh; else bash ./install.sh --no-restart; fi ) || FAILED=1
+        fi
+        rm -rf "$TMP"
+    done
+    echo
+    if [[ $FAILED -eq 0 ]]; then echo "Update fertig."; else echo "Update nicht vollständig - siehe Meldungen oben." >&2; exit 1; fi
+    exit 0
+fi
 
 TOTAL=4; N=0
 step() { N=$((N+1)); echo; echo "[$N/$TOTAL] $1"; }

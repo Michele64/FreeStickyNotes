@@ -1,7 +1,7 @@
-# Free Sticky Notes da translation, version 1.25.0
+# Free Sticky Notes da translation, version 1.26.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.25.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.26.0\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -149,8 +149,23 @@ msgstr "Frit flytbare klistermærker til skrivebordet"
 msgid "Updates:"
 msgstr "Opdateringer:"
 
-msgid "Check for a new version"
-msgstr "Søg efter ny version"
+msgid "Checking for updates …"
+msgstr "Søger efter opdateringer …"
+
+msgid "Version %1 available – install now"
+msgstr "Version %1 tilgængelig – installér nu"
+
+msgid "Latest version already installed"
+msgstr "Nyeste version er allerede installeret"
+
+msgid "Update check failed – open releases page"
+msgstr "Kontrol mislykkedes – åbn udgivelsessiden"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "Henter og installerer … Plasma genstarter bagefter."
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "Henter og installerer … appen genstarter bagefter."
 
 msgid "Website:"
 msgstr "Websted:"

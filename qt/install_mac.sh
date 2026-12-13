@@ -1,5 +1,5 @@
 #!/bin/bash
-# Free Sticky Notes (Qt) 1.13.0 - Installation für macOS (ohne Administratorrechte)
+# Free Sticky Notes (Qt) 1.14.0 - Installation für macOS (ohne Administratorrechte)
 # Aufruf:  bash install_mac.sh               installieren/aktualisieren
 #          bash install_mac.sh --autostart   zusätzlich beim Anmelden starten
 #          bash install_mac.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -69,6 +69,8 @@ cp -r ../translate "$APP/translate"
 rm -f "$APP/translate/build_translations.py" "$APP/translate/template.pot"
 cp ../icons/org.chesi.freenotes.svg "$APP/"
 chmod +x "$APP/scripts/"*.sh "$APP/macos/bin/"*
+# update.sh für Einstellungen -> Über -> Update (über Umbenennen ersetzen: ein laufendes Update überschreibt sich so nicht selbst)
+if [[ -f ../update.sh ]]; then install -m 755 ../update.sh "$APP/update.sh.new" && mv -f "$APP/update.sh.new" "$APP/update.sh"; fi
 
 # ---- App-Paket ----
 rm -rf "$BUNDLE"

@@ -183,10 +183,44 @@ QQC2.ApplicationWindow {
                 QQC2.Label { text: "<a href='https://chesi.net'>https://chesi.net</a>"; onLinkActivated: link => Qt.openUrlExternally(link); linkColor: "#2980b9" }
                 QQC2.Label { text: T.i18n("Updates:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label {
-                    text: "<a href='https://github.com/Michele64/FreeStickyNotes/releases/latest'>" + T.i18n("Check for a new version") + "</a>"
-                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    id: updLabel
+                    // state: checking | newer | current | error | running
+                    property string state: "checking"
+                    property string latest: ""
+                    textFormat: Text.StyledText
                     linkColor: "#2980b9"
+                    text: state === "checking" ? T.i18n("Checking for updates …")
+                        : state === "running" ? T.i18n("Downloading and installing … the app restarts afterwards.")
+                        : state === "newer" ? "<a href='install'>" + T.i18n("Version %1 available – install now", latest) + "</a>"
+                        : state === "current" ? T.i18n("Latest version already installed")
+                        : "<a href='releases'>" + T.i18n("Update check failed – open releases page") + "</a>"
+                    onLinkActivated: link => {
+                        if (link === "install") {
+                            if (backend.startUpdate())
+                                state = "running";
+                        } else {
+                            Qt.openUrlExternally("https://github.com/Michele64/FreeStickyNotes/releases/latest");
+                        }
+                    }
                     HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    Connections {
+                        target: backend
+                        function onUpdateInfo(latest, newer, error) {
+                            if (updLabel.state === "running")
+                                return;
+                            updLabel.latest = latest;
+                            updLabel.state = error !== "" ? "error" : (newer ? "newer" : "current");
+                        }
+                    }
+                    Connections {
+                        target: win
+                        function onVisibleChanged() {
+                            if (win.visible && updLabel.state !== "running") {
+                                updLabel.state = "checking";
+                                backend.checkUpdate();
+                            }
+                        }
+                    }
                 }
                 QQC2.Label { text: T.i18n("License:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label { text: "GPL-3.0+" }

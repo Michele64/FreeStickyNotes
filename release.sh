@@ -52,12 +52,12 @@ step "Pakete bauen nach dist/"
 rm -rf "$DIST"; mkdir -p "$DIST"
 if [[ "$WHAT" != "qt" ]]; then
     ( cd plasmoid && zip -qr "$DIST/FreeStickyNotes-$PV.plasmoid" . -x '*__pycache__*' )
-    mkdir -p "$TMP/p/FreeStickyNotes" && cp -r plasmoid icons translate tools install.sh README.md freenotes.md LICENSE "$TMP/p/FreeStickyNotes/" 2>/dev/null
+    mkdir -p "$TMP/p/FreeStickyNotes" && cp -r plasmoid icons translate tools install.sh update.sh README.md freenotes.md LICENSE "$TMP/p/FreeStickyNotes/" 2>/dev/null
     rm -f "$TMP/p/FreeStickyNotes/translate/build_translations.py"
     ( cd "$TMP/p" && zip -qr "$DIST/FreeStickyNotes-$PV.zip" FreeStickyNotes -x '*__pycache__*' )
 fi
 if [[ "$WHAT" != "plasmoid" ]]; then
-    mkdir -p "$TMP/q/FreeStickyNotes-Qt" && cp -r qt icons translate LICENSE "$TMP/q/FreeStickyNotes-Qt/"
+    mkdir -p "$TMP/q/FreeStickyNotes-Qt" && cp -r qt icons translate LICENSE update.sh "$TMP/q/FreeStickyNotes-Qt/"
     rm -f "$TMP/q/FreeStickyNotes-Qt/translate/build_translations.py"
     find "$TMP/q" \( -name venv -o -name __pycache__ \) -prune -exec rm -rf {} +
     ( cd "$TMP/q" && zip -qr "$DIST/FreeStickyNotes-Qt-$QV.zip" FreeStickyNotes-Qt )

@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.25.0)
+// Free Sticky Notes – Einstellungsdialog (Version 1.26.0)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -136,6 +136,11 @@ KCM.SimpleKCM {
             disconnectSource(source);
             if (source.indexOf("FSN-EXPORT-READ") !== -1) {
                 page.finishExport(String(data["stdout"] || "").trim());
+            } else if (source.indexOf("FSN-UPDATE") !== -1) {
+                if (String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1) {      // update.sh nicht installiert (z. B. per .plasmoid-Datei): Release-Seite öffnen
+                    updLabel.state = "error";
+                    Qt.openUrlExternally(page.releasesUrl);
+                }
             } else if (source.indexOf("FSN-EXPORT-WRITE") !== -1) {
                 var ok = Number(data["exit code"]) === 0;
                 page.exportError = !ok;
@@ -153,6 +158,61 @@ KCM.SimpleKCM {
         nameFilters: [i18n("JSON, can be re-imported (*.json)"), i18n("Text file (*.txt)"), i18n("Markdown (*.md)"), i18n("ZIP with all three formats (*.zip)")]
         onAccepted: page.startExport(selectedFile)
     }
+
+    // ---------- Update ----------
+    readonly property string appVersion: "1.26.0"
+    readonly property string releasesUrl: "https://github.com/Michele64/FreeStickyNotes/releases/latest"
+
+    function vnum(v) {
+        var p = String(v).split(".");
+        return (Number(p[0]) || 0) * 1000000 + (Number(p[1]) || 0) * 1000 + (Number(p[2]) || 0);
+    }
+
+    // neueste veröffentlichte Plasmoid-Version (Release-Tag vX.Y.Z mit ZIP-Datei) bei GitHub erfragen
+    function checkUpdate() {
+        updLabel.state = "checking";
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return;
+            if (updLabel.state === "running")
+                return;
+            try {
+                if (xhr.status !== 200)
+                    throw new Error("HTTP " + xhr.status);
+                var rels = JSON.parse(xhr.responseText), best = "";
+                for (var i = 0; i < rels.length; ++i) {
+                    var r = rels[i], m = /^v(\d+\.\d+\.\d+)$/.exec(r.tag_name || "");
+                    if (!m || r.draft || r.prerelease)
+                        continue;
+                    var hasZip = false;
+                    for (var k = 0; k < (r.assets || []).length; ++k)
+                        if (r.assets[k].name === "FreeStickyNotes-" + m[1] + ".zip")
+                            hasZip = true;
+                    if (hasZip && (best === "" || vnum(m[1]) > vnum(best)))
+                        best = m[1];
+                }
+                if (best === "")
+                    throw new Error("no release");
+                updLabel.latest = best;
+                updLabel.state = vnum(best) > vnum(page.appVersion) ? "newer" : "current";
+            } catch (e) {
+                updLabel.state = "error";
+            }
+        };
+        xhr.open("GET", "https://api.github.com/repos/Michele64/FreeStickyNotes/releases?per_page=30");
+        xhr.setRequestHeader("Accept", "application/vnd.github+json");
+        xhr.send();
+    }
+
+    // update.sh --download plasmoid: loslösen von Plasma (die Shell wird dabei neu gestartet), Ausgabe nach /tmp/fsn-update.log
+    function startUpdate() {
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/update.sh")).replace(/^file:\/\//, ""));
+        updLabel.state = "running";
+        exec.connectSource("[ -f " + shq(script) + " ] && setsid -f bash " + shq(script) + " --download plasmoid >/tmp/fsn-update.log 2>&1 </dev/null"
+                           + " || echo NOSCRIPT # FSN-UPDATE");
+    }
+    Component.onCompleted: checkUpdate()
 
     // ---------- Oberfläche ----------
     Kirigami.FormLayout {
@@ -282,11 +342,26 @@ KCM.SimpleKCM {
         }
 
         QQC2.Label {
+            id: updLabel
             Kirigami.FormData.label: i18n("Updates:")
-            text: "<a href='%1'>%2</a>".arg("https://github.com/Michele64/FreeStickyNotes/releases/latest").arg(i18n("Check for a new version"))
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.WordWrap
+            // state: checking | newer | current | error | running
+            property string state: "checking"
+            property string latest: ""
             textFormat: Text.StyledText
             linkColor: Kirigami.Theme.linkColor
-            onLinkActivated: link => Qt.openUrlExternally(link)
+            text: state === "checking" ? i18n("Checking for updates …")
+                : state === "running" ? i18n("Downloading and installing … Plasma restarts afterwards.")
+                : state === "newer" ? "<a href='install'>" + i18n("Version %1 available – install now", latest) + "</a>"
+                : state === "current" ? i18n("Latest version already installed")
+                : "<a href='releases'>" + i18n("Update check failed – open releases page") + "</a>"
+            onLinkActivated: link => {
+                if (link === "install")
+                    page.startUpdate();
+                else
+                    Qt.openUrlExternally(page.releasesUrl);
+            }
             HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
 

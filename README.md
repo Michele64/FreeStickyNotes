@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.25.0
+**Version:** 1.26.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.25.0.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.26.0.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -93,7 +93,7 @@ Quellen und Build-Skript: `translate/` (`python3 build_translations.py`).
 Weitere Details: `freenotes.md`
 
 
-## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.25.0)
+## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.26.0)
 
 Dateien und Netzwerk-Links (smb://, sftp:// …), die in eine Notiz gezogen werden, erscheinen als Link mit einem Symbol je nach Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar:
 
@@ -135,6 +135,8 @@ Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.
 ./update.sh --check    # installierte Versionen und Repository-Stand anzeigen
 ./update.sh            # git pull, dann Plasmoid und/oder Qt-App neu installieren (nur was installiert ist und sich geändert hat)
 ```
+
+**Update aus der App:** In den Widget-Einstellungen (Plasmoid) bzw. im Einstellungsfenster auf der Seite „Über“ (Qt-App) steht bei „Updates:“, ob eine neuere Version auf GitHub vorliegt. Ein Klick auf „Version X verfügbar – jetzt installieren“ lädt das passende Release nach `/tmp`, führt `update.sh --download` aus und startet die App bzw. Plasma neu (Ausgabe: `/tmp/fsn-update.log`). Das Gleiche geht im Terminal: `./update.sh --download [plasmoid|qt]`. Voraussetzung: veröffentlichte Releases (`release.sh`); unter Windows öffnet der Link die Release-Seite.
 
 Weitere Optionen: `plasmoid` / `qt` (nur eines), `--force` (auch bei gleicher Version), `--no-pull` (ohne Git, z. B. aus entpacktem ZIP), `--no-restart` (Plasma-Shell nicht neu starten). Unter Windows `qt\install_win.bat` erneut ausführen.
 

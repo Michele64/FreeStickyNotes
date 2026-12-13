@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.25.0
+Version 1.26.0
 """
 import os
 import struct
@@ -69,7 +69,12 @@ SINGULAR = {
     'About': {'de': 'Über', 'da': 'Om', 'it': 'Informazioni', 'fr': 'À propos'},
     'Freely movable sticky notes for the desktop': {'de': 'Frei verschiebbare Haftnotizen für den Desktop', 'da': 'Frit flytbare klistermærker til skrivebordet', 'it': 'Note adesive liberamente spostabili per il desktop', 'fr': 'Notes autocollantes librement déplaçables pour le bureau'},
     'Updates:': {'de': 'Updates:', 'da': 'Opdateringer:', 'it': 'Aggiornamenti:', 'fr': 'Mises à jour :'},
-    'Check for a new version': {'de': 'Nach neuer Version suchen', 'da': 'Søg efter ny version', 'it': 'Cerca una nuova versione', 'fr': 'Rechercher une nouvelle version'},
+    'Checking for updates …': {'de': 'Suche nach Updates …', 'da': 'Søger efter opdateringer …', 'it': 'Ricerca aggiornamenti …', 'fr': 'Recherche de mises à jour …'},
+    'Version %1 available – install now': {'de': 'Version %1 verfügbar – jetzt installieren', 'da': 'Version %1 tilgængelig – installér nu', 'it': 'Versione %1 disponibile – installa ora', 'fr': 'Version %1 disponible – installer maintenant'},
+    'Latest version already installed': {'de': 'Neueste Version bereits installiert', 'da': 'Nyeste version er allerede installeret', 'it': 'Ultima versione già installata', 'fr': 'Dernière version déjà installée'},
+    'Update check failed – open releases page': {'de': 'Prüfung fehlgeschlagen – Release-Seite öffnen', 'da': 'Kontrol mislykkedes – åbn udgivelsessiden', 'it': 'Controllo non riuscito – apri la pagina delle release', 'fr': 'Échec de la vérification – ouvrir la page des versions'},
+    'Downloading and installing … Plasma restarts afterwards.': {'de': 'Wird heruntergeladen und installiert … Plasma startet danach neu.', 'da': 'Henter og installerer … Plasma genstarter bagefter.', 'it': 'Download e installazione in corso … Plasma si riavvia dopo.', 'fr': 'Téléchargement et installation … Plasma redémarre ensuite.'},
+    'Downloading and installing … the app restarts afterwards.': {'de': 'Wird heruntergeladen und installiert … die App startet danach neu.', 'da': 'Henter og installerer … appen genstarter bagefter.', 'it': 'Download e installazione in corso … l’app si riavvia dopo.', 'fr': 'Téléchargement et installation … l’application redémarre ensuite.'},
     'Website:': {'de': 'Webseite:', 'da': 'Websted:', 'it': 'Sito web:', 'fr': 'Site web :'},
     'License:': {'de': 'Lizenz:', 'da': 'Licens:', 'it': 'Licenza:', 'fr': 'Licence :'},
     'Author:': {'de': 'Autor:', 'da': 'Forfatter:', 'it': 'Autore:', 'fr': 'Auteur :'},
@@ -133,9 +138,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.25.0",
+        f"# Free Sticky Notes {lang} translation, version 1.26.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.25.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.26.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -185,7 +190,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.25.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.26.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

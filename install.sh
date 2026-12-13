@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes 1.25.0 - Installation für KDE Plasma 6
+# Free Sticky Notes 1.26.0 - Installation für KDE Plasma 6
 # Aufruf:  ./install.sh                 installieren/aktualisieren und Plasma-Shell neu starten
 #          ./install.sh --no-restart    ohne Neustart der Plasma-Shell
 #          ./install.sh --remove        deinstallieren (entfernt auch das Widget aus Panel/Systemabschnitt!)
@@ -51,6 +51,11 @@ else
     kpackagetool6 -t Plasma/Applet -i plasmoid
 fi
 chmod +x "$HOME/.local/share/plasma/plasmoids/$ID/contents/scripts/"*.sh 2>/dev/null || true
+# update.sh für die Update-Schaltfläche in den Widget-Einstellungen (über Umbenennen ersetzen: ein laufendes Update überschreibt sich so nicht selbst)
+if [[ -f update.sh ]]; then
+    U="$HOME/.local/share/plasma/plasmoids/$ID/contents/scripts/update.sh"
+    install -m 755 update.sh "$U.new" && mv -f "$U.new" "$U"
+fi
 kpackagetool6 -t Plasma/Applet --generate-index >/dev/null 2>&1 || true
 
 if [[ "${1:-}" != "--no-restart" ]]; then

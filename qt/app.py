@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.13.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.14.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
 """
-import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, sys
+import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, sys, threading
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.13.0"
+APP_VERSION = "1.14.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -367,6 +367,31 @@ def hide_tool_windows_from_taskbar():
 hide_tool_windows_from_taskbar.seen = set()
 
 
+RELEASES_URL = "https://github.com/Michele64/FreeStickyNotes/releases/latest"
+RELEASES_API = os.environ.get("FSN_RELEASE_API") or "https://api.github.com/repos/Michele64/FreeStickyNotes/releases?per_page=30"
+
+
+def _vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def latest_qt_release():
+    """Neueste veröffentlichte Version der Qt-App (Release-Tag qt-vX.Y.Z mit ZIP-Datei) oder None."""
+    import urllib.request
+    req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        rels = json.load(r)
+    best = None
+    for rel in rels:
+        if rel.get("draft") or rel.get("prerelease"):
+            continue
+        m = re.fullmatch(r"qt-v(\d+\.\d+\.\d+)", rel.get("tag_name", ""))
+        if m and any(a.get("name") == "FreeStickyNotes-Qt-%s.zip" % m.group(1) for a in rel.get("assets", [])):
+            if best is None or _vtuple(m.group(1)) > _vtuple(best):
+                best = m.group(1)
+    return best
+
+
 class Backend(QObject):
     """Führt Shell-Befehle für die QML-Oberfläche aus (Bilder kopieren, Sicherungen schreiben, ...)."""
     finished = Signal(str, str, int)
@@ -374,6 +399,40 @@ class Backend(QObject):
     def __init__(self):
         super().__init__()
         self._procs = set()
+
+    updateInfo = Signal(str, bool, str)            # neueste Version, ist neuer als die laufende, Fehlertext
+
+    @Slot()
+    def checkUpdate(self):
+        """Fragt im Hintergrund GitHub nach der neuesten Version (Ergebnis: Signal updateInfo)."""
+        def work():
+            try:
+                latest = latest_qt_release()
+                if not latest:
+                    self.updateInfo.emit("", False, "no release")
+                else:
+                    self.updateInfo.emit(latest, _vtuple(latest) > _vtuple(APP_VERSION), "")
+            except Exception as e:
+                self.updateInfo.emit("", False, str(e) or "error")
+        threading.Thread(target=work, daemon=True).start()
+
+    @Slot(result=bool)
+    def startUpdate(self):
+        """Startet update.sh --download qt losgelöst von der App (sie wird dabei beendet und neu gestartet).
+        Gibt False zurück, wenn das nicht geht (z. B. Windows) - dann wird die Release-Seite im Browser geöffnet."""
+        script = HERE / "update.sh"
+        if WIN or not script.exists():
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl(RELEASES_URL))
+            return False
+        try:
+            log = open("/tmp/fsn-update.log", "w")
+            subprocess.Popen(["bash", str(script), "--download", "qt"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                             start_new_session=True, close_fds=True)
+            return True
+        except Exception as e:
+            print("Update:", e)
+            return False
 
     @Slot(result=bool)
     def autostartEnabled(self):

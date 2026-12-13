@@ -1,4 +1,6 @@
-# freenotes-qt – Technische Doku (Version 1.11.0)
+# freenotes-qt – Technische Doku
+
+**Version:** 1.12.1
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -35,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.12.1** – AppImage-Variante wieder entfernt (`build_appimage.sh`, AppImage-Autostart), damit die Installation auf allen Systemen gleich bleibt: `install.sh` (Linux), `install_mac.sh` (macOS), `install_win.bat` (Windows).
+- **1.12.0** – AppImage: `build_appimage.sh` baut eine einzelne Datei (Python-Laufzeit python-build-standalone 3.12 + PySide6-Essentials, Multimedia aus Addons, ungenutzte Module entfernt, ca. 90 MB). Autostart trägt unter AppImage den Pfad der AppImage-Datei (`$APPIMAGE`) ein.
 - **1.11.0** – Text per Drag & Drop kopieren (wie Plasmoid 1.24.0).
 - **1.10.0** – Autostart als Checkbox im Einstellungsfenster ("Beim Anmelden starten"; Linux: `~/.config/autostart`, Windows: Registry `Run`, macOS: LaunchAgent). X11: Notizfenster erscheinen nicht mehr im Dock (Plank) bzw. in der Taskleiste (`_NET_WM_STATE_SKIP_TASKBAR`/`SKIP_PAGER` per Xlib, ohne zusätzliche Abhängigkeit). Neue Texte in de/da/it/fr.
 - **1.9.5** – Textfarbe: Farbfeld und neue Schaltfläche "Wählen …" öffnen den Farbwähler (QtQuick.Dialogs.ColorDialog), Hex-Feld und Vorgabefarben wie bisher.

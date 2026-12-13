@@ -1,0 +1,18 @@
+# Build-Ergebnisse
+*.plasmoid
+*.zip
+dist/
+
+# Python / venv
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editor / System
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

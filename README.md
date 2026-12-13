@@ -1,10 +1,24 @@
-# Free Sticky Notes (Freie Haftnotizen) – Version 1.24.0
+# Free Sticky Notes (Freie Haftnotizen)
+
+**Version:** 1.24.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
 Das Widget sitzt als kleines Symbol im Panel (oder auf dem Desktop). Jede Notiz ist ein eigenes
 rahmenloses Fenster, das du **ohne Bearbeitungsmodus** an der Kopfzeile überall hinziehen kannst.
 Position, Größe, Farbe, Schriftgröße und Text bleiben erhalten.
+
+## Zwei Versionen in einem Repository
+
+| | **Plasmoid** (dieses Dokument) | **Qt-App** |
+|---|---|---|
+| Für | KDE Plasma 6 (Wayland und X11) | Xfce, GNOME, KDE und andere Linux-Desktops, macOS, Windows |
+| Ordner | [`plasmoid/`](plasmoid) | [`qt/`](qt) |
+| Dokumentation | diese README, [`freenotes.md`](freenotes.md) | [`qt/README.md`](qt/README.md), [`qt/freenotes-qt.md`](qt/freenotes-qt.md) |
+| Installation | `./install.sh` | `cd qt && ./install.sh` (Linux), `bash install_mac.sh` (macOS), `install_win.bat` (Windows) |
+| Version | in `plasmoid/metadata.json` (Release-Tag `v<Version>`) | in `qt/app.py` (Release-Tag `qt-v<Version>`) |
+
+Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App wird mit `python3 tools/make_qt.py` aus dem Plasmoid erzeugt. Notizen der beiden Versionen liegen getrennt (`~/.local/share/freenotes` bzw. `~/.local/share/freenotes-qt`). Die Versionsnummer oben in dieser Datei gilt für das Plasmoid, die der Qt-App steht in `qt/README.md`.
 
 ## Installation
 
@@ -114,3 +128,23 @@ Neben den Notizen (`notes.json`) werden auch die Einstellungen in `~/.local/shar
 ## Qt-Version für Xfce, GNOME & Co.
 
 Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`).
+
+## Lizenz
+
+GPL-3.0-or-later, siehe [LICENSE](LICENSE).
+
+## Entwicklung und Veröffentlichung auf GitHub
+
+Das Repository enthält das Plasmoid (`plasmoid/`), die Qt-Version (`qt/`, QML wird aus dem Plasmoid erzeugt: `python3 tools/make_qt.py`), Übersetzungen (`translate/`) und Icons.
+
+```bash
+# einmalig: Repository anlegen und hochladen (GitHub CLI, vorher: gh auth login)
+git init -b main && git add -A && git commit -m "Erste Version"
+gh repo create FreeStickyNotes --public --source . --remote origin --push
+
+# danach bei jeder neuen Version (Versionen vorher im Projekt hochzählen):
+./release.sh --dry-run     # prüft und baut nur nach dist/
+./release.sh               # Commit, Push, GitHub-Releases (Plasmoid: Tag v<Version>, Qt-App: Tag qt-v<Version>)
+```
+
+`release.sh` liest die Versionen aus `plasmoid/metadata.json` und `qt/app.py`, ändert selbst keine Dateien, prüft die `**Version:**`-Zeilen der Docs sowie ob `qt/qml` aktuell ist und hängt die Pakete (`.plasmoid`, ZIPs) an den Release.

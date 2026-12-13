@@ -1,4 +1,6 @@
-# freenotes – Technische Doku (Version 1.22.8)
+# freenotes – Technische Doku
+
+**Version:** 1.24.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -74,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.24.0** (Repository) – GitHub-Vorbereitung: `LICENSE` (GPL-3.0), `.gitignore`, `release.sh` (Commit, Push, Releases; liest Versionen nur aus), README-Abschnitt „Entwicklung und Veröffentlichung“.
 - **1.24.0** – Markierten Text per Drag & Drop kopieren: die Markierung anfassen und in eine andere Notiz oder ein anderes Programm ziehen (nur Kopie; Text und HTML, ohne Datei-Symbole). Von außen auf eine Notiz gezogener Text wird an der Einfügemarke eingefügt. Ein einfacher Klick in die Markierung hebt sie weiterhin auf.
 - **1.23.5** – Schatten der Klappe läuft jetzt bis zu den beiden Spitzen der Kurve und dort sanft gegen 0 aus (vorher endete er abrupt vor der Kurve). Jede Schattenlage folgt der Klappenkurve, der Versatz sinkt zu den Enden hin auf 0.
 - **1.23.4** – Gepinnte Notizen: kein Schatten mehr an der Oberkante (der Schattenbeginn war nach dem Entfernen des 5-px-Versatzes in 1.23.2 nach oben gerutscht).

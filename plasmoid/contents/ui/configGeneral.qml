@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.27.0)
+// Free Sticky Notes – Einstellungsdialog (Version 1.27.1)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -162,7 +162,7 @@ KCM.SimpleKCM {
     }
 
     // ---------- Update ----------
-    readonly property string appVersion: "1.27.0"
+    readonly property string appVersion: "1.27.1"
     readonly property string releasesUrl: Upd.RELEASES_URL
 
     function vnum(v) { return Upd.vnum(v); }

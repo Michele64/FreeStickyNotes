@@ -53,9 +53,6 @@
     <entry name="autoUpdateCheck" type="Bool">
       <default>true</default>
     </entry>
-    <entry name="lastUpdateNotified" type="String">
-      <default></default>
-    </entry>
     <entry name="initialized" type="Bool">
       <default>false</default>
     </entry>

@@ -1,5 +1,5 @@
 // Free Sticky Notes – automatische Update-Prüfung mit Benachrichtigung (nur Plasmoid; die Qt-App macht das in app.py)
-// Prüft 45 s nach dem Start und danach alle 12 Stunden; meldet jede neue Version nur einmal.
+// Prüft 45 s nach dem Start und danach alle 12 Stunden; meldet jede neue Version einmal pro Sitzung (nach einem Neustart von Plasma wieder).
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
@@ -10,6 +10,7 @@ Item {
     width: 0
     height: 0
     property string appVersion: ""
+    property var notified: ({})           // pro Sitzung bereits gemeldete Versionen
     readonly property bool enabled: Plasmoid.configuration.autoUpdateCheck
 
     function shq(str) {
@@ -22,9 +23,9 @@ Item {
         Upd.fetchLatest(function (latest, err) {
             if (err !== "" || Upd.vnum(latest) <= Upd.vnum(un.appVersion))
                 return;
-            if (Plasmoid.configuration.lastUpdateNotified === latest)
+            if (un.notified[latest])
                 return;
-            Plasmoid.configuration.lastUpdateNotified = latest;
+            un.notified[latest] = true;
             un.notify(latest);
         });
     }

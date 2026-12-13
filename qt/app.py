@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.16.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.16.1
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.16.0"
+APP_VERSION = "1.16.1"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -407,6 +407,7 @@ class Backend(QObject):
     def setup_auto_update(self, cfg, tray, cat, save):
         """Automatische Prüfung: 45 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
         self._cfg, self._tray, self._cat, self._save, self._pending = cfg, tray, cat, save, None
+        self._notified = set()                     # pro Programmstart wird jede Version einmal gemeldet (nach einem Neustart wieder)
         self.updateAvailable.connect(self._notify_update)
         tray.messageClicked.connect(self._message_clicked)
         self._first = QTimer(self)
@@ -425,7 +426,7 @@ class Backend(QObject):
         def work():
             try:
                 latest = latest_qt_release()
-                if latest and _vtuple(latest) > _vtuple(APP_VERSION) and latest != self._cfg.value("lastUpdateNotified"):
+                if latest and _vtuple(latest) > _vtuple(APP_VERSION) and latest not in self._notified:
                     self.updateAvailable.emit(latest)
             except Exception as e:
                 print("Update-Prüfung:", e)
@@ -433,13 +434,17 @@ class Backend(QObject):
 
     @Slot(str)
     def _notify_update(self, latest):
-        self._cfg.insert("lastUpdateNotified", latest)
-        self._save()
+        self._notified.add(latest)
         title = tr(self._cat, "Free Sticky Notes")
         text = tr(self._cat, "Version %1 is available.").replace("%1", latest) + " " + tr(self._cat, "Click to install.")
         print("Update-Meldung:", text)
         self._pending = latest
-        self._tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 20000)
+        if self._tray.isVisible() and QSystemTrayIcon.supportsMessages():
+            self._tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 20000)
+        elif not WIN and shutil.which("notify-send"):          # Rückfall: Systemabschnitt ohne Meldungen (z. B. manche Xfce-/Dock-Konfigurationen)
+            subprocess.Popen(["notify-send", "-i", "org.chesi.freenotes", title, text], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            print("Update-Meldung: keine Möglichkeit, eine Benachrichtigung anzuzeigen")
 
     @Slot()
     def _message_clicked(self):

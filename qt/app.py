@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.15.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.16.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.15.0"
+APP_VERSION = "1.16.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -463,13 +463,22 @@ class Backend(QObject):
 
     @Slot(result=bool)
     def startUpdate(self):
-        """Startet update.sh --download qt losgelöst von der App (sie wird dabei beendet und neu gestartet).
-        Gibt False zurück, wenn das nicht geht (z. B. Windows) - dann wird die Release-Seite im Browser geöffnet."""
-        script = HERE / "update.sh"
-        if WIN or not script.exists():
+        """Startet update.sh --download qt (Windows: update_win.ps1 -Silent) losgelöst von der App (sie wird dabei beendet und neu gestartet).
+        Gibt False zurück, wenn das nicht geht (Skript fehlt) - dann wird die Release-Seite im Browser geöffnet."""
+        script = HERE / ("update_win.ps1" if WIN else "update.sh")
+        if not script.exists():
             from PySide6.QtGui import QDesktopServices
             QDesktopServices.openUrl(QUrl(RELEASES_URL))
             return False
+        if WIN:                         # PowerShell ohne Fenster, losgelöst von der App (der Installer beendet sie und startet sie neu)
+            try:
+                subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(script), "-Silent"],
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True,
+                                 creationflags=0x08000000 | 0x00000200)      # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+                return True
+            except Exception as e:
+                print("Update:", e)
+                return False
         try:
             log = open("/tmp/fsn-update.log", "w")
             subprocess.Popen(["bash", str(script), "--download", "qt"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.15.0
+**Version:** 1.16.0
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -85,4 +85,4 @@ GPL-3.0-or-later, siehe `LICENSE` im Hauptprojekt (Repository: Plasmoid und Qt-V
 
 ## Updates
 
-Die App prüft 45 Sekunden nach dem Start und danach alle 12 Stunden automatisch und meldet eine neue Version einmalig per Benachrichtigung am Symbol im Systemabschnitt (Klick installiert; abschaltbar unter Allgemein → Updates). Seite „Über“ im Einstellungsfenster: zeigt, ob eine neuere Version auf GitHub liegt; ein Klick installiert sie (Linux/macOS: lädt das Release nach `/tmp`, führt `update.sh --download qt` aus, die App startet neu; Windows: öffnet die Release-Seite, dort `install_win.bat` erneut ausführen).
+Die App prüft 45 Sekunden nach dem Start und danach alle 12 Stunden automatisch und meldet eine neue Version einmalig per Benachrichtigung am Symbol im Systemabschnitt (Klick installiert; abschaltbar unter Allgemein → Updates). Seite „Über“ im Einstellungsfenster: zeigt, ob eine neuere Version auf GitHub liegt; ein Klick installiert sie (Linux/macOS: lädt das Release nach `/tmp`, führt `update.sh --download qt` aus, die App startet neu; Windows: startet `update_win.ps1` lautlos im Hintergrund). Von Hand unter Windows: `update_win.bat` per Doppelklick (`-Check` zeigt nur die Versionen, `-Force` installiert auch bei gleicher Version neu); Protokoll bei lautlosem Start: `%TEMP%\fsn-update.log`.

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.18.3
+**Version:** 1.18.4
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.18.4** – Fehler behoben: Der Farbwähler wurde in schmalen Notizen rechts abgeschnitten (feste Breite 244 px). Das Popup passt seine Breite jetzt der Notiz an (mindestens 170 px); in schmaler Form entfällt die Alt/Neu-Vorschau, damit „Übernehmen“ und ✕ sichtbar bleiben.
 - **1.18.3** – Fehler behoben: Wurde ein Bild (per Drag & Drop oder Einfügen) hinter Text in derselben Zeile abgelegt, ließ sich die Zeile darüber nicht mehr ganz markieren (der letzte Buchstabe blieb aus, weil Qt beim Umbruch vor dem Bild die Position vor dem Zeichen liefert). Bilder bekommen jetzt einen Zeilenumbruch davor und ein Absatzende dahinter (der bisherige `"\n"`-Einschub danach war wirkungslos, weil `insert()` im Rich-Text-Modus HTML erwartet); beim Verschieben eines Bildes wird dieser Umbruch mit entfernt. Bereits vorhandene Bilder in Notizen bleiben unverändert – Bild einmal herausziehen und wieder ablegen (oder Enter vor dem Bild drücken), dann ist die Zeile davor wieder vollständig markierbar.
 - **1.18.2** – Bild aus der Zwischenablage (🖼 im Kontextmenü, Strg+V) wird jetzt zuerst direkt über Qt gelesen und braucht damit weder `wl-clipboard` noch `xclip`; nur wenn Qt kein Bild findet, versucht die App wie bisher die Hilfsprogramme. Behebt die Meldung „Zum Einfügen von Bildern wl-clipboard (oder xclip) installieren“ trotz Bild in der Zwischenablage.
 - **1.18.1** – Sechs weitere Sprachen (es, pt_BR, nl, pl, ja, zh_CN), auch für die Programmstarter-Einträge (`Name[xx]`/`Comment[xx]` in der .desktop-Datei, jetzt auch da/it/fr). Sprachwahl: erst die volle Kennung (pt_BR, zh_CN), dann die Basissprache (pt → pt_BR, zh → zh_CN; Traditionelles Chinesisch bleibt Englisch); `tr.js` kennt die Pluralregeln von Polnisch (3 Formen) sowie Japanisch/Chinesisch (1 Form).

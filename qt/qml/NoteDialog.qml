@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.3)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -930,6 +930,7 @@ Window {
         colorPop.applyLabel = T.i18n("Apply");
         colorPop.copyLabel = T.i18n("Copy");
         colorPop.pasteLabel = T.i18n("Paste");
+        colorPop.width = Math.min(244, Math.max(170, bg.width - 8));       // schmale Notiz: Popup passt sich an
         var need = colorPop.height + 16;
         if (bg.height < need && dlg.savedH < 0) {     // zu niedrige Notiz: nur solange der Farbwähler offen ist vergrößern
             dlg.savedH = dlg.noteH;

@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.28.2
+# Free Sticky Notes zh_CN translation, version 1.28.3
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.28.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.28.3\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

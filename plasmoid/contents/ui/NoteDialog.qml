@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.3)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -920,6 +920,7 @@ PlasmaCore.Dialog {
         colorPop.applyLabel = i18n("Apply");
         colorPop.copyLabel = i18n("Copy");
         colorPop.pasteLabel = i18n("Paste");
+        colorPop.width = Math.min(244, Math.max(170, bg.width - 8));       // schmale Notiz: Popup passt sich an
         var need = colorPop.height + 16;
         if (bg.height < need && dlg.savedH < 0) {     // zu niedrige Notiz: nur solange der Farbwähler offen ist vergrößern
             dlg.savedH = dlg.noteH;

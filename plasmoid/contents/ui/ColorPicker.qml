@@ -18,7 +18,8 @@ Rectangle {
     signal applied(string hex)
     signal dismissed()
 
-    width: 244
+    width: 244                                // NoteDialog passt sie an schmale Notizen an
+    readonly property bool compact: width < 232
     height: body.height + 16
     radius: 6
     color: "#FAFAFA"
@@ -218,6 +219,7 @@ Rectangle {
             height: 26
 
             Rectangle {                              // links alt, rechts neu
+                visible: !cp.compact
                 width: 34
                 height: 26
                 radius: 3
@@ -239,7 +241,7 @@ Rectangle {
             }
 
             Rectangle {
-                width: 76
+                width: cp.compact ? 72 : 76
                 height: 26
                 radius: 3
                 color: "#FFFFFF"
@@ -285,7 +287,7 @@ Rectangle {
 
             Rectangle {
                 id: applyBtn
-                width: body.width - 34 - 76 - 3 * 6 - 26
+                width: body.width - (cp.compact ? 0 : 34) - (cp.compact ? 72 : 76) - (cp.compact ? 2 : 3) * 6 - 26
                 height: 26
                 radius: 3
                 color: applyArea.containsMouse ? "#2B8FD1" : "#3DAEE9"

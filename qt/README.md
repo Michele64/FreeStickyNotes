@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.18.1
+**Version:** 1.18.3
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -33,6 +33,7 @@ Getrennt vom Plasma-Widget (`~/.local/share/freenotes/`), beide können nebenein
 * Rechtsklick in der Notiz: Menü (Formatierung, Farben, Schriftgröße, Löschen …).
 * Bilder, Links und Dateien lassen sich in andere Notizen ziehen; Audio-Player mit Strg+Ziehen.
 * **Farbwähler:** Markiert man einen Farbwert wie `#2980b9` (`#rgb`, `#rrggbb`, `#rrggbbaa`; Doppelklick auf die Ziffern genügt), erscheint ein Popup mit Farbfläche, Farbtonregler, Hex-Feld und Vorschau; „Übernehmen“ (Enter) ersetzt den Text, Esc/✕ schließt
+* Bilder aus der Zwischenablage (Strg+V) liest die App direkt über Qt – `wl-clipboard`/`xclip` sind hier nicht nötig (nur das Plasmoid braucht sie).
 * Markierter Text lässt sich per Drag & Drop kopieren (in andere Notizen oder Programme); Text von außen wird an der Einfügemarke eingefügt.
 
 ## Hinweise zu Desktops

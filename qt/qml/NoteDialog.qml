@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -386,6 +386,17 @@ Window {
             if (tt[0] === "\u200b") { extra = 1; if (tt[1] === " ") extra = 2; }
             editor.remove(el.start, e2 + extra);
             removed = e2 + extra - el.start;
+        } else if (el.kind === "img") {
+            // Zeilenumbruch bzw. Absatzende, das insertImage um das Bild gelegt hat, mit entfernen
+            var ti = editor.getText(Math.max(0, el.start - 1), Math.min(editor.length, el.end + 1));
+            var pc = el.start > 0 ? ti[0] : "", nc = ti[ti.length - 1];
+            var ia = el.start, ib = el.end;
+            if (el.start > 0 && pc === "\u2028")
+                ia--;
+            else if (el.end < editor.length && (nc === "\n" || nc === "\u2029"))
+                ib++;
+            editor.remove(ia, ib);
+            removed = ib - ia;
         } else {
             editor.remove(el.start, el.end);
         }
@@ -553,11 +564,16 @@ Window {
         }
     }
 
+    // Bild immer in eigener Zeile: steht es hinter Text in derselben Zeile (Absatz), lässt sich der letzte Buchstabe davor nicht mehr
+    // markieren (Qt zählt ihn beim Zeilenumbruch vor dem Bild nicht mit). Daher Zeilenumbruch davor, Absatzende dahinter.
     function insertImage(name) {
         var pos = editor.cursorPosition;
-        insertHtml(pos, imageHtml(name));
-        editor.cursorPosition = pos + 1;
-        insertHtml(pos + 1, "\n");
+        var prev = pos > 0 ? editor.getText(pos - 1, pos) : "\n";
+        var lead = (prev === "\n" || prev === "\u2028" || prev === "\u2029") ? "" : "<br>";
+        var next = pos < editor.length ? editor.getText(pos, pos + 1) : "";
+        var tail = (next === "\n" || next === "\u2028" || next === "\u2029") ? "" : '<p style="margin-top:0px; margin-bottom:0px;"></p>';
+        insertHtml(pos, lead + imageHtml(name) + tail);
+        editor.cursorPosition = pos + (lead !== "" ? 1 : 0) + 2;
         syncNote();
     }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.18.1
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.18.3
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.18.1"
+APP_VERSION = "1.18.3"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -237,7 +237,7 @@ def win_command(cmd):
     return "ERR unbekannter Befehl", 1
 
 
-def win_paste_image(folder, base):
+def win_paste_image(folder, base):    # (heißt historisch so, wird auf allen Systemen genutzt)
     """Bild aus der Zwischenablage als PNG im Bilderordner ablegen: "OK <Datei>" oder "NOIMG"."""
     img = QGuiApplication.clipboard().image()
     if img.isNull():
@@ -648,6 +648,15 @@ class Backend(QObject):
                 out, code = "ERR %s" % e, 1
             QTimer.singleShot(0, lambda: self.finished.emit(cmd, out, code))
             return
+        if "paste_image.sh" in cmd and "# FSN-IMG" in cmd:       # Bild aus der Zwischenablage: erst direkt über Qt (ohne wl-clipboard/xclip)
+            try:
+                toks = shlex.split(re.sub(r"\s*# FSN-IMG \d+\s*$", "", cmd), posix=True)
+                out, code = win_paste_image(toks[2], toks[3])
+            except Exception:
+                out, code = "NOIMG", 0
+            if out.startswith("OK "):
+                QTimer.singleShot(0, lambda: self.finished.emit(cmd, out + "\n", 0))
+                return
         p = QProcess(self)
         if MAC:                         # macOS: Ersatz-Programme (z. B. base64 ohne -w) vor den System-Programmen
             env = QProcessEnvironment.systemEnvironment()

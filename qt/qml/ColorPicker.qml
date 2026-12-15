@@ -1,4 +1,4 @@
-// Farbwähler-Popup (ab 1.28.1): erscheint, wenn in einer Notiz ein Farbwert wie #2980b9 markiert ist.
+// Farbwähler-Popup (ab 1.28.0): erscheint, wenn in einer Notiz ein Farbwert wie #2980b9 markiert ist.
 // Eigenes Overlay (kein Popup-Fenster, funktioniert daher auch unter Wayland). Rein QtQuick, damit make_qt.py es unverändert übernimmt.
 import QtQuick
 

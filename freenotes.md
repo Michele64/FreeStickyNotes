@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.28.1
+**Version:** 1.28.2
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.28.2** – Fehler behoben: Wurde ein Bild (per Drag & Drop oder Einfügen) hinter Text in derselben Zeile abgelegt, ließ sich die Zeile darüber nicht mehr ganz markieren (der letzte Buchstabe blieb aus, weil Qt beim Umbruch vor dem Bild die Position vor dem Zeichen liefert). Bilder bekommen jetzt einen Zeilenumbruch davor und ein Absatzende dahinter (der bisherige `"\n"`-Einschub danach war wirkungslos, weil `insert()` im Rich-Text-Modus HTML erwartet); beim Verschieben eines Bildes wird dieser Umbruch mit entfernt. Bereits vorhandene Bilder in Notizen bleiben unverändert – Bild einmal herausziehen und wieder ablegen (oder Enter vor dem Bild drücken), dann ist die Zeile davor wieder vollständig markierbar.
 - **1.28.1** – Sechs weitere Sprachen: Spanisch (es), Portugiesisch/Brasilien (pt_BR), Niederländisch (nl), Polnisch (pl), Japanisch (ja), Chinesisch/vereinfacht (zh_CN) – alle Oberflächentexte, Plasmoid-Name und -Beschreibung. Quelle der neuen Übersetzungen: `translate/extra_langs.py` (wird von `build_translations.py` eingelesen; Pluralformen je Sprache, Polnisch mit drei, Japanisch/Chinesisch mit einer Form).
 - **1.28.0** – Farbwähler: Markiert man in einer Notiz einen Farbwert (`#rgb`, `#rrggbb`, `#rrggbbaa`; ein Doppelklick auf die Ziffern genügt), erscheint nach kurzer Pause ein Popup mit Farbfläche, Farbtonregler, ggf. Deckkraftregler, Hex-Feld und Vorher/Nachher-Vorschau; „Übernehmen“ (Enter) ersetzt den markierten Text, ✕/Esc schließt, Rechtsklick auf das Hex-Feld: Kopieren/Einfügen. Neue Datei `plasmoid/contents/ui/ColorPicker.qml` (reines QtQuick, eigenes Overlay statt Popup-Fenster). Übersetzung de/da/it/fr.
 - **1.27.1** – Update-Meldung: jede neue Version wird einmal pro Sitzung gemeldet (nach einem Neustart von Plasma wieder), statt nur ein einziges Mal; Einstellung `lastUpdateNotified` entfällt.

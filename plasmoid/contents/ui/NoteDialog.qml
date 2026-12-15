@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.4)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.29.1)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1805,6 +1805,7 @@ PlasmaCore.Dialog {
                 a.push({ text: i18n("Copy"), enabled: ta.selectedText.length > 0, run: function () { ta.copy(); } });
                 a.push({ text: i18n("Paste"), run: function () { dlg.pasteSmart(true); } });
                 a.push({ text: i18n("Select all"), run: function () { ta.selectAll(); } });
+                a.push({ text: i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
                 a.push({ sep: true });
                 a.push({ fmt: true });
                 a.push({ sep: true });

@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.28.4
+Version 1.29.1
 """
 import os
 import struct
@@ -31,6 +31,7 @@ SINGULAR = {
     "Copy": {"de": "Kopieren", "da": "Kopiér", "it": "Copia", "fr": "Copier"},
     "Paste": {"de": "Einfügen", "da": "Sæt ind", "it": "Incolla", "fr": "Coller"},
     "Select all": {"de": "Alles auswählen", "da": "Markér alt", "it": "Seleziona tutto", "fr": "Tout sélectionner"},
+    "Clear note": {"de": "Notiz leeren", "da": "Ryd note", "it": "Svuota nota", "fr": "Vider la note"},
     "Larger text": {"de": "Größere Schrift", "da": "Større tekst", "it": "Testo più grande", "fr": "Texte plus grand"},
     "Smaller text": {"de": "Kleinere Schrift", "da": "Mindre tekst", "it": "Testo più piccolo", "fr": "Texte plus petit"},
     "Reset note positions": {"de": "Notizpositionen zurücksetzen", "da": "Nulstil notepositioner", "it": "Reimposta posizioni delle note", "fr": "Réinitialiser les positions des notes"},
@@ -164,9 +165,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.28.4",
+        f"# Free Sticky Notes {lang} translation, version 1.29.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.28.4\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.29.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -216,7 +217,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.28.4\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.29.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

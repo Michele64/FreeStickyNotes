@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.18.6
+**Version:** 1.18.7
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.18.7** – Neuer Eintrag „Notiz leeren“ im Rechtsklick-Menü der Notiz (mit „Rückgängig“ wiederherstellbar).
 - **1.18.6** – Der Update-Eintrag im Tray-Menü wird beim Öffnen des Menüs erneuert, wenn die letzte Prüfung länger als 5 Minuten zurückliegt (bisher stand dort bis zu 12 Stunden lang „Aktuell“, obwohl inzwischen ein neues Release erschienen war).
 - **1.18.5** – Farbwähler: behält immer die volle Breite (244 px); ist die Notiz schmaler, wird sie – wie beim Kontextmenü – nur solange der Picker offen ist verbreitert (und bei Bedarf erhöht) und danach auf die ursprüngliche Größe zurückgesetzt. Die kompakte Darstellung aus der Vorversion entfällt. Gespeichert wird währenddessen die eigentliche Größe der Notiz.
 - **1.18.4** – Fehler behoben: Der Farbwähler wurde in schmalen Notizen rechts abgeschnitten (feste Breite 244 px). Das Popup passt seine Breite jetzt der Notiz an (mindestens 170 px); in schmaler Form entfällt die Alt/Neu-Vorschau, damit „Übernehmen“ und ✕ sichtbar bleiben.

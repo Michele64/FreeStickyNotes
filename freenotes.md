@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.28.4
+**Version:** 1.29.1
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.29.1** – Neuer Eintrag „Notiz leeren“ im Rechtsklick-Menü der Notiz (entfernt den gesamten Inhalt; mit „Rückgängig“ wiederherstellbar).
+- **1.29.0** – Update-Eintrag im Kontextmenü des Plasmoids (Rechtsklick), wie im Tray-Menü der Qt-App: „Update verfügbar: Version X – jetzt installieren“ (Klick startet das Update), „Aktuell – Version X“ (Klick öffnet die Einstellungen) bzw. „Nach Updates suchen …“ (Klick sucht nur und zeigt das Ergebnis im Eintrag). Der Stand wird beim Öffnen des Menüs erneuert, wenn die letzte Prüfung länger als 5 Minuten her ist. Die automatische Prüfung startet 15 s statt 45 s nach dem Start und meldet ihr Ergebnis auch an den Menüeintrag.
 - **1.28.4** – Farbwähler: behält immer die volle Breite (244 px); ist die Notiz schmaler, wird sie – wie beim Kontextmenü – nur solange der Picker offen ist verbreitert (und bei Bedarf erhöht) und danach auf die ursprüngliche Größe zurückgesetzt. Die kompakte Darstellung aus der Vorversion entfällt. Gespeichert wird währenddessen die eigentliche Größe der Notiz.
 - **1.28.3** – Fehler behoben: Der Farbwähler wurde in schmalen Notizen rechts abgeschnitten (feste Breite 244 px). Das Popup passt seine Breite jetzt der Notiz an (mindestens 170 px); in schmaler Form entfällt die Alt/Neu-Vorschau, damit „Übernehmen“ und ✕ sichtbar bleiben.
 - **1.28.2** – Fehler behoben: Wurde ein Bild (per Drag & Drop oder Einfügen) hinter Text in derselben Zeile abgelegt, ließ sich die Zeile darüber nicht mehr ganz markieren (der letzte Buchstabe blieb aus, weil Qt beim Umbruch vor dem Bild die Position vor dem Zeichen liefert). Bilder bekommen jetzt einen Zeilenumbruch davor und ein Absatzende dahinter (der bisherige `"\n"`-Einschub danach war wirkungslos, weil `insert()` im Rich-Text-Modus HTML erwartet); beim Verschieben eines Bildes wird dieser Umbruch mit entfernt. Bereits vorhandene Bilder in Notizen bleiben unverändert – Bild einmal herausziehen und wieder ablegen (oder Enter vor dem Bild drücken), dann ist die Zeile davor wieder vollständig markierbar.

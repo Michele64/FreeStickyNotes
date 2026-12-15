@@ -1,5 +1,5 @@
 #!/bin/sh
-# Free Sticky Notes 1.28.4 - sucht Symboldateien des aktuellen Symbolthemas (für die Dateisymbole in Notizen).
+# Free Sticky Notes 1.29.1 - sucht Symboldateien des aktuellen Symbolthemas (für die Dateisymbole in Notizen).
 # Aufruf:  resolve_icons.sh "name1 name2 ..."   (freedesktop-Symbolnamen)
 # Ausgabe: je Name eine Zeile  name=/Pfad/zur/Datei.svg   (Namen ohne Treffer fehlen)
 NAMES="$1"

@@ -26,6 +26,7 @@ SINGULAR = {
     "Copy": ("Copiar", "Copiar", "Kopiëren", "Kopiuj", "コピー", "复制"),
     "Paste": ("Pegar", "Colar", "Plakken", "Wklej", "貼り付け", "粘贴"),
     "Select all": ("Seleccionar todo", "Selecionar tudo", "Alles selecteren", "Zaznacz wszystko", "すべて選択", "全选"),
+    "Clear note": ("Vaciar nota", "Limpar nota", "Notitie leegmaken", "Wyczyść notatkę", "メモを空にする", "清空便笺"),
     "Larger text": ("Texto más grande", "Texto maior", "Grotere tekst", "Większy tekst", "文字を大きく", "放大文字"),
     "Smaller text": ("Texto más pequeño", "Texto menor", "Kleinere tekst", "Mniejszy tekst", "文字を小さく", "缩小文字"),
     "Reset note positions": ("Restablecer posiciones de las notas", "Redefinir posições das notas", "Notitieposities herstellen", "Zresetuj położenie notatek", "メモの位置をリセット", "重置便笺位置"),

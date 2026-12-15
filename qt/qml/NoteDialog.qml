@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.4)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.29.1)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1815,6 +1815,7 @@ Window {
                 a.push({ text: T.i18n("Copy"), enabled: ta.selectedText.length > 0, run: function () { ta.copy(); } });
                 a.push({ text: T.i18n("Paste"), run: function () { dlg.pasteSmart(true); } });
                 a.push({ text: T.i18n("Select all"), run: function () { ta.selectAll(); } });
+                a.push({ text: T.i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
                 a.push({ sep: true });
                 a.push({ fmt: true });
                 a.push({ sep: true });

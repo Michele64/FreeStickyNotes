@@ -1,5 +1,5 @@
 // Free Sticky Notes – automatische Update-Prüfung mit Benachrichtigung (nur Plasmoid; die Qt-App macht das in app.py)
-// Prüft 45 s nach dem Start und danach alle 12 Stunden; meldet jede neue Version einmal pro Sitzung (nach einem Neustart von Plasma wieder).
+// Prüft 15 s nach dem Start und danach alle 12 Stunden; meldet jede neue Version einmal pro Sitzung (nach einem Neustart von Plasma wieder).
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
@@ -13,21 +13,63 @@ Item {
     property var notified: ({})           // pro Sitzung bereits gemeldete Versionen
     readonly property bool enabled: Plasmoid.configuration.autoUpdateCheck
 
+    // Stand für den Eintrag im Kontextmenü des Plasmoids: unknown | checking | newer | current | running
+    property string updState: "unknown"
+    property string latest: ""
+    property double lastCheck: 0
+    readonly property string actionText: updState === "newer" ? i18n("Update available: version %1 – install now", latest)
+        : updState === "current" ? i18n("Up to date – version %1", appVersion)
+        : updState === "checking" ? i18n("Checking for updates …")
+        : updState === "running" ? i18n("Downloading and installing … Plasma restarts afterwards.")
+        : i18n("Check for updates …")
+    readonly property string actionIcon: updState === "newer" ? "update-high" : updState === "running" ? "view-refresh" : updState === "current" ? "dialog-ok" : "view-refresh"
+
     function shq(str) {
         return "'" + String(str).replace(/'/g, "'\\''") + "'";
     }
 
-    function check() {
-        if (!un.enabled)
-            return;
+    // Abfrage bei GitHub; notify = true: neue Version zusätzlich per Benachrichtigung melden (nur automatische Prüfung)
+    function query(notify) {
+        un.lastCheck = Date.now();
         Upd.fetchLatest(function (latest, err) {
-            if (err !== "" || Upd.vnum(latest) <= Upd.vnum(un.appVersion))
+            if (un.updState === "running")
                 return;
-            if (un.notified[latest])
+            if (err !== "") {
+                un.updState = "unknown";
                 return;
-            un.notified[latest] = true;
-            un.notify(latest);
+            }
+            un.latest = latest;
+            var newer = Upd.vnum(latest) > Upd.vnum(un.appVersion);
+            un.updState = newer ? "newer" : "current";
+            if (notify && newer && !un.notified[latest]) {
+                un.notified[latest] = true;
+                un.notify(latest);
+            }
         });
+    }
+
+    function check() {
+        if (un.enabled)
+            query(true);
+    }
+
+    // Kontextmenü wird geöffnet: Stand erneuern, wenn die letzte Prüfung länger als 5 Minuten her ist
+    function menuOpened() {
+        if ((un.updState === "current" || un.updState === "unknown") && Date.now() - un.lastCheck > 300000)
+            query(false);
+    }
+
+    // Klick auf den Menüeintrag
+    function actionClicked() {
+        if (un.updState === "newer") {
+            un.updState = "running";
+            un.install();
+        } else if (un.updState === "current") {
+            Plasmoid.internalAction("configure").trigger();      // Einstellungen: Seite „Allgemein“ → Über
+        } else if (un.updState === "unknown") {
+            un.updState = "checking";
+            query(false);
+        }
     }
 
     function install() {
@@ -60,11 +102,13 @@ Item {
         connectedSources: []
         onNewData: (source, data) => {
             disconnectSource(source);
-            if (source.indexOf("FSN-UPDATE") !== -1 && String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1)
+            if (source.indexOf("FSN-UPDATE") !== -1 && String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1) {
+                un.updState = "newer";
                 Qt.openUrlExternally(Upd.RELEASES_URL);
+            }
         }
     }
 
-    Timer { interval: 45000; running: un.enabled; repeat: false; onTriggered: un.check() }
+    Timer { interval: 15000; running: un.enabled; repeat: false; onTriggered: un.check() }
     Timer { interval: 12 * 3600 * 1000; running: un.enabled; repeat: true; onTriggered: un.check() }
 }

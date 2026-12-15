@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.28.4
+ * Version 1.29.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.28.4"
+    readonly property string appVersion: "1.29.1"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -189,7 +189,7 @@ PlasmoidItem {
         readPositions();
         pendingPinTimer.restart();      // Rückfall, falls das Lesen nicht antwortet
     }
-    UpdateNotifier { appVersion: root.appVersion }   // nur Plasmoid (make_qt entfernt die Zeile)
+    UpdateNotifier { id: updater; appVersion: root.appVersion }   // nur Plasmoid (make_qt entfernt die Zeile)
     Timer { id: pendingPinTimer; interval: 4000; onTriggered: root.flushPendingPins() }
     function flushPendingPins() {
         var ids = pendingPins;
@@ -420,7 +420,14 @@ PlasmoidItem {
     Component.onCompleted: loadNotes()
     Component.onDestruction: saveNow()
 
+    onContextualActionsAboutToShow: updater.menuOpened()      // Rechtsklick auf das Plasmoid: Update-Stand erneuern (nur Plasmoid)
+
     Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: updater.actionText
+            icon.name: updater.actionIcon
+            onTriggered: updater.actionClicked()
+        },
         PlasmaCore.Action {
             text: i18n("New note")
             icon.name: "list-add"

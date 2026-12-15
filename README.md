@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.27.1
+**Version:** 1.28.1
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.27.1.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.28.1.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -48,6 +48,7 @@ Markdown wird **beim Eingeben sofort umgesetzt**; nachträglich ändern geht üb
 * **Bilder:** Strg+V mit einem Bild in der Zwischenablage (benötigt `wl-clipboard` oder `xclip`: `sudo apt install wl-clipboard`)
   oder Datei per Drag & Drop. Bilder liegen in `~/.local/share/freenotes/images/`
 * **Audio:** Audiodateien (mp3, ogg, flac, wav, m4a …) per Drag & Drop erscheinen als Minimalplayer: Play/Pause links, Titel, die ganze Fläche ist der Fortschrittsbalken (Gespieltes mit umgekehrten Farben), Klick/Ziehen springt, Mausrad ändert die Lautstärke. Benötigt `qml6-module-qtmultimedia` (`sudo apt install qml6-module-qtmultimedia`)
+* **Farbwähler:** Markiert man einen Farbwert wie `#2980b9` (`#rgb`, `#rrggbb`, `#rrggbbaa`; Doppelklick auf die Ziffern genügt), erscheint ein Popup mit Farbfläche, Farbtonregler, Hex-Feld und Vorschau; „Übernehmen“ (Enter) ersetzt den Text, Esc/✕ schließt
 * **Dateien:** Nicht-Bilder per Drag & Drop werden als Link eingefügt
 * **Alte Notizen** (Klartext/Markdown) werden beim Öffnen automatisch in den Editor übernommen
 
@@ -79,8 +80,8 @@ Rechtsklick auf das Symbol → *Freie Haftnotizen konfigurieren …*:
 
 ## Sprachen
 
-Englisch (Quelltext), Deutsch, Dänisch, Italienisch, Französisch.
-Quellen und Build-Skript: `translate/` (`python3 build_translations.py`).
+Englisch (Quelltext), Deutsch, Dänisch, Italienisch, Französisch, Spanisch, Portugiesisch (Brasilien), Niederländisch, Polnisch, Japanisch, Chinesisch (vereinfacht).
+Quellen und Build-Skript: `translate/` (`python3 build_translations.py`; Texte der neueren Sprachen in `extra_langs.py`).
 
 ## Hinweise
 
@@ -93,7 +94,7 @@ Quellen und Build-Skript: `translate/` (`python3 build_translations.py`).
 Weitere Details: `freenotes.md`
 
 
-## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.27.1)
+## Dateisymbole (ab 1.20.0, Systemsymbole ab 1.28.1)
 
 Dateien und Netzwerk-Links (smb://, sftp:// …), die in eine Notiz gezogen werden, erscheinen als Link mit einem Symbol je nach Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar:
 

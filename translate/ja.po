@@ -1,0 +1,335 @@
+# Free Sticky Notes ja translation, version 1.28.1
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.28.1\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Free Sticky Notes"
+msgstr "フリー付箋"
+
+msgid "New note"
+msgstr "新しいメモ"
+
+msgid "Hide all notes"
+msgstr "すべてのメモを隠す"
+
+msgid "Show all notes"
+msgstr "すべてのメモを表示"
+
+msgid "Write something…"
+msgstr "ここに入力 …"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Cut"
+msgstr "切り取り"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Paste"
+msgstr "貼り付け"
+
+msgid "Select all"
+msgstr "すべて選択"
+
+msgid "Larger text"
+msgstr "文字を大きく"
+
+msgid "Smaller text"
+msgstr "文字を小さく"
+
+msgid "Reset note positions"
+msgstr "メモの位置をリセット"
+
+msgid "Save positions"
+msgstr "位置を保存"
+
+msgid "Reading positions failed"
+msgstr "位置の読み取りに失敗しました"
+
+msgid "Delete note"
+msgstr "メモを削除"
+
+msgid "Click again to delete"
+msgstr "もう一度クリックして削除"
+
+msgid "General"
+msgstr "一般"
+
+msgid "Note"
+msgstr "メモ"
+
+msgid "There are no notes to export."
+msgstr "エクスポートするメモがありません。"
+
+msgid "Export failed."
+msgstr "エクスポートに失敗しました。"
+
+msgid "Export notes"
+msgstr "メモをエクスポート"
+
+msgid "Text file (*.txt)"
+msgstr "テキストファイル (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "3 形式すべてを含む ZIP (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON、再インポート可能 (*.json)"
+
+msgid "New notes"
+msgstr "新しいメモ"
+
+msgid "Default size:"
+msgstr "既定のサイズ:"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Autostart:"
+msgstr "自動起動:"
+
+msgid "Start at login"
+msgstr "ログイン時に起動"
+
+msgid "Paper corner:"
+msgstr "紙の角:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "左下に折り返しの角を表示"
+
+msgid "Startup"
+msgstr "起動"
+
+msgid "Export"
+msgstr "エクスポート"
+
+msgid "Notes:"
+msgstr "メモ:"
+
+msgid "Export all notes …"
+msgstr "すべてのメモをエクスポート …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Plasma の起動時にメモを自動的に表示"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "ウィジェット自体は常に Plasma と一緒に起動します。このオプションがない場合、トレイアイコンをクリックするまでメモは非表示のままです。"
+
+msgid "Pin to desktop"
+msgstr "デスクトップに固定"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Quit"
+msgstr "終了"
+
+msgid "Show or hide notes"
+msgstr "メモの表示/非表示"
+
+msgid "About"
+msgstr "情報"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "デスクトップ上で自由に動かせる付箋"
+
+msgid "Updates:"
+msgstr "アップデート:"
+
+msgid "Check for updates automatically"
+msgstr "アップデートを自動的に確認"
+
+msgid "Version %1 is available."
+msgstr "バージョン %1 が利用可能です。"
+
+msgid "Click to install."
+msgstr "クリックしてインストール。"
+
+msgid "Update available: version %1 – install now"
+msgstr "アップデートあり: バージョン %1 – 今すぐインストール"
+
+msgid "Up to date – version %1"
+msgstr "最新です – バージョン %1"
+
+msgid "Check for updates …"
+msgstr "アップデートを確認 …"
+
+msgid "Update failed – try again"
+msgstr "アップデートに失敗しました – 再試行"
+
+msgid "Update failed"
+msgstr "アップデートに失敗しました"
+
+msgid "Details: %1"
+msgstr "詳細: %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "アップデートに失敗しました (詳細: /tmp/fsn-update.log) – 再試行"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Install now"
+msgstr "今すぐインストール"
+
+msgid "Settings → About → Update"
+msgstr "設定 → 情報 → アップデート"
+
+msgid "Checking for updates …"
+msgstr "アップデートを確認中 …"
+
+msgid "Version %1 available – install now"
+msgstr "バージョン %1 が利用可能 – 今すぐインストール"
+
+msgid "Latest version already installed"
+msgstr "最新バージョンがインストール済みです"
+
+msgid "Update check failed – open releases page"
+msgstr "アップデートの確認に失敗しました – リリースページを開く"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "ダウンロードとインストール中 … 完了後に Plasma が再起動します。"
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "ダウンロードとインストール中 … 完了後にアプリが再起動します。"
+
+msgid "Website:"
+msgstr "ウェブサイト:"
+
+msgid "License:"
+msgstr "ライセンス:"
+
+msgid "Author:"
+msgstr "作者:"
+
+msgid "Behavior"
+msgstr "動作"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "クリック、中クリック、または %1 + クリック: 通常のウィンドウに戻す"
+
+msgid "Click: unpin from desktop"
+msgstr "クリック: デスクトップから固定解除"
+
+msgid "Click: pin to desktop"
+msgstr "クリック: デスクトップに固定"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "中クリックまたは %1 + クリック: 常に手前に表示"
+
+msgid "Always on top:"
+msgstr "常に手前に表示:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ ピンをクリック"
+
+msgid "Always on top"
+msgstr "常に手前に表示"
+
+msgid "Back to normal window"
+msgstr "通常のウィンドウに戻す"
+
+msgid "Unpin from desktop"
+msgstr "デスクトップから固定解除"
+
+msgid "Pinning:"
+msgstr "固定:"
+
+msgid "Pin new notes to the desktop"
+msgstr "新しいメモをデスクトップに固定"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "固定したメモ (ピン) は他のウィンドウの背面のデスクトップに留まり、移動できません。メモのピンをクリックすると固定/解除できます。"
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "画像を貼り付けるには wl-clipboard (または xclip) をインストールしてください。"
+
+msgid "No image in the clipboard."
+msgstr "クリップボードに画像がありません。"
+
+msgid "Could not copy the image."
+msgstr "画像をコピーできませんでした。"
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "音声には Qt Multimedia QML モジュール (qml6-module-qtmultimedia) が必要です。"
+
+msgid "Text color:"
+msgstr "文字色:"
+
+msgid "Text color"
+msgstr "文字色"
+
+msgid "Choose…"
+msgstr "選択 …"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Volume %1 %"
+msgstr "音量 %1 %"
+
+msgid "Color intensity:"
+msgstr "色の濃さ:"
+
+msgid "File icons:"
+msgstr "ファイルアイコン:"
+
+msgid "System icons"
+msgstr "システムアイコン"
+
+msgid "Text symbols"
+msgstr "テキスト記号"
+
+msgid "Display:"
+msgstr "表示:"
+
+msgid "Shadow"
+msgstr "影"
+
+msgid "Paper corner"
+msgstr "紙の角"
+
+msgid "Shadow:"
+msgstr "影:"
+
+msgid "Show a drop shadow around notes"
+msgstr "メモの周囲に影を表示"
+
+msgid "Select some text first."
+msgstr "先にテキストを選択してください。"
+
+msgid "Select text only (no images)."
+msgstr "テキストのみ選択してください (画像は不可)。"
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 件のメモ"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 件のメモを %2 にエクスポートしました"

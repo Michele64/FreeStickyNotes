@@ -20,9 +20,23 @@ function i18n(id) {
     var s = cat[id];
     return sub(typeof s === "string" ? s : id, Array.prototype.slice.call(arguments, 1));
 }
+// Index der Pluralform (wie Plural-Forms im .po)
+function pluralIndex(n) {
+    var l = lang.split("_")[0];
+    if (l === "ja" || l === "zh")
+        return 0;
+    if (l === "fr" || l === "pt")
+        return n > 1 ? 1 : 0;
+    if (l === "pl")
+        return n === 1 ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2);
+    return n !== 1 ? 1 : 0;
+}
 function i18np(singular, plural, n) {
     var e = cat[singular];
-    var plur = (lang === "fr") ? (n > 1) : (n !== 1);
-    var s = (e && e.length === 2) ? e[plur ? 1 : 0] : (plur ? plural : singular);
+    var s;
+    if (e && typeof e !== "string" && e.length > 0)
+        s = e[Math.min(pluralIndex(n), e.length - 1)];
+    else
+        s = n !== 1 ? plural : singular;
     return sub(s, Array.prototype.slice.call(arguments, 2));
 }

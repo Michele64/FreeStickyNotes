@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.27.1
+Version 1.28.1
 """
 import os
 import struct
@@ -79,6 +79,7 @@ SINGULAR = {
     'Update failed': {'de': 'Update fehlgeschlagen', 'da': 'Opdatering mislykkedes', 'it': 'Aggiornamento non riuscito', 'fr': 'Échec de la mise à jour'},
     'Details: %1': {'de': 'Details: %1', 'da': 'Detaljer: %1', 'it': 'Dettagli: %1', 'fr': 'Détails : %1'},
     'Update failed (details: /tmp/fsn-update.log) – try again': {'de': 'Update fehlgeschlagen (Details: /tmp/fsn-update.log) – erneut versuchen', 'da': 'Opdatering mislykkedes (detaljer: /tmp/fsn-update.log) – prøv igen', 'it': 'Aggiornamento non riuscito (dettagli: /tmp/fsn-update.log) – riprova', 'fr': 'Échec de la mise à jour (détails : /tmp/fsn-update.log) – réessayer'},
+    'Apply': {'de': 'Übernehmen', 'da': 'Anvend', 'it': 'Applica', 'fr': 'Appliquer'},
     'Install now': {'de': 'Jetzt installieren', 'da': 'Installér nu', 'it': 'Installa ora', 'fr': 'Installer maintenant'},
     'Settings → About → Update': {'de': 'Einstellungen → Über → Update', 'da': 'Indstillinger → Om → Opdatering', 'it': 'Impostazioni → Informazioni → Aggiornamento', 'fr': 'Paramètres → À propos → Mise à jour'},
     'Checking for updates …': {'de': 'Suche nach Updates …', 'da': 'Søger efter opdateringer …', 'it': 'Ricerca aggiornamenti …', 'fr': 'Recherche de mises à jour …'},
@@ -144,15 +145,28 @@ PLURALS = {
 }
 
 
+# weitere Sprachen (es, pt_BR, nl, pl, ja, zh_CN) aus extra_langs.py zusammenführen
+import extra_langs as _x
+PLURAL.update(_x.PLURAL)
+for _mid in SINGULAR:
+    assert _mid in _x.SINGULAR, "Übersetzung fehlt in extra_langs.py: " + _mid
+    SINGULAR[_mid].update(dict(zip(_x.LANGS, _x.SINGULAR[_mid])))
+for _k in _x.SINGULAR:
+    assert _k in SINGULAR, "unbekannter Text in extra_langs.py: " + _k
+for _k, _v in PLURALS.items():
+    for _l in _x.LANGS:
+        _v[_l] = _x.PLURALS[_k][_l]
+
+
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.27.1",
+        f"# Free Sticky Notes {lang} translation, version 1.28.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.27.1\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.28.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -163,7 +177,7 @@ def write_po(lang):
         lines += [f'msgid "{esc(mid)}"', f'msgstr "{esc(tr[lang])}"', ""]
     for (s, p), tr in PLURALS.items():
         lines += [f'msgid "{esc(s)}"', f'msgid_plural "{esc(p)}"',
-                  f'msgstr[0] "{esc(tr[lang][0])}"', f'msgstr[1] "{esc(tr[lang][1])}"', ""]
+                  *[f'msgstr[{i}] "{esc(t)}"' for i, t in enumerate(tr[lang])], ""]
     with open(os.path.join(HERE, f"{lang}.po"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
@@ -173,7 +187,7 @@ def write_mo(lang):
     for mid, tr in SINGULAR.items():
         entries[mid] = tr[lang]
     for (s, p), tr in PLURALS.items():
-        entries[s + "\0" + p] = tr[lang][0] + "\0" + tr[lang][1]
+        entries[s + "\0" + p] = "\0".join(tr[lang])
     keys = sorted(entries)
     ids = b""
     strs = b""
@@ -202,7 +216,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.27.1\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.28.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

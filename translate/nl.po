@@ -1,0 +1,337 @@
+# Free Sticky Notes nl translation, version 1.28.1
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.28.1\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Vrije plaknotities"
+
+msgid "New note"
+msgstr "Nieuwe notitie"
+
+msgid "Hide all notes"
+msgstr "Alle notities verbergen"
+
+msgid "Show all notes"
+msgstr "Alle notities tonen"
+
+msgid "Write something…"
+msgstr "Schrijf iets …"
+
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+msgid "Cut"
+msgstr "Knippen"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Paste"
+msgstr "Plakken"
+
+msgid "Select all"
+msgstr "Alles selecteren"
+
+msgid "Larger text"
+msgstr "Grotere tekst"
+
+msgid "Smaller text"
+msgstr "Kleinere tekst"
+
+msgid "Reset note positions"
+msgstr "Notitieposities herstellen"
+
+msgid "Save positions"
+msgstr "Posities opslaan"
+
+msgid "Reading positions failed"
+msgstr "Posities lezen mislukt"
+
+msgid "Delete note"
+msgstr "Notitie verwijderen"
+
+msgid "Click again to delete"
+msgstr "Klik nogmaals om te verwijderen"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Note"
+msgstr "Notitie"
+
+msgid "There are no notes to export."
+msgstr "Er zijn geen notities om te exporteren."
+
+msgid "Export failed."
+msgstr "Exporteren mislukt."
+
+msgid "Export notes"
+msgstr "Notities exporteren"
+
+msgid "Text file (*.txt)"
+msgstr "Tekstbestand (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP met alle drie de indelingen (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, kan opnieuw worden geïmporteerd (*.json)"
+
+msgid "New notes"
+msgstr "Nieuwe notities"
+
+msgid "Default size:"
+msgstr "Standaardgrootte:"
+
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+msgid "Autostart:"
+msgstr "Automatisch starten:"
+
+msgid "Start at login"
+msgstr "Starten bij aanmelden"
+
+msgid "Paper corner:"
+msgstr "Papierhoek:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Omgekruld hoekje linksonder tonen"
+
+msgid "Startup"
+msgstr "Opstarten"
+
+msgid "Export"
+msgstr "Exporteren"
+
+msgid "Notes:"
+msgstr "Notities:"
+
+msgid "Export all notes …"
+msgstr "Alle notities exporteren …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Notities automatisch tonen wanneer Plasma start"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "De widget zelf start altijd met Plasma. Zonder deze optie blijven de notities verborgen totdat je op het systeemvakpictogram klikt."
+
+msgid "Pin to desktop"
+msgstr "Vastzetten op het bureaublad"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Quit"
+msgstr "Afsluiten"
+
+msgid "Show or hide notes"
+msgstr "Notities tonen of verbergen"
+
+msgid "About"
+msgstr "Over"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Vrij verplaatsbare plaknotities voor het bureaublad"
+
+msgid "Updates:"
+msgstr "Updates:"
+
+msgid "Check for updates automatically"
+msgstr "Automatisch op updates controleren"
+
+msgid "Version %1 is available."
+msgstr "Versie %1 is beschikbaar."
+
+msgid "Click to install."
+msgstr "Klik om te installeren."
+
+msgid "Update available: version %1 – install now"
+msgstr "Update beschikbaar: versie %1 – nu installeren"
+
+msgid "Up to date – version %1"
+msgstr "Up-to-date – versie %1"
+
+msgid "Check for updates …"
+msgstr "Op updates controleren …"
+
+msgid "Update failed – try again"
+msgstr "Update mislukt – probeer opnieuw"
+
+msgid "Update failed"
+msgstr "Update mislukt"
+
+msgid "Details: %1"
+msgstr "Details: %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "Update mislukt (details: /tmp/fsn-update.log) – probeer opnieuw"
+
+msgid "Apply"
+msgstr "Toepassen"
+
+msgid "Install now"
+msgstr "Nu installeren"
+
+msgid "Settings → About → Update"
+msgstr "Instellingen → Over → Updaten"
+
+msgid "Checking for updates …"
+msgstr "Controleren op updates …"
+
+msgid "Version %1 available – install now"
+msgstr "Versie %1 beschikbaar – nu installeren"
+
+msgid "Latest version already installed"
+msgstr "Nieuwste versie is al geïnstalleerd"
+
+msgid "Update check failed – open releases page"
+msgstr "Controle op updates mislukt – releasepagina openen"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "Downloaden en installeren … Plasma wordt daarna opnieuw gestart."
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "Downloaden en installeren … de app wordt daarna opnieuw gestart."
+
+msgid "Website:"
+msgstr "Website:"
+
+msgid "License:"
+msgstr "Licentie:"
+
+msgid "Author:"
+msgstr "Auteur:"
+
+msgid "Behavior"
+msgstr "Gedrag"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Klik, middelklik of %1 + klik: terug naar normaal venster"
+
+msgid "Click: unpin from desktop"
+msgstr "Klik: losmaken van het bureaublad"
+
+msgid "Click: pin to desktop"
+msgstr "Klik: vastzetten op het bureaublad"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Middelklik of %1 + klik: altijd bovenop"
+
+msgid "Always on top:"
+msgstr "Altijd bovenop:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ klik op de punaise"
+
+msgid "Always on top"
+msgstr "Altijd bovenop"
+
+msgid "Back to normal window"
+msgstr "Terug naar normaal venster"
+
+msgid "Unpin from desktop"
+msgstr "Losmaken van het bureaublad"
+
+msgid "Pinning:"
+msgstr "Vastzetten:"
+
+msgid "Pin new notes to the desktop"
+msgstr "Nieuwe notities vastzetten op het bureaublad"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Vastgezette notities (punaise) blijven op het bureaublad onder andere vensters staan en kunnen niet worden verplaatst. Klik op de punaise in een notitie om deze vast te zetten of los te maken."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Installeer wl-clipboard (of xclip) om afbeeldingen te plakken."
+
+msgid "No image in the clipboard."
+msgstr "Geen afbeelding op het klembord."
+
+msgid "Could not copy the image."
+msgstr "De afbeelding kon niet worden gekopieerd."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "Audio heeft de QML-module Qt Multimedia nodig (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Tekstkleur:"
+
+msgid "Text color"
+msgstr "Tekstkleur"
+
+msgid "Choose…"
+msgstr "Kiezen …"
+
+msgid "Reset"
+msgstr "Herstellen"
+
+msgid "Volume %1 %"
+msgstr "Volume %1 %"
+
+msgid "Color intensity:"
+msgstr "Kleurintensiteit:"
+
+msgid "File icons:"
+msgstr "Bestandspictogrammen:"
+
+msgid "System icons"
+msgstr "Systeempictogrammen"
+
+msgid "Text symbols"
+msgstr "Tekstsymbolen"
+
+msgid "Display:"
+msgstr "Weergave:"
+
+msgid "Shadow"
+msgstr "Schaduw"
+
+msgid "Paper corner"
+msgstr "Papierhoek"
+
+msgid "Shadow:"
+msgstr "Schaduw:"
+
+msgid "Show a drop shadow around notes"
+msgstr "Een schaduw rond notities tonen"
+
+msgid "Select some text first."
+msgstr "Selecteer eerst wat tekst."
+
+msgid "Select text only (no images)."
+msgstr "Selecteer alleen tekst (geen afbeeldingen)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 notitie"
+msgstr[1] "%1 notities"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 notitie geëxporteerd naar %2"
+msgstr[1] "%1 notities geëxporteerd naar %2"

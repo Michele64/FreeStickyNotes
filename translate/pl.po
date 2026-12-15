@@ -1,0 +1,339 @@
+# Free Sticky Notes pl translation, version 1.28.1
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.28.1\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Wolne karteczki"
+
+msgid "New note"
+msgstr "Nowa notatka"
+
+msgid "Hide all notes"
+msgstr "Ukryj wszystkie notatki"
+
+msgid "Show all notes"
+msgstr "Pokaż wszystkie notatki"
+
+msgid "Write something…"
+msgstr "Napisz coś …"
+
+msgid "Undo"
+msgstr "Cofnij"
+
+msgid "Cut"
+msgstr "Wytnij"
+
+msgid "Copy"
+msgstr "Kopiuj"
+
+msgid "Paste"
+msgstr "Wklej"
+
+msgid "Select all"
+msgstr "Zaznacz wszystko"
+
+msgid "Larger text"
+msgstr "Większy tekst"
+
+msgid "Smaller text"
+msgstr "Mniejszy tekst"
+
+msgid "Reset note positions"
+msgstr "Zresetuj położenie notatek"
+
+msgid "Save positions"
+msgstr "Zapisz położenie"
+
+msgid "Reading positions failed"
+msgstr "Nie udało się odczytać położenia"
+
+msgid "Delete note"
+msgstr "Usuń notatkę"
+
+msgid "Click again to delete"
+msgstr "Kliknij ponownie, aby usunąć"
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Note"
+msgstr "Notatka"
+
+msgid "There are no notes to export."
+msgstr "Brak notatek do wyeksportowania."
+
+msgid "Export failed."
+msgstr "Eksport nie powiódł się."
+
+msgid "Export notes"
+msgstr "Eksportuj notatki"
+
+msgid "Text file (*.txt)"
+msgstr "Plik tekstowy (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP ze wszystkimi trzema formatami (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, można zaimportować ponownie (*.json)"
+
+msgid "New notes"
+msgstr "Nowe notatki"
+
+msgid "Default size:"
+msgstr "Domyślny rozmiar:"
+
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgid "Autostart:"
+msgstr "Autostart:"
+
+msgid "Start at login"
+msgstr "Uruchamiaj przy logowaniu"
+
+msgid "Paper corner:"
+msgstr "Róg kartki:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Pokaż zagięty róg w lewym dolnym rogu"
+
+msgid "Startup"
+msgstr "Uruchamianie"
+
+msgid "Export"
+msgstr "Eksport"
+
+msgid "Notes:"
+msgstr "Notatki:"
+
+msgid "Export all notes …"
+msgstr "Eksportuj wszystkie notatki …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Pokazuj notatki automatycznie po uruchomieniu Plasmy"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "Sam widżet zawsze uruchamia się razem z Plasmą. Bez tej opcji notatki pozostają ukryte, dopóki nie klikniesz ikony w zasobniku."
+
+msgid "Pin to desktop"
+msgstr "Przypnij do pulpitu"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Quit"
+msgstr "Zakończ"
+
+msgid "Show or hide notes"
+msgstr "Pokaż lub ukryj notatki"
+
+msgid "About"
+msgstr "O programie"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Swobodnie przesuwalne karteczki samoprzylepne na pulpit"
+
+msgid "Updates:"
+msgstr "Aktualizacje:"
+
+msgid "Check for updates automatically"
+msgstr "Automatycznie sprawdzaj aktualizacje"
+
+msgid "Version %1 is available."
+msgstr "Dostępna jest wersja %1."
+
+msgid "Click to install."
+msgstr "Kliknij, aby zainstalować."
+
+msgid "Update available: version %1 – install now"
+msgstr "Dostępna aktualizacja: wersja %1 – zainstaluj teraz"
+
+msgid "Up to date – version %1"
+msgstr "Aktualne – wersja %1"
+
+msgid "Check for updates …"
+msgstr "Sprawdź aktualizacje …"
+
+msgid "Update failed – try again"
+msgstr "Aktualizacja nie powiodła się – spróbuj ponownie"
+
+msgid "Update failed"
+msgstr "Aktualizacja nie powiodła się"
+
+msgid "Details: %1"
+msgstr "Szczegóły: %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "Aktualizacja nie powiodła się (szczegóły: /tmp/fsn-update.log) – spróbuj ponownie"
+
+msgid "Apply"
+msgstr "Zastosuj"
+
+msgid "Install now"
+msgstr "Zainstaluj teraz"
+
+msgid "Settings → About → Update"
+msgstr "Ustawienia → O programie → Aktualizacja"
+
+msgid "Checking for updates …"
+msgstr "Sprawdzanie aktualizacji …"
+
+msgid "Version %1 available – install now"
+msgstr "Dostępna wersja %1 – zainstaluj teraz"
+
+msgid "Latest version already installed"
+msgstr "Najnowsza wersja jest już zainstalowana"
+
+msgid "Update check failed – open releases page"
+msgstr "Nie udało się sprawdzić aktualizacji – otwórz stronę wydań"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "Pobieranie i instalowanie … Plasma zostanie potem uruchomiona ponownie."
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "Pobieranie i instalowanie … aplikacja zostanie potem uruchomiona ponownie."
+
+msgid "Website:"
+msgstr "Strona WWW:"
+
+msgid "License:"
+msgstr "Licencja:"
+
+msgid "Author:"
+msgstr "Autor:"
+
+msgid "Behavior"
+msgstr "Zachowanie"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Kliknięcie, środkowy przycisk lub %1 + kliknięcie: powrót do zwykłego okna"
+
+msgid "Click: unpin from desktop"
+msgstr "Kliknięcie: odepnij od pulpitu"
+
+msgid "Click: pin to desktop"
+msgstr "Kliknięcie: przypnij do pulpitu"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Środkowy przycisk lub %1 + kliknięcie: zawsze na wierzchu"
+
+msgid "Always on top:"
+msgstr "Zawsze na wierzchu:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ kliknięcie pinezki"
+
+msgid "Always on top"
+msgstr "Zawsze na wierzchu"
+
+msgid "Back to normal window"
+msgstr "Powrót do zwykłego okna"
+
+msgid "Unpin from desktop"
+msgstr "Odepnij od pulpitu"
+
+msgid "Pinning:"
+msgstr "Przypinanie:"
+
+msgid "Pin new notes to the desktop"
+msgstr "Przypinaj nowe notatki do pulpitu"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Przypięte notatki (pinezka) pozostają na pulpicie pod innymi oknami i nie można ich przesuwać. Kliknij pinezkę w notatce, aby ją przypiąć lub odpiąć."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Zainstaluj wl-clipboard (lub xclip), aby wklejać obrazy."
+
+msgid "No image in the clipboard."
+msgstr "Brak obrazu w schowku."
+
+msgid "Could not copy the image."
+msgstr "Nie udało się skopiować obrazu."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "Dźwięk wymaga modułu QML Qt Multimedia (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Kolor tekstu:"
+
+msgid "Text color"
+msgstr "Kolor tekstu"
+
+msgid "Choose…"
+msgstr "Wybierz …"
+
+msgid "Reset"
+msgstr "Resetuj"
+
+msgid "Volume %1 %"
+msgstr "Głośność %1 %"
+
+msgid "Color intensity:"
+msgstr "Intensywność kolorów:"
+
+msgid "File icons:"
+msgstr "Ikony plików:"
+
+msgid "System icons"
+msgstr "Ikony systemowe"
+
+msgid "Text symbols"
+msgstr "Symbole tekstowe"
+
+msgid "Display:"
+msgstr "Wyświetlanie:"
+
+msgid "Shadow"
+msgstr "Cień"
+
+msgid "Paper corner"
+msgstr "Róg kartki"
+
+msgid "Shadow:"
+msgstr "Cień:"
+
+msgid "Show a drop shadow around notes"
+msgstr "Pokaż cień wokół notatek"
+
+msgid "Select some text first."
+msgstr "Najpierw zaznacz tekst."
+
+msgid "Select text only (no images)."
+msgstr "Zaznacz tylko tekst (bez obrazów)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 notatka"
+msgstr[1] "%1 notatki"
+msgstr[2] "%1 notatek"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 notatka wyeksportowana do %2"
+msgstr[1] "%1 notatki wyeksportowane do %2"
+msgstr[2] "%1 notatek wyeksportowano do %2"

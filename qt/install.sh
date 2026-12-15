@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.17.0 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
+# Free Sticky Notes (Qt) 1.18.1 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -47,7 +47,7 @@ mkdir -p "$APP" "$BIN" "$ICONS" "$DESK"
 rm -rf "$APP/qml" "$APP/scripts" "$APP/translate"
 cp -r app.py qml scripts "$APP/"
 cp -r ../translate "$APP/translate"
-rm -f "$APP/translate/build_translations.py" "$APP/translate/template.pot"
+rm -rf "$APP/translate/build_translations.py" "$APP/translate/extra_langs.py" "$APP/translate/__pycache__" "$APP/translate/template.pot"
 cp ../icons/org.chesi.freenotes.svg "$APP/" && cp ../icons/org.chesi.freenotes.svg "$ICONS/"
 chmod +x "$APP/scripts/"*.sh
 # update.sh für Einstellungen -> Über -> Update (über Umbenennen ersetzen: ein laufendes Update überschreibt sich so nicht selbst)
@@ -64,8 +64,26 @@ cat > "$DESK/org.chesi.freenotes-qt.desktop" <<DESKTOP
 Type=Application
 Name=Free Sticky Notes
 Name[de]=Freie Haftnotizen
+Name[da]=Frie klistermærker
+Name[it]=Note adesive libere
+Name[fr]=Notes libres
+Name[es]=Notas adhesivas libres
+Name[pt_BR]=Notas adesivas livres
+Name[nl]=Vrije plaknotities
+Name[pl]=Wolne karteczki
+Name[ja]=フリー付箋
+Name[zh_CN]=自由便笺
 Comment=Freely movable sticky notes for the desktop
 Comment[de]=Frei verschiebbare Haftnotizen für den Desktop
+Comment[da]=Frit flytbare klistermærker til skrivebordet
+Comment[it]=Note adesive liberamente spostabili per il desktop
+Comment[fr]=Notes autocollantes librement déplaçables pour le bureau
+Comment[es]=Notas adhesivas que se pueden mover libremente por el escritorio
+Comment[pt_BR]=Notas adesivas que podem ser movidas livremente pela área de trabalho
+Comment[nl]=Vrij verplaatsbare plaknotities voor het bureaublad
+Comment[pl]=Swobodnie przesuwalne karteczki samoprzylepne na pulpit
+Comment[ja]=デスクトップ上で自由に動かせる付箋
+Comment[zh_CN]=可在桌面上自由移动的便笺
 Exec=$BIN/freenotes-qt
 Icon=org.chesi.freenotes
 Categories=Utility;

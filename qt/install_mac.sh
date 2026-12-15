@@ -1,5 +1,5 @@
 #!/bin/bash
-# Free Sticky Notes (Qt) 1.17.0 - Installation für macOS (ohne Administratorrechte)
+# Free Sticky Notes (Qt) 1.18.1 - Installation für macOS (ohne Administratorrechte)
 # Aufruf:  bash install_mac.sh               installieren/aktualisieren
 #          bash install_mac.sh --autostart   zusätzlich beim Anmelden starten
 #          bash install_mac.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -66,7 +66,7 @@ VPY="$APP/venv/bin/python"
 rm -rf "$APP/qml" "$APP/scripts" "$APP/translate" "$APP/macos"
 cp -r app.py qml scripts macos "$APP/"
 cp -r ../translate "$APP/translate"
-rm -f "$APP/translate/build_translations.py" "$APP/translate/template.pot"
+rm -rf "$APP/translate/build_translations.py" "$APP/translate/extra_langs.py" "$APP/translate/__pycache__" "$APP/translate/template.pot"
 cp ../icons/org.chesi.freenotes.svg "$APP/"
 chmod +x "$APP/scripts/"*.sh "$APP/macos/bin/"*
 # update.sh für Einstellungen -> Über -> Update (über Umbenennen ersetzen: ein laufendes Update überschreibt sich so nicht selbst)

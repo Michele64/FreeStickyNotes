@@ -1,4 +1,4 @@
-﻿# Free Sticky Notes (Qt) 1.17.0 - Installation fuer Windows (ohne Administratorrechte)
+﻿# Free Sticky Notes (Qt) 1.18.1 - Installation fuer Windows (ohne Administratorrechte)
 # Aufruf (PowerShell):  .\install_win.ps1               installieren/aktualisieren
 #                       .\install_win.ps1 -Autostart    zusaetzlich beim Anmelden starten
 #                       .\install_win.ps1 -Remove       deinstallieren (Notizen in %USERPROFILE%\.local\share\freenotes-qt bleiben erhalten)
@@ -104,7 +104,7 @@ Copy-Item -Recurse -Force (Join-Path $Here 'qml') (Join-Path $App 'qml')
 Copy-Item -Recurse -Force (Join-Path $Here 'scripts') (Join-Path $App 'scripts')
 Copy-Item -Force (Join-Path $Here 'update_win.ps1') $App          # fuer Einstellungen -> Ueber -> Update und update_win.bat
 Copy-Item -Recurse -Force (Join-Path $Here '..\translate') (Join-Path $App 'translate')
-Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $App 'translate\build_translations.py'), (Join-Path $App 'translate\template.pot')
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $App 'translate\build_translations.py'), (Join-Path $App 'translate\extra_langs.py'), (Join-Path $App 'translate\template.pot')
 Copy-Item -Force (Join-Path $Here '..\icons\org.chesi.freenotes.svg') $App
 
 # ---- 5. Symbol (.ico) aus der SVG erzeugen; wenn das scheitert, gibt es das Standardsymbol ----

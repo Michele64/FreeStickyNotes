@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.17.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.18.1
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.17.0"
+APP_VERSION = "1.18.1"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -159,15 +159,24 @@ def parse_po(path):
 
 
 def load_catalog():
-    lang = "en"
+    """Wählt die Sprache aus LC_ALL/LC_MESSAGES/LANGUAGE/LANG bzw. der Systemsprache: erst z. B. pt_BR, dann pt (-> pt_BR); sonst Englisch."""
+    raw = ""
     for var in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"):
         v = os.environ.get(var, "")
         if v and v != "C":
-            lang = v.split(":")[0].split("_")[0].split(".")[0].lower()
+            raw = v
             break
-    if lang == "en" and not any(os.environ.get(v) for v in ("LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG")):
-        lang = QLocale.system().name().split("_")[0].lower() or "en"       # Windows/macOS: Systemsprache statt Umgebungsvariablen
-    po = find("translate/%s.po" % lang, "share/translate/%s.po" % lang)
+    if not raw:
+        raw = QLocale.system().name()                 # Windows/macOS: Systemsprache statt Umgebungsvariablen
+    full = raw.split(":")[0].split(".")[0].split("@")[0]                 # z. B. pt_BR
+    base = full.split("_")[0].lower()
+    cands = [full, base] + {"pt": ["pt_BR"], "zh": [] if full in ("zh_TW", "zh_HK", "zh_MO") else ["zh_CN"]}.get(base, [])      # Traditionelles Chinesisch nicht mit vereinfachtem ersetzen
+    lang, po = "en", None
+    for c in cands:
+        po = find("translate/%s.po" % c, "share/translate/%s.po" % c)
+        if po:
+            lang = c
+            break
     cat = parse_po(po) if po else {}
     cat["__lang"] = lang
     return cat
@@ -504,6 +513,8 @@ class Backend(QObject):
             a.setText(tr(self._cat, "Up to date – version %1").replace("%1", APP_VERSION))
         elif st == "failed":
             a.setText(tr(self._cat, "Update failed – try again"))
+        elif st == "checking":
+            a.setText(tr(self._cat, "Checking for updates …"))
         else:
             a.setText(tr(self._cat, "Check for updates …"))
 
@@ -525,8 +536,13 @@ class Backend(QObject):
         if self._upd_state in ("newer", "failed"):
             self._upd_state = "running"
             self.startUpdate()
-        elif self._show_about:
-            self._show_about()                      # Über-Seite: sie prüft beim Öffnen selbst
+        elif self._upd_state == "current":
+            if self._show_about:
+                self._show_about()
+        elif self._upd_state != "checking":         # noch nicht geprüft / Prüfung fehlgeschlagen: nur suchen, Ergebnis erscheint im Tray-Eintrag
+            self._upd_state = "checking"
+            self._refresh_tray_action()
+            self.checkUpdate()
 
     def _show_message(self, title, text, action=False):
         """Zeigt eine Meldung: direkt über den Benachrichtigungsdienst, sonst Tray-Meldung, sonst notify-send."""

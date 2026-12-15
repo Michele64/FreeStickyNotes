@@ -1,0 +1,337 @@
+# Free Sticky Notes es translation, version 1.28.1
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.28.1\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Free Sticky Notes"
+msgstr "Notas adhesivas libres"
+
+msgid "New note"
+msgstr "Nueva nota"
+
+msgid "Hide all notes"
+msgstr "Ocultar todas las notas"
+
+msgid "Show all notes"
+msgstr "Mostrar todas las notas"
+
+msgid "Write something…"
+msgstr "Escribe algo …"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Cut"
+msgstr "Cortar"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Larger text"
+msgstr "Texto más grande"
+
+msgid "Smaller text"
+msgstr "Texto más pequeño"
+
+msgid "Reset note positions"
+msgstr "Restablecer posiciones de las notas"
+
+msgid "Save positions"
+msgstr "Guardar posiciones"
+
+msgid "Reading positions failed"
+msgstr "No se pudieron leer las posiciones"
+
+msgid "Delete note"
+msgstr "Eliminar nota"
+
+msgid "Click again to delete"
+msgstr "Haz clic de nuevo para eliminar"
+
+msgid "General"
+msgstr "General"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "There are no notes to export."
+msgstr "No hay notas que exportar."
+
+msgid "Export failed."
+msgstr "La exportación ha fallado."
+
+msgid "Export notes"
+msgstr "Exportar notas"
+
+msgid "Text file (*.txt)"
+msgstr "Archivo de texto (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "ZIP con los tres formatos (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON, se puede volver a importar (*.json)"
+
+msgid "New notes"
+msgstr "Notas nuevas"
+
+msgid "Default size:"
+msgstr "Tamaño predeterminado:"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Autostart:"
+msgstr "Inicio automático:"
+
+msgid "Start at login"
+msgstr "Iniciar al iniciar sesión"
+
+msgid "Paper corner:"
+msgstr "Esquina de papel:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "Mostrar la esquina doblada abajo a la izquierda"
+
+msgid "Startup"
+msgstr "Inicio"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Notes:"
+msgstr "Notas:"
+
+msgid "Export all notes …"
+msgstr "Exportar todas las notas …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Mostrar las notas automáticamente al iniciar Plasma"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "El widget siempre se inicia con Plasma. Sin esta opción, las notas permanecen ocultas hasta que hagas clic en el icono de la bandeja."
+
+msgid "Pin to desktop"
+msgstr "Fijar al escritorio"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Show or hide notes"
+msgstr "Mostrar u ocultar notas"
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "Notas adhesivas que se pueden mover libremente por el escritorio"
+
+msgid "Updates:"
+msgstr "Actualizaciones:"
+
+msgid "Check for updates automatically"
+msgstr "Buscar actualizaciones automáticamente"
+
+msgid "Version %1 is available."
+msgstr "La versión %1 está disponible."
+
+msgid "Click to install."
+msgstr "Haz clic para instalar."
+
+msgid "Update available: version %1 – install now"
+msgstr "Actualización disponible: versión %1 – instalar ahora"
+
+msgid "Up to date – version %1"
+msgstr "Al día – versión %1"
+
+msgid "Check for updates …"
+msgstr "Buscar actualizaciones …"
+
+msgid "Update failed – try again"
+msgstr "La actualización ha fallado – inténtalo de nuevo"
+
+msgid "Update failed"
+msgstr "La actualización ha fallado"
+
+msgid "Details: %1"
+msgstr "Detalles: %1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "La actualización ha fallado (detalles: /tmp/fsn-update.log) – inténtalo de nuevo"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Install now"
+msgstr "Instalar ahora"
+
+msgid "Settings → About → Update"
+msgstr "Ajustes → Acerca de → Actualizar"
+
+msgid "Checking for updates …"
+msgstr "Buscando actualizaciones …"
+
+msgid "Version %1 available – install now"
+msgstr "Versión %1 disponible – instalar ahora"
+
+msgid "Latest version already installed"
+msgstr "Ya está instalada la última versión"
+
+msgid "Update check failed – open releases page"
+msgstr "Error al buscar actualizaciones – abrir la página de versiones"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "Descargando e instalando … Plasma se reiniciará después."
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "Descargando e instalando … la aplicación se reiniciará después."
+
+msgid "Website:"
+msgstr "Sitio web:"
+
+msgid "License:"
+msgstr "Licencia:"
+
+msgid "Author:"
+msgstr "Autor:"
+
+msgid "Behavior"
+msgstr "Comportamiento"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "Clic, clic central o %1 + clic: volver a ventana normal"
+
+msgid "Click: unpin from desktop"
+msgstr "Clic: soltar del escritorio"
+
+msgid "Click: pin to desktop"
+msgstr "Clic: fijar al escritorio"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "Clic central o %1 + clic: siempre visible"
+
+msgid "Always on top:"
+msgstr "Siempre visible:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Mayús"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ clic en la chincheta"
+
+msgid "Always on top"
+msgstr "Siempre visible"
+
+msgid "Back to normal window"
+msgstr "Volver a ventana normal"
+
+msgid "Unpin from desktop"
+msgstr "Soltar del escritorio"
+
+msgid "Pinning:"
+msgstr "Fijado:"
+
+msgid "Pin new notes to the desktop"
+msgstr "Fijar las notas nuevas al escritorio"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "Las notas fijadas (chincheta) permanecen en el escritorio debajo de las demás ventanas y no se pueden mover. Haz clic en la chincheta de una nota para fijarla o soltarla."
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "Instala wl-clipboard (o xclip) para pegar imágenes."
+
+msgid "No image in the clipboard."
+msgstr "No hay ninguna imagen en el portapapeles."
+
+msgid "Could not copy the image."
+msgstr "No se pudo copiar la imagen."
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "El audio necesita el módulo QML Qt Multimedia (qml6-module-qtmultimedia)."
+
+msgid "Text color:"
+msgstr "Color del texto:"
+
+msgid "Text color"
+msgstr "Color del texto"
+
+msgid "Choose…"
+msgstr "Elegir …"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Volume %1 %"
+msgstr "Volumen %1 %"
+
+msgid "Color intensity:"
+msgstr "Intensidad del color:"
+
+msgid "File icons:"
+msgstr "Iconos de archivo:"
+
+msgid "System icons"
+msgstr "Iconos del sistema"
+
+msgid "Text symbols"
+msgstr "Símbolos de texto"
+
+msgid "Display:"
+msgstr "Visualización:"
+
+msgid "Shadow"
+msgstr "Sombra"
+
+msgid "Paper corner"
+msgstr "Esquina de papel"
+
+msgid "Shadow:"
+msgstr "Sombra:"
+
+msgid "Show a drop shadow around notes"
+msgstr "Mostrar una sombra alrededor de las notas"
+
+msgid "Select some text first."
+msgstr "Selecciona primero algo de texto."
+
+msgid "Select text only (no images)."
+msgstr "Selecciona solo texto (sin imágenes)."
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 nota"
+msgstr[1] "%1 notas"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "%1 nota exportada a %2"
+msgstr[1] "%1 notas exportadas a %2"

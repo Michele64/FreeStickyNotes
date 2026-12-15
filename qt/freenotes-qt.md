@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.17.0
+**Version:** 1.18.1
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,9 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.18.1** – Sechs weitere Sprachen (es, pt_BR, nl, pl, ja, zh_CN), auch für die Programmstarter-Einträge (`Name[xx]`/`Comment[xx]` in der .desktop-Datei, jetzt auch da/it/fr). Sprachwahl: erst die volle Kennung (pt_BR, zh_CN), dann die Basissprache (pt → pt_BR, zh → zh_CN; Traditionelles Chinesisch bleibt Englisch); `tr.js` kennt die Pluralregeln von Polnisch (3 Formen) sowie Japanisch/Chinesisch (1 Form).
+- **1.18.1** – Farbwähler: Markiert man in einer Notiz einen Farbwert (`#rgb`, `#rrggbb`, `#rrggbbaa`; ein Doppelklick auf die Ziffern genügt, das `#` wird automatisch mitgenommen), erscheint nach kurzer Pause ein Popup mit Farbfläche (Sättigung/Helligkeit), Farbtonregler, bei `#rrggbbaa` Deckkraftregler, Hex-Feld und Vorher/Nachher-Vorschau. „Übernehmen“ (oder Enter) ersetzt den markierten Text, ✕/Esc schließt; Rechtsklick auf das Hex-Feld: Kopieren/Einfügen. Schreibweise (Groß-/Kleinbuchstaben) und Format bleiben erhalten (`#abc` wird zu `#aabbcc`). Reines QtQuick-Overlay (`ColorPicker.qml`), funktioniert daher auch unter Wayland; ist die Notiz zu niedrig, wird sie nur solange der Picker offen ist vergrößert. Übersetzung de/da/it/fr.
+- **1.17.1** – Tray-Eintrag „Nach Updates suchen …“ sucht nur noch und zeigt das Ergebnis im Eintrag selbst („Suche …“ → „Update verfügbar …“ bzw. „Aktuell – Version X“); erst ein Klick auf „Aktuell – Version X“ öffnet die Seite „Über“.
 - **1.17.0** – Tray-Menü: oberster Eintrag zeigt den Update-Stand – „Update verfügbar: Version X – jetzt installieren“ (Klick startet das Update), „Aktuell – Version X“ (Klick öffnet die Seite „Über“) bzw. „Nach Updates suchen …“. Scheitert das Update-Skript, erscheint eine Meldung mit den Details (Log: /tmp/fsn-update.log), der Tray-Eintrag wechselt zu „Update fehlgeschlagen – erneut versuchen“ und die Seite „Über“ zeigt den Fehler samt Link zum erneuten Versuch (bisher blieb nach einem Fehler einfach nichts passiert). Die automatische Prüfung startet 15 s statt 45 s nach dem Start, meldet ihr Ergebnis auch an Tray und „Über“ und versucht es bei fehlendem Netz (Autostart) bis zu dreimal im Minutenabstand erneut. `update.sh`: ungültiges ZIP wird erkannt und gemeldet. Übersetzungen de/da/it/fr.
 - **1.16.2** – Update-Benachrichtigung unter Linux direkt über den Benachrichtigungsdienst (`org.freedesktop.Notifications` per `gdbus`), unabhängig davon, ob der Systemabschnitt Meldungen anzeigen kann (Xfce, Plank); mit Schaltfläche „Jetzt installieren“, ein Klick darauf startet das Update. Rückfall: Meldung am Symbol im Systemabschnitt bzw. `notify-send`. Neue Testhilfe: `freenotes-qt --notify-test` zeigt sofort eine Test-Benachrichtigung (Ausgabe im Terminal).
 - **1.16.1** – Update-Meldung: jede neue Version wird einmal pro Programmstart gemeldet (nach einem Neustart der App wieder), statt nur ein einziges Mal. Rückfall auf `notify-send`, wenn der Systemabschnitt keine Meldungen anzeigt; Meldung im Terminal sichtbar (`Update-Meldung: …`).

@@ -178,6 +178,7 @@ def main():
     make_audio()
     make_main()
     shutil.copy(SRC / "md.js", OUT / "md.js")
+    shutil.copy(SRC / "ColorPicker.qml", OUT / "ColorPicker.qml")      # reines QtQuick, unverändert
     shutil.copy(ROOT / "plasmoid/contents/config/main.xml", OUT / "config.xml")
     shutil.copy(ROOT / "plasmoid/contents/scripts/paste_image.sh", ROOT / "qt/scripts/paste_image.sh")
     print("qt/qml erzeugt")

@@ -1,0 +1,335 @@
+# Free Sticky Notes zh_CN translation, version 1.28.1
+msgid ""
+msgstr ""
+"Project-Id-Version: org.chesi.freenotes 1.28.1\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Free Sticky Notes"
+msgstr "自由便笺"
+
+msgid "New note"
+msgstr "新建便笺"
+
+msgid "Hide all notes"
+msgstr "隐藏所有便笺"
+
+msgid "Show all notes"
+msgstr "显示所有便笺"
+
+msgid "Write something…"
+msgstr "写点什么 …"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Larger text"
+msgstr "放大文字"
+
+msgid "Smaller text"
+msgstr "缩小文字"
+
+msgid "Reset note positions"
+msgstr "重置便笺位置"
+
+msgid "Save positions"
+msgstr "保存位置"
+
+msgid "Reading positions failed"
+msgstr "读取位置失败"
+
+msgid "Delete note"
+msgstr "删除便笺"
+
+msgid "Click again to delete"
+msgstr "再次点击以删除"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Note"
+msgstr "便笺"
+
+msgid "There are no notes to export."
+msgstr "没有可导出的便笺。"
+
+msgid "Export failed."
+msgstr "导出失败。"
+
+msgid "Export notes"
+msgstr "导出便笺"
+
+msgid "Text file (*.txt)"
+msgstr "文本文件 (*.txt)"
+
+msgid "ZIP with all three formats (*.zip)"
+msgstr "包含全部三种格式的 ZIP (*.zip)"
+
+msgid "Markdown (*.md)"
+msgstr "Markdown (*.md)"
+
+msgid "JSON, can be re-imported (*.json)"
+msgstr "JSON,可重新导入 (*.json)"
+
+msgid "New notes"
+msgstr "新便笺"
+
+msgid "Default size:"
+msgstr "默认大小:"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Autostart:"
+msgstr "自动启动:"
+
+msgid "Start at login"
+msgstr "登录时启动"
+
+msgid "Paper corner:"
+msgstr "纸角:"
+
+msgid "Show curled corner at the bottom left"
+msgstr "在左下角显示卷角"
+
+msgid "Startup"
+msgstr "启动"
+
+msgid "Export"
+msgstr "导出"
+
+msgid "Notes:"
+msgstr "便笺:"
+
+msgid "Export all notes …"
+msgstr "导出所有便笺 …"
+
+msgid "Show notes automatically when Plasma starts"
+msgstr "Plasma 启动时自动显示便笺"
+
+msgid "The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon."
+msgstr "小组件本身始终随 Plasma 启动。未启用此选项时,便笺会保持隐藏,直到你点击托盘图标。"
+
+msgid "Pin to desktop"
+msgstr "固定到桌面"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Quit"
+msgstr "退出"
+
+msgid "Show or hide notes"
+msgstr "显示或隐藏便笺"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Freely movable sticky notes for the desktop"
+msgstr "可在桌面上自由移动的便笺"
+
+msgid "Updates:"
+msgstr "更新:"
+
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+msgid "Version %1 is available."
+msgstr "版本 %1 可用。"
+
+msgid "Click to install."
+msgstr "点击安装。"
+
+msgid "Update available: version %1 – install now"
+msgstr "有可用更新:版本 %1 – 立即安装"
+
+msgid "Up to date – version %1"
+msgstr "已是最新 – 版本 %1"
+
+msgid "Check for updates …"
+msgstr "检查更新 …"
+
+msgid "Update failed – try again"
+msgstr "更新失败 – 请重试"
+
+msgid "Update failed"
+msgstr "更新失败"
+
+msgid "Details: %1"
+msgstr "详情:%1"
+
+msgid "Update failed (details: /tmp/fsn-update.log) – try again"
+msgstr "更新失败(详情:/tmp/fsn-update.log)– 请重试"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Install now"
+msgstr "立即安装"
+
+msgid "Settings → About → Update"
+msgstr "设置 → 关于 → 更新"
+
+msgid "Checking for updates …"
+msgstr "正在检查更新 …"
+
+msgid "Version %1 available – install now"
+msgstr "版本 %1 可用 – 立即安装"
+
+msgid "Latest version already installed"
+msgstr "已安装最新版本"
+
+msgid "Update check failed – open releases page"
+msgstr "检查更新失败 – 打开发布页面"
+
+msgid "Downloading and installing … Plasma restarts afterwards."
+msgstr "正在下载并安装 … 完成后 Plasma 将重新启动。"
+
+msgid "Downloading and installing … the app restarts afterwards."
+msgstr "正在下载并安装 … 完成后应用将重新启动。"
+
+msgid "Website:"
+msgstr "网站:"
+
+msgid "License:"
+msgstr "许可证:"
+
+msgid "Author:"
+msgstr "作者:"
+
+msgid "Behavior"
+msgstr "行为"
+
+msgid "Click, middle click or %1 + click: back to normal window"
+msgstr "单击、中键单击或 %1 + 单击:恢复为普通窗口"
+
+msgid "Click: unpin from desktop"
+msgstr "单击:从桌面取消固定"
+
+msgid "Click: pin to desktop"
+msgstr "单击:固定到桌面"
+
+msgid "Middle click or %1 + click: always on top"
+msgstr "中键单击或 %1 + 单击:始终置顶"
+
+msgid "Always on top:"
+msgstr "始终置顶:"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Meta"
+msgstr "Meta"
+
+msgid "+ click on the pin"
+msgstr "+ 单击图钉"
+
+msgid "Always on top"
+msgstr "始终置顶"
+
+msgid "Back to normal window"
+msgstr "恢复为普通窗口"
+
+msgid "Unpin from desktop"
+msgstr "从桌面取消固定"
+
+msgid "Pinning:"
+msgstr "固定:"
+
+msgid "Pin new notes to the desktop"
+msgstr "将新便笺固定到桌面"
+
+msgid "Pinned notes (pin) stay on the desktop below other windows and cannot be moved. Click the pin in a note to pin or unpin it."
+msgstr "已固定的便笺(图钉)会留在桌面上、位于其他窗口下方,且无法移动。点击便笺中的图钉即可固定或取消固定。"
+
+msgid "Install wl-clipboard (or xclip) to paste images."
+msgstr "请安装 wl-clipboard(或 xclip)以粘贴图片。"
+
+msgid "No image in the clipboard."
+msgstr "剪贴板中没有图片。"
+
+msgid "Could not copy the image."
+msgstr "无法复制图片。"
+
+msgid "Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."
+msgstr "音频需要 Qt Multimedia QML 模块(qml6-module-qtmultimedia)。"
+
+msgid "Text color:"
+msgstr "文字颜色:"
+
+msgid "Text color"
+msgstr "文字颜色"
+
+msgid "Choose…"
+msgstr "选择 …"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Volume %1 %"
+msgstr "音量 %1 %"
+
+msgid "Color intensity:"
+msgstr "颜色强度:"
+
+msgid "File icons:"
+msgstr "文件图标:"
+
+msgid "System icons"
+msgstr "系统图标"
+
+msgid "Text symbols"
+msgstr "文字符号"
+
+msgid "Display:"
+msgstr "显示:"
+
+msgid "Shadow"
+msgstr "阴影"
+
+msgid "Paper corner"
+msgstr "纸角"
+
+msgid "Shadow:"
+msgstr "阴影:"
+
+msgid "Show a drop shadow around notes"
+msgstr "在便笺周围显示阴影"
+
+msgid "Select some text first."
+msgstr "请先选择一些文字。"
+
+msgid "Select text only (no images)."
+msgstr "请仅选择文字(不含图片)。"
+
+msgid "%1 note"
+msgid_plural "%1 notes"
+msgstr[0] "%1 条便笺"
+
+msgid "%1 note exported to %2"
+msgid_plural "%1 notes exported to %2"
+msgstr[0] "已将 %1 条便笺导出到 %2"

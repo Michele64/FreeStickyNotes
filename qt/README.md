@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.17.0
+**Version:** 1.18.1
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -32,6 +32,7 @@ Getrennt vom Plasma-Widget (`~/.local/share/freenotes/`), beide können nebenein
 * Nadel anklicken: lose ↔ gepinnt (hinter anderen Fenstern, nicht verschiebbar). Modifikator (Standard Strg) + Klick: immer im Vordergrund.
 * Rechtsklick in der Notiz: Menü (Formatierung, Farben, Schriftgröße, Löschen …).
 * Bilder, Links und Dateien lassen sich in andere Notizen ziehen; Audio-Player mit Strg+Ziehen.
+* **Farbwähler:** Markiert man einen Farbwert wie `#2980b9` (`#rgb`, `#rrggbb`, `#rrggbbaa`; Doppelklick auf die Ziffern genügt), erscheint ein Popup mit Farbfläche, Farbtonregler, Hex-Feld und Vorschau; „Übernehmen“ (Enter) ersetzt den Text, Esc/✕ schließt
 * Markierter Text lässt sich per Drag & Drop kopieren (in andere Notizen oder Programme); Text von außen wird an der Einfügemarke eingefügt.
 
 ## Hinweise zu Desktops
@@ -87,6 +88,6 @@ GPL-3.0-or-later, siehe `LICENSE` im Hauptprojekt (Repository: Plasmoid und Qt-V
 
 Die App prüft 15 Sekunden nach dem Start (bei fehlendem Netz bis zu dreimal im Minutenabstand erneut) und danach alle 12 Stunden automatisch und meldet eine neue Version einmal pro Start per Benachrichtigung am Symbol im Systemabschnitt (Klick installiert; abschaltbar unter Allgemein → Updates). Seite „Über“ im Einstellungsfenster: zeigt, ob eine neuere Version auf GitHub liegt; ein Klick installiert sie (Linux/macOS: lädt das Release nach `/tmp`, führt `update.sh --download qt` aus, die App startet neu; Windows: startet `update_win.ps1` lautlos im Hintergrund). Von Hand unter Windows: `update_win.bat` per Doppelklick (`-Check` zeigt nur die Versionen, `-Force` installiert auch bei gleicher Version neu); Protokoll bei lautlosem Start: `%TEMP%\fsn-update.log`.
 
-Das Tray-Menü zeigt oben den Update-Stand („Update verfügbar: Version X – jetzt installieren“ = Klick startet das Update; „Aktuell – Version X“ = Klick öffnet „Über“). Scheitert ein Update, erscheint eine Meldung, und „Über“ bietet einen neuen Versuch (Details: `/tmp/fsn-update.log`).
+Das Tray-Menü zeigt oben den Update-Stand („Update verfügbar: Version X – jetzt installieren“ = Klick startet das Update; „Aktuell – Version X“ = Klick öffnet „Über“; „Nach Updates suchen …“ sucht nur und zeigt das Ergebnis im Eintrag). Scheitert ein Update, erscheint eine Meldung, und „Über“ bietet einen neuen Versuch (Details: `/tmp/fsn-update.log`).
 
 Benachrichtigungen testen: `freenotes-qt --notify-test` zeigt sofort eine Test-Meldung; die Ausgabe im Terminal zeigt, welcher Weg genommen wurde (Benachrichtigungsdienst per `gdbus`, sonst Symbol im Systemabschnitt, sonst `notify-send`).

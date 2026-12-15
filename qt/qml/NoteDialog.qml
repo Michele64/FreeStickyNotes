@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.27.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.1)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -875,7 +875,88 @@ Window {
 
     property int savedH: -1
 
+    // ---- Farbwähler: erscheint, wenn genau ein Farbwert (#rgb, #rrggbb, #rrggbbaa) markiert ist ----
+    property var colorSel: null
+    property string colorDone: ""
+
+    function colorSelection() {
+        var a = editor.selectionStart, b = editor.selectionEnd;
+        if (b - a < 3 || b - a > 9)
+            return null;
+        var t = editor.getText(a, b);
+        if (/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$|^[0-9a-fA-F]{8}$/.test(t) && a > 0 && editor.getText(a - 1, a) === "#") {
+            a -= 1;                                   // Doppelklick markiert nur die Ziffern ohne "#"
+            t = "#" + t;
+        }
+        return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(t) ? { a: a, b: b, text: t } : null;
+    }
+
+    function checkColorSelection() {
+        if (!editor.ready || editorPtr.active)
+            return;
+        var sel = colorSelection();
+        if (!sel) {
+            colorDone = "";
+            closeColorPicker();
+            return;
+        }
+        var key = sel.a + ":" + sel.b + ":" + sel.text;
+        if (key === colorDone || (colorPop.visible && colorSel && colorSel.a === sel.a && colorSel.b === sel.b && colorSel.text === sel.text))
+            return;
+        openColorPicker(sel);
+    }
+
+    function openColorPicker(sel) {
+        if (ctx.visible)
+            return;
+        colorSel = sel;
+        colorPop.load(sel.text);
+        colorPop.applyLabel = T.i18n("Apply");
+        colorPop.copyLabel = T.i18n("Copy");
+        colorPop.pasteLabel = T.i18n("Paste");
+        var need = colorPop.height + 16;
+        if (bg.height < need && dlg.savedH < 0) {     // zu niedrige Notiz: nur solange der Farbwähler offen ist vergrößern
+            dlg.savedH = dlg.noteH;
+            dlg.noteH = need;
+        }
+        var h = colorPop.height;
+        var end = editor.mapToItem(bg, 0, 0);
+        var r = editor.positionToRectangle(sel.b);
+        var y = end.y + r.y + r.height + 6;
+        if (y + h > bg.height - 4)                    // unten kein Platz: über der Markierung anzeigen
+            y = end.y + editor.positionToRectangle(sel.a).y - h - 6;
+        colorPop.x = Math.max(4, Math.min(end.x + r.x - 24, bg.width - colorPop.width - 4));
+        colorPop.y = Math.max(4, Math.min(y, bg.height - h - 4));
+        colorPop.visible = true;
+    }
+
+    function closeColorPicker() {
+        if (!colorPop.visible)
+            return;
+        colorPop.visible = false;
+        colorSel = null;
+        if (dlg.savedH > 0 && !ctx.visible) {
+            dlg.noteH = dlg.savedH;
+            dlg.savedH = -1;
+        }
+    }
+
+    function applyColor(hex) {
+        var s = colorSel;
+        if (!s)
+            return;
+        if (hex !== s.text) {
+            editor.remove(s.a, s.b);
+            editor.insert(s.a, hex);
+        }
+        colorDone = s.a + ":" + (s.a + hex.length) + ":" + hex;     // neue Markierung nicht gleich wieder anbieten
+        editor.select(s.a, s.a + hex.length);
+        closeColorPicker();
+        editor.forceActiveFocus();
+    }
+
     function openMenu(px, py) {
+        closeColorPicker();
         dlg.confirmDelete = false;
         ctx.buildActions();
         // Menü immer vollständig anzeigen (ohne Scrollen): ist die Notiz zu niedrig,
@@ -903,6 +984,7 @@ Window {
         id: wrap
         ListModel { id: audioModel }      // Player-Liste (in mainItem, weil Dialog nur einen Item-Kindknoten erlaubt)
         Timer { id: relabelTimer; interval: 300; onTriggered: dlg.remarkLinks() }
+        Timer { id: colorTimer; interval: 350; onTriggered: dlg.checkColorSelection() }
         TextMetrics { id: nameMetrics; font: editor.font }
         Connections {
             target: dlg.controller
@@ -1335,6 +1417,13 @@ Window {
                 font.pixelSize: dlg.fontSize
                 bottomPadding: 0          // nicht erhöhen: Qt schneidet den Text sonst genau um diesen Betrag über dem unteren Rand ab (Platz am Ende: scroll.bottomMargin)
                 background: null
+                onSelectionStartChanged: if (ready) colorTimer.restart()
+                onSelectionEndChanged: if (ready) colorTimer.restart()
+                PointHandler {                    // passiv: nur um zu wissen, ob gerade mit der Maus markiert wird
+                    id: editorPtr
+                    acceptedButtons: Qt.LeftButton
+                    onActiveChanged: if (!active) colorTimer.restart()
+                }
                 Component.onCompleted: {
                     var h = MD.fixHtml(dlg.startHtml);
                     if (h === "" && dlg.startText !== "") {
@@ -1853,6 +1942,15 @@ Window {
                     }
                 }
             }
+        }
+
+        // ---- Farbwähler (siehe colorSelection) ----
+        ColorPicker {
+            id: colorPop
+            visible: false
+            z: 95
+            onApplied: hex => dlg.applyColor(hex)
+            onDismissed: dlg.closeColorPicker()
         }
     }
     }

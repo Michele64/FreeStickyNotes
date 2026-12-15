@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.18.4
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.18.6
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
 """
-import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, sys, threading
+import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.18.4"
+APP_VERSION = "1.18.6"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -467,6 +467,10 @@ class Backend(QObject):
             tray_action.triggered.connect(self._tray_action_clicked)
         self.updateInfo.connect(self._on_update_info)
         self.updateFailed.connect(self._on_update_failed)
+        self._last_check = 0.0
+        menu = tray.contextMenu()
+        if menu is not None:                        # Tray-Menü geöffnet: Update-Stand erneuern, wenn die letzte Prüfung länger als 5 Minuten her ist
+            menu.aboutToShow.connect(self._menu_shown)
         self._notified = set()                     # pro Programmstart wird jede Version einmal gemeldet (nach einem Neustart wieder)
         self.updateAvailable.connect(self._notify_update)
         self.updateClicked.connect(self._message_clicked)
@@ -481,9 +485,15 @@ class Backend(QObject):
         self._again.timeout.connect(self.auto_check)
         self._again.start()
 
+    @Slot()
+    def _menu_shown(self):
+        if self._upd_state in ("current", "unknown", "failed") and time.time() - self._last_check > 300:
+            self.checkUpdate()
+
     def auto_check(self, retries=0):
         if retries == 0 and not self._cfg.value("autoUpdateCheck"):
             return
+        self._last_check = time.time()
         def work():
             try:
                 latest = latest_qt_release()
@@ -576,6 +586,7 @@ class Backend(QObject):
     @Slot()
     def checkUpdate(self):
         """Fragt im Hintergrund GitHub nach der neuesten Version (Ergebnis: Signal updateInfo)."""
+        self._last_check = time.time()
         def work():
             try:
                 latest = latest_qt_release()

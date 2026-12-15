@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.3)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.28.4)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -869,7 +869,7 @@ PlasmaCore.Dialog {
     function commitGeometry() {
         controller.updateNote(noteIndex, {
             nx: Math.round(dlg.x), ny: Math.round(dlg.y),
-            nw: Math.round(dlg.noteW), nh: Math.round(dlg.noteH)
+            nw: Math.round(dlg.savedW > 0 ? dlg.savedW : dlg.noteW), nh: Math.round(dlg.savedH > 0 ? dlg.savedH : dlg.noteH)     // währenddessen vergrößert (Menü/Farbwähler): die eigentliche Größe speichern
         });
     }
 
@@ -880,6 +880,7 @@ PlasmaCore.Dialog {
     }
 
     property int savedH: -1
+    property int savedW: -1          // Breite vor dem Vergrößern für den Farbwähler
 
     // ---- Farbwähler: erscheint, wenn genau ein Farbwert (#rgb, #rrggbb, #rrggbbaa) markiert ist ----
     property var colorSel: null
@@ -920,11 +921,14 @@ PlasmaCore.Dialog {
         colorPop.applyLabel = i18n("Apply");
         colorPop.copyLabel = i18n("Copy");
         colorPop.pasteLabel = i18n("Paste");
-        colorPop.width = Math.min(244, Math.max(170, bg.width - 8));       // schmale Notiz: Popup passt sich an
-        var need = colorPop.height + 16;
-        if (bg.height < need && dlg.savedH < 0) {     // zu niedrige Notiz: nur solange der Farbwähler offen ist vergrößern
+        var need = colorPop.height + 16, needW = colorPop.width + 16;
+        if (bg.height < need && dlg.savedH < 0) {     // zu niedrige/schmale Notiz: nur solange der Farbwähler offen ist vergrößern (wie beim Menü)
             dlg.savedH = dlg.noteH;
             dlg.noteH = need;
+        }
+        if (bg.width < needW && dlg.savedW < 0) {
+            dlg.savedW = dlg.noteW;
+            dlg.noteW = needW;
         }
         var h = colorPop.height;
         var end = editor.mapToItem(bg, 0, 0);
@@ -945,6 +949,10 @@ PlasmaCore.Dialog {
         if (dlg.savedH > 0 && !ctx.visible) {
             dlg.noteH = dlg.savedH;
             dlg.savedH = -1;
+        }
+        if (dlg.savedW > 0) {
+            dlg.noteW = dlg.savedW;
+            dlg.savedW = -1;
         }
     }
 

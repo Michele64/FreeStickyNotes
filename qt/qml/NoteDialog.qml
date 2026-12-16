@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.30.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.30.3)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1053,7 +1053,7 @@ Window {
                 width: bg.width; height: bg.height
                 z: -1
                 ShapePath {
-                    fillColor: Qt.rgba(0, 0, 0, a)
+                    fillColor: Qt.rgba(0, 0, 0, a * dlg.paperAlpha)   // Schatten macht die Transparenz mit
                     strokeColor: "transparent"
                     // gepinnt: kein Schatten an der Oberkante, an den Seiten keilförmig von oben (0) nach unten (voll)
                     startX: pin ? 0 : -e + r; startY: pin ? t0 : -e

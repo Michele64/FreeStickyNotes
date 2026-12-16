@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.30.2
+**Version:** 1.30.3
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.30.3** – Transparenz: Der Schatten um die Notiz wird im gleichen Maß durchscheinend wie das Blatt.
 - **1.30.2** – Transparenz: Die umgeblätterte Ecke (Klappe samt Schatten) bleibt wieder deckend; nur Blatt und Kopfzeile werden durchscheinend.
 - **1.30.1** – Transparenz: Die umgeblätterte Ecke (samt Schatten) wird jetzt ebenfalls durchscheinend und wirkt nicht mehr deckend.
 - **1.30.0** – Neue Einstellung „Transparenz“ (0–90 %) unter „Farbintensität“: macht das Notizpapier (Blatt, Kopfzeile) durchscheinend, der Text bleibt deckend.

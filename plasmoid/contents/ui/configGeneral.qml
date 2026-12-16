@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.29.1)
+// Free Sticky Notes – Einstellungsdialog (Version 1.30.2)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -17,6 +17,7 @@ KCM.SimpleKCM {
     property alias cfg_defaultHeight: heightSpin.value
     property string cfg_textColor: "#070304"
     property alias cfg_colorIntensity: intensitySlider.value
+    property alias cfg_paperTransparency: transpSlider.value
     property alias cfg_showShadow: shadowCheck.checked
     property alias cfg_showCorner: cornerCheck.checked
     property int cfg_topModifier: 0
@@ -162,7 +163,7 @@ KCM.SimpleKCM {
     }
 
     // ---------- Update ----------
-    readonly property string appVersion: "1.29.1"
+    readonly property string appVersion: "1.30.2"
     readonly property string releasesUrl: Upd.RELEASES_URL
 
     function vnum(v) { return Upd.vnum(v); }
@@ -260,6 +261,21 @@ KCM.SimpleKCM {
             }
             QQC2.Label { text: Math.round(intensitySlider.value) + " %"; Layout.minimumWidth: Kirigami.Units.gridUnit * 3 }
             QQC2.Button { text: i18n("Reset"); onClicked: intensitySlider.value = 100 }
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: i18n("Transparency:")
+            spacing: Kirigami.Units.smallSpacing
+            QQC2.Slider {
+                id: transpSlider
+                from: 0
+                to: 90
+                stepSize: 5
+                snapMode: QQC2.Slider.SnapAlways
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+            }
+            QQC2.Label { text: Math.round(transpSlider.value) + " %"; Layout.minimumWidth: Kirigami.Units.gridUnit * 3 }
+            QQC2.Button { text: i18n("Reset"); onClicked: transpSlider.value = 0 }
         }
 
         RowLayout {

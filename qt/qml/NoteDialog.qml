@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.29.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.30.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -34,6 +34,10 @@ Window {
         var c = dlg.noteColor;
         return Qt.hsla(c.hslHue, Math.min(1, c.hslSaturation * f), c.hslLightness, c.a);
     }
+    // Transparenz des Papiers (Einstellung, 0–90 %): nur Hintergrund, Text bleibt deckend
+    readonly property real paperAlpha: dlg.controller && dlg.controller.paperTransparency !== undefined
+                                       ? 1 - dlg.controller.paperTransparency : 1
+    function pa(c) { return Qt.rgba(c.r, c.g, c.b, c.a * dlg.paperAlpha); }
     property int fontSize: 15
     property bool pinned: false
     property bool alwaysTop: false           // immer im Vordergrund (dritter Zustand der Nadel)
@@ -1145,10 +1149,10 @@ Window {
             ShapePath {
                 fillGradient: LinearGradient {
                     x1: 0; y1: 0; x2: 0; y2: bg.height
-                    GradientStop { position: 0.0; color: Qt.lighter(dlg.paperColor, 1.03) }
-                    GradientStop { position: 1.0; color: Qt.darker(dlg.paperColor, 1.02) }
+                    GradientStop { position: 0.0; color: dlg.pa(Qt.lighter(dlg.paperColor, 1.03)) }
+                    GradientStop { position: 1.0; color: dlg.pa(Qt.darker(dlg.paperColor, 1.02)) }
                 }
-                strokeColor: Qt.darker(dlg.paperColor, 1.3)
+                strokeColor: dlg.pa(Qt.darker(dlg.paperColor, 1.3))
                 strokeWidth: 1
                 startX: bg.rad + 0.5
                 startY: 0.5
@@ -1225,7 +1229,7 @@ Window {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 24
             radius: 5
-            color: Qt.darker(dlg.paperColor, 1.08)
+            color: dlg.pa(Qt.darker(dlg.paperColor, 1.08))
 
             // untere Ecken eckig lassen
             Rectangle {

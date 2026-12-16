@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.29.1
+ * Version 1.30.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -19,6 +19,7 @@ Item {
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: cfg.showCorner
     readonly property real colorIntensity: cfg.colorIntensity / 100
+    readonly property real paperTransparency: cfg.paperTransparency / 100
     // Modifikatortaste für "immer im Vordergrund" (Klick auf die Nadel): 0 Strg, 1 Alt, 2 Umschalt, 3 Meta
     readonly property int topModifier: [Qt.ControlModifier, Qt.AltModifier, Qt.ShiftModifier, Qt.MetaModifier][Math.max(0, Math.min(3, cfg.topModifier))]
     readonly property string topModifierName: [T.i18n("Ctrl"), T.i18n("Alt"), T.i18n("Shift"), T.i18n("Meta")][Math.max(0, Math.min(3, cfg.topModifier))]
@@ -316,7 +317,7 @@ Item {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};

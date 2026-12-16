@@ -99,6 +99,13 @@ QQC2.ApplicationWindow {
                 QQC2.Button { text: T.i18n("Reset"); onClicked: win.setv("colorIntensity", 100) }
             }
 
+            QQC2.Label { text: T.i18n("Transparency:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            RowLayout {
+                QQC2.Slider { from: 0; to: 90; stepSize: 5; snapMode: QQC2.Slider.SnapAlways; value: cfg.paperTransparency; onMoved: win.setv("paperTransparency", Math.round(value)); Layout.preferredWidth: 200 }
+                QQC2.Label { text: Math.round(cfg.paperTransparency) + " %"; Layout.minimumWidth: 44 }
+                QQC2.Button { text: T.i18n("Reset"); onClicked: win.setv("paperTransparency", 0) }
+            }
+
             QQC2.Label { text: T.i18n("File icons:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
             QQC2.ComboBox {
                 model: [T.i18n("System icons"), T.i18n("Text symbols")]

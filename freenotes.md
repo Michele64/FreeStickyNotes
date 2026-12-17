@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.31.2
+**Version:** 1.33.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.33.0** – Abgleich mit Nextcloud pro Notiz: Eintrag „✓ Diese Notiz synchronisieren“ im Notiz-Menü (neue Notizen standardmäßig aus, vom Server geladene an, ältere Notizen an, wenn der Abgleich schon aktiv war). Nicht markierte Notizen werden weder hoch- noch heruntergeladen noch auf dem Server gelöscht (neues Feld `sy` in den Notizdaten, `skip`-Liste an `nc_sync.py`).
+- **1.32.0** – Neu: Abgleich der Notizen mit Nextcloud (WebDAV). Einstellungen → „Mit Nextcloud synchronisieren“ (Adresse, Benutzer, App-Passwort, Ordner, Intervall), „Jetzt synchronisieren“ im Plasmoid-Menü und im Notiz-Menü. Eine Datei pro Notiz in `<Ordner>/notes/`, Bilder in `<Ordner>/images/`; abgeglichen werden Text, Formatierung, Farbe, Schriftgröße und Bilder (Position, Größe, Pin bleiben pro Rechner). Zusammenführung pro Notiz mit Konfliktkopie statt Überschreiben, Löschungen werden weitergegeben. Neues Skript `contents/scripts/nc_sync.py` (Standardbibliothek). Neue Einstellungsschlüssel: `syncEnabled`, `syncUrl`, `syncUser`, `syncPassword`, `syncFolder`, `syncInterval`, `syncRequest`, `syncStatus`. Mit Test gegen einen simulierten WebDAV-Server (Ersteinrichtung, Änderung, Konflikt, Löschen, Bilder, falsches Passwort, Server weg).
 - **1.31.2** – Schatten nur noch außerhalb des Blatts (Loch in Blattform): bei eingestellter Transparenz scheint nicht mehr der Schatten durchs Blatt und färbt die Notiz grau.
 - **1.31.1** – Schriftgröße im Notiz-Menü: statt „Größerer/Kleinerer Text“ eine Zeile „−  Schrift 15  +“ (Menü bleibt offen, aktuelle Größe wird angezeigt).
 - **1.31.0** – Zusätzliche Notizfarbe Weiß im Farbmenü der Notiz (Farbfelder dafür etwas kleiner). Neue Notizen durchlaufen weiterhin nur die ersten sieben Farben.

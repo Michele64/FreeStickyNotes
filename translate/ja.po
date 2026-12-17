@@ -1,7 +1,7 @@
-# Free Sticky Notes ja translation, version 1.31.2
+# Free Sticky Notes ja translation, version 1.33.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.31.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,6 +43,69 @@ msgstr "透明度:"
 
 msgid "Font"
 msgstr "フォント"
+
+msgid "Sync with Nextcloud"
+msgstr "Nextcloud と同期"
+
+msgid "Sync notes with Nextcloud (WebDAV)"
+msgstr "メモを Nextcloud と同期する (WebDAV)"
+
+msgid "Server address:"
+msgstr "サーバーのアドレス:"
+
+msgid "User name:"
+msgstr "ユーザー名:"
+
+msgid "App password:"
+msgstr "アプリパスワード:"
+
+msgid "Folder on server:"
+msgstr "サーバー上のフォルダー:"
+
+msgid "Sync every:"
+msgstr "同期の間隔:"
+
+msgid "(0 = only after changes and manually)"
+msgstr "(0 = 変更後と手動のみ)"
+
+msgid "minutes"
+msgstr "分"
+
+msgid "Sync now"
+msgstr "今すぐ同期"
+
+msgid "Syncing …"
+msgstr "同期中 …"
+
+msgid "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "前回の同期: %1 – 送信 %2、受信 %3、削除 %4、競合 %5"
+
+msgid "Please enter server address and user name."
+msgstr "サーバーのアドレスとユーザー名を入力してください。"
+
+msgid "Sign-in failed – check user name and app password."
+msgstr "サインインに失敗しました。ユーザー名とアプリパスワードを確認してください。"
+
+msgid "Server not reachable: %1"
+msgstr "サーバーに接続できません: %1"
+
+msgid "Sync script did not answer (python3 installed?)."
+msgstr "同期スクリプトから応答がありません（python3 はインストールされていますか？）"
+
+msgid "Sync took too long."
+msgstr "同期に時間がかかりすぎました。"
+
+msgid "Sync failed: %1"
+msgstr "同期に失敗しました: %1"
+
+msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
+msgstr "アプリパスワードを使用してください（Nextcloud: 設定 → セキュリティ）。同期されるのはメモの内容（テキスト、書式、色、文字サイズ、画像）のみで、位置・サイズ・ピンはコンピューターごとに保持されます。"
+
+msgid "Click Apply to start."
+msgstr "「適用」をクリックすると開始します。"
+
+msgid "Sync this note"
+msgstr "このメモを同期する"
 
 msgid "Clear note"
 msgstr "メモを空にする"

@@ -1,7 +1,7 @@
-# Free Sticky Notes de translation, version 1.31.2
+# Free Sticky Notes de translation, version 1.33.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.31.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,6 +43,69 @@ msgstr "Transparenz:"
 
 msgid "Font"
 msgstr "Schrift"
+
+msgid "Sync with Nextcloud"
+msgstr "Mit Nextcloud synchronisieren"
+
+msgid "Sync notes with Nextcloud (WebDAV)"
+msgstr "Notizen mit Nextcloud abgleichen (WebDAV)"
+
+msgid "Server address:"
+msgstr "Serveradresse:"
+
+msgid "User name:"
+msgstr "Benutzername:"
+
+msgid "App password:"
+msgstr "App-Passwort:"
+
+msgid "Folder on server:"
+msgstr "Ordner auf dem Server:"
+
+msgid "Sync every:"
+msgstr "Abgleich alle:"
+
+msgid "(0 = only after changes and manually)"
+msgstr "(0 = nur nach Änderungen und von Hand)"
+
+msgid "minutes"
+msgstr "Minuten"
+
+msgid "Sync now"
+msgstr "Jetzt synchronisieren"
+
+msgid "Syncing …"
+msgstr "Synchronisiere …"
+
+msgid "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Letzter Abgleich: %1 – %2 gesendet, %3 empfangen, %4 entfernt, %5 Konflikte"
+
+msgid "Please enter server address and user name."
+msgstr "Bitte Serveradresse und Benutzernamen eintragen."
+
+msgid "Sign-in failed – check user name and app password."
+msgstr "Anmeldung fehlgeschlagen – Benutzername und App-Passwort prüfen."
+
+msgid "Server not reachable: %1"
+msgstr "Server nicht erreichbar: %1"
+
+msgid "Sync script did not answer (python3 installed?)."
+msgstr "Das Abgleich-Skript hat nicht geantwortet (python3 installiert?)."
+
+msgid "Sync took too long."
+msgstr "Der Abgleich hat zu lange gedauert."
+
+msgid "Sync failed: %1"
+msgstr "Abgleich fehlgeschlagen: %1"
+
+msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
+msgstr "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner."
+
+msgid "Click Apply to start."
+msgstr "Auf „Übernehmen“ klicken, um zu starten."
+
+msgid "Sync this note"
+msgstr "Diese Notiz synchronisieren"
 
 msgid "Clear note"
 msgstr "Notiz leeren"

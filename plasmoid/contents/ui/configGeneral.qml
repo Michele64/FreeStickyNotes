@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.31.2)
+// Free Sticky Notes – Einstellungsdialog (Version 1.33.0)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -24,6 +24,35 @@ KCM.SimpleKCM {
     property int cfg_fileIcons: 1
     property alias cfg_pinNew: pinCheck.checked
     property alias cfg_autoUpdateCheck: autoUpdateBox.checked
+    property alias cfg_syncEnabled: syncBox.checked
+    property alias cfg_syncUrl: syncUrlField.text
+    property alias cfg_syncUser: syncUserField.text
+    property alias cfg_syncPassword: syncPassField.text
+    property alias cfg_syncFolder: syncFolderField.text
+    property alias cfg_syncInterval: syncIntervalSpin.value
+    property int cfg_syncRequest: 0
+    property string cfg_syncStatus: ""
+
+    // Letzter Stand des Abgleichs ("code|detail|zeit"), wie beim Öffnen des Dialogs gespeichert
+    function syncStatusText() {
+        var p = String(cfg_syncStatus).split("|");
+        if (p[0] === "" || p[0] === undefined)
+            return "";
+        var when = p[2] ? Qt.formatDateTime(new Date(Number(p[2]) * 1000), Qt.DefaultLocaleShortDate) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            return i18n("Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+        }
+        case "running": return i18n("Syncing …");
+        case "config": return i18n("Please enter server address and user name.");
+        case "auth": return i18n("Sign-in failed – check user name and app password.");
+        case "network": return i18n("Server not reachable: %1", p[1] || "");
+        case "noscript": return i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return i18n("Sync took too long.");
+        default: return i18n("Sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
 
     property string exportTarget: ""
     property string exportStatus: ""
@@ -163,7 +192,7 @@ KCM.SimpleKCM {
     }
 
     // ---------- Update ----------
-    readonly property string appVersion: "1.31.2"
+    readonly property string appVersion: "1.33.0"
     readonly property string releasesUrl: Upd.RELEASES_URL
 
     function vnum(v) { return Upd.vnum(v); }
@@ -329,6 +358,89 @@ KCM.SimpleKCM {
             text: i18n("Export all notes …")
             onClicked: saveDialog.open()
         }
+        Kirigami.Separator {
+            Kirigami.FormData.isSection: true
+            Kirigami.FormData.label: i18n("Sync with Nextcloud")
+        }
+
+        QQC2.CheckBox {
+            id: syncBox
+            text: i18n("Sync notes with Nextcloud (WebDAV)")
+        }
+
+        QQC2.TextField {
+            id: syncUrlField
+            Kirigami.FormData.label: i18n("Server address:")
+            enabled: syncBox.checked
+            placeholderText: "https://cloud.example.org"
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+            inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoPredictiveText
+        }
+
+        QQC2.TextField {
+            id: syncUserField
+            Kirigami.FormData.label: i18n("User name:")
+            enabled: syncBox.checked
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+            inputMethodHints: Qt.ImhNoPredictiveText
+        }
+
+        QQC2.TextField {
+            id: syncPassField
+            Kirigami.FormData.label: i18n("App password:")
+            enabled: syncBox.checked
+            echoMode: TextInput.Password
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+        }
+
+        QQC2.TextField {
+            id: syncFolderField
+            Kirigami.FormData.label: i18n("Folder on server:")
+            enabled: syncBox.checked
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: i18n("Sync every:")
+            enabled: syncBox.checked
+            QQC2.SpinBox {
+                id: syncIntervalSpin
+                from: 0
+                to: 1440
+                editable: true
+            }
+            QQC2.Label { text: syncIntervalSpin.value === 0 ? i18n("(0 = only after changes and manually)") : i18n("minutes") }
+        }
+
+        RowLayout {
+            enabled: syncBox.checked
+            QQC2.Button {
+                text: i18n("Sync now")
+                icon.name: "view-refresh"
+                onClicked: page.cfg_syncRequest = page.cfg_syncRequest + 1
+            }
+            QQC2.Label {
+                text: page.cfg_syncRequest > 0 && page.syncStatusText() === "" ? i18n("Click Apply to start.") : ""
+                opacity: 0.7
+            }
+        }
+
+        QQC2.Label {
+            visible: text !== ""
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            text: page.syncStatusText()
+            opacity: 0.8
+        }
+
+        QQC2.Label {
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.6
+            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+            text: i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.")
+        }
+
         Kirigami.Separator {
             Kirigami.FormData.isSection: true
             Kirigami.FormData.label: i18n("About")

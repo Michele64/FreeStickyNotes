@@ -164,6 +164,7 @@ def make_main():
     s = s.replace("    Component.onCompleted: loadNotes()", """    function trayNew() { addNote(); }
     function trayToggle() { toggleAll(); }
     function trayReset() { resetPositions(); }
+    function traySync() { syncNow(true); }
 
     Component.onCompleted: loadNotes()""", 1)
     s = common(s)
@@ -182,6 +183,7 @@ def main():
     shutil.copy(SRC / "ColorPicker.qml", OUT / "ColorPicker.qml")      # reines QtQuick, unverändert
     shutil.copy(ROOT / "plasmoid/contents/config/main.xml", OUT / "config.xml")
     shutil.copy(ROOT / "plasmoid/contents/scripts/paste_image.sh", ROOT / "qt/scripts/paste_image.sh")
+    shutil.copy(ROOT / "plasmoid/contents/scripts/nc_sync.py", ROOT / "qt/scripts/nc_sync.py")      # Nextcloud-Abgleich (gemeinsamer Code)
     print("qt/qml erzeugt")
 
 

@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Free Sticky Notes - Abgleich der Notizen mit Nextcloud (WebDAV). Nur Python-Standardbibliothek.
+
+Aufbau auf dem Server (Ordner frei wählbar, Standard "FreeStickyNotes"):
+    <Ordner>/notes/<id>.json     eine Datei pro Notiz (Text, HTML, Farbe, Schriftgröße)
+    <Ordner>/images/<name>       eingefügte Bilder
+
+Abgeglichen wird nur der Inhalt. Position, Größe, Pin und Anzeige bleiben pro Rechner.
+Zusammenführung pro Notiz mit lokalem Stand (sync-state.json): Wurde nur eine Seite geändert,
+wird sie übernommen; wurden beide geändert, gewinnt die Serverfassung, die lokale Fassung bleibt
+als eigene Notiz erhalten (nichts geht verloren). Löschungen werden an die andere Seite weitergegeben.
+
+Aufruf (Plasmoid):  printf %s <base64-JSON> | python3 nc_sync.py --data-dir ORDNER
+Eingabe:  {"cfg": {"url","user","password","folder"}, "notes": [{id,text,html,color,fs}, ...]}
+Ausgabe:  Base64 von {"ok", "error", "detail", "updated", "added", "removed", "stats"}
+"""
+import base64
+import hashlib
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+TOKEN = "fsn-img:"                 # Platzhalter für den lokalen Bilderordner in der HTML-Fassung auf dem Server
+IMG_RE = re.compile(r'(src=")([^"]*?/images/)([^"/]+)(")')
+TOK_RE = re.compile(r'(src=")' + re.escape(TOKEN) + r'([^"]+)(")')
+DAV = "{DAV:}"
+
+
+class SyncError(Exception):
+    def __init__(self, code, detail=""):
+        Exception.__init__(self, code)
+        self.code = code
+        self.detail = detail
+
+
+# ---------------------------------------------------------------- WebDAV
+class Dav:
+    def __init__(self, url, user, password, folder, timeout=30):
+        url = (url or "").strip().rstrip("/")
+        if not url or not user:
+            raise SyncError("config")
+        if "/remote.php/" in url or "/dav/" in url + "/":
+            base = url
+        else:
+            base = url + "/remote.php/dav/files/" + urllib.parse.quote(user)
+        parts = [p for p in re.split(r"[\\/]+", folder or "FreeStickyNotes") if p]
+        self.base = base + "/" + "/".join(urllib.parse.quote(p) for p in (parts or ["FreeStickyNotes"]))
+        tok = base64.b64encode(("%s:%s" % (user, password)).encode("utf-8")).decode("ascii")
+        self.auth = "Basic " + tok
+        self.timeout = timeout
+
+    def request(self, method, rel, data=None, headers=None, ok=(200, 201, 204, 207)):
+        url = self.base + (("/" + rel) if rel else "")
+        h = {"Authorization": self.auth, "User-Agent": "FreeStickyNotes-sync"}
+        h.update(headers or {})
+        req = urllib.request.Request(url, data=data, method=method, headers=h)
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                return r.status, r.headers, r.read()
+        except urllib.error.HTTPError as e:
+            body = e.read()
+            if e.code in ok:
+                return e.code, e.headers, body
+            if e.code == 401:
+                raise SyncError("auth")
+            if e.code == 403:
+                raise SyncError("server", "HTTP 403")
+            raise SyncError("http", "HTTP %d" % e.code) if e.code != 412 else SyncError("precondition")
+        except urllib.error.URLError as e:
+            raise SyncError("network", str(getattr(e, "reason", e)))
+        except (OSError, ValueError) as e:
+            raise SyncError("network", str(e))
+
+    def mkcol(self, rel):
+        # 405 = existiert schon
+        self.request("MKCOL", rel, ok=(201, 405))
+
+    def listing(self, rel):
+        """{Dateiname: etag} eines Ordners; leer, wenn der Ordner fehlt."""
+        body = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/><d:resourcetype/></d:prop></d:propfind>')
+        st, _, data = self.request("PROPFIND", rel, data=body, headers={"Depth": "1", "Content-Type": "application/xml"}, ok=(207, 404))
+        if st == 404:
+            return {}
+        out = {}
+        root = ET.fromstring(data)
+        for r in root.iter(DAV + "response"):
+            href = urllib.parse.unquote(r.findtext(DAV + "href") or "")
+            if href.endswith("/"):
+                continue                                # Ordner selbst
+            etag = ""
+            for ps in r.iter(DAV + "propstat"):
+                e = ps.find(DAV + "prop/" + DAV + "getetag")
+                if e is not None and e.text:
+                    etag = e.text
+            out[href.rsplit("/", 1)[-1]] = etag
+        return out
+
+    def get(self, rel):
+        return self.request("GET", rel)[2]
+
+    def put(self, rel, data, if_match=None):
+        h = {}
+        if if_match:
+            h["If-Match"] = if_match
+        _, hd, _ = self.request("PUT", rel, data=data, headers=h)
+        return hd.get("OC-ETag") or hd.get("ETag") or ""
+
+    def delete(self, rel):
+        self.request("DELETE", rel, ok=(200, 204, 404))
+
+
+# ---------------------------------------------------------------- Notizen
+def tokenize(html):
+    """Lokale Bild-URLs (…/images/NAME) durch den Platzhalter ersetzen."""
+    return IMG_RE.sub(lambda m: m.group(1) + TOKEN + m.group(3) + m.group(4), html or "")
+
+
+def localize(html, img_prefix):
+    return TOK_RE.sub(lambda m: m.group(1) + img_prefix + m.group(2) + m.group(3), html or "")
+
+
+def image_names(html):
+    return [urllib.parse.unquote(m.group(2)) for m in TOK_RE.finditer(html or "")]
+
+
+def content_of(n):
+    return {"text": n.get("text") or "", "html": tokenize(n.get("html") or ""),
+            "color": n.get("color") or "", "fs": int(n.get("fs") or 15)}
+
+
+def canon(html):
+    """HTML auf das Wesentliche verkürzen (nur zum Vergleichen): Qt schreibt dieselbe Notiz je nach Fenstergröße, Version und
+    Ladevorgang etwas anders (Stilangaben, Bildbreiten, Leerraum). Das darf keine Änderung vortäuschen."""
+    m = re.search(r"<body[^>]*>(.*)</body>", html or "", re.S)
+    h = m.group(1) if m else (html or "")
+    h = re.sub(r'\s(?:style|width|height|class|align|dir)="[^"]*"', "", h)
+    h = re.sub(r"\s+", " ", h).strip()
+    return re.sub(r"<p>\s*</p>", "", h)
+
+
+def content_hash(c):
+    return hashlib.sha1(json.dumps([c["text"], canon(c["html"]), c["color"], c["fs"]], ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def is_empty(c):
+    return c["text"].strip() == "" and "<img" not in c["html"]
+
+
+def load_state(path, key):
+    try:
+        s = json.loads(path.read_text("utf-8"))
+        if s.get("key") == key and isinstance(s.get("notes"), dict):
+            return s
+    except Exception:
+        pass
+    return {"key": key, "notes": {}}
+
+
+def save_state(path, state):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)
+
+
+def sync(payload, data_dir, img_dir):
+    """Führt den Abgleich aus. Gibt das Ergebnis als dict zurück (nie eine Ausnahme)."""
+    res = {"ok": False, "error": "", "detail": "", "updated": [], "added": [], "removed": [],
+           "stats": {"up": 0, "down": 0, "removed": 0, "conflicts": 0}}
+    state = None
+    state_file = None
+    try:
+        cfg = payload.get("cfg") or {}
+        dav = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), cfg.get("folder"))
+        key = hashlib.sha1(("%s|%s|%s" % (dav.base, cfg.get("user"), "v1")).encode("utf-8")).hexdigest()
+        data_dir = Path(data_dir)
+        img_dir = Path(img_dir)
+        state_file = data_dir / "sync-state.json"
+        state = load_state(state_file, key)
+        img_prefix = img_dir.as_uri() + "/"
+        local = {n["id"]: n for n in payload.get("notes", []) if n.get("id")}
+        S = state["notes"]
+        st = res["stats"]
+
+        dav.mkcol("")
+        dav.mkcol("notes")
+        dav.mkcol("images")
+        remote = {k[:-5]: v for k, v in dav.listing("notes").items() if k.endswith(".json")}
+        remote_imgs = set(dav.listing("images").keys())
+
+        def fetch(nid):
+            try:
+                d = json.loads(dav.get("notes/%s.json" % urllib.parse.quote(nid)).decode("utf-8"))
+            except ValueError:
+                return None
+            return {"text": d.get("text") or "", "html": d.get("html") or "", "color": d.get("color") or "", "fs": int(d.get("fs") or 15)}
+
+        def upload(nid, c, if_match=None):
+            for name in set(image_names(c["html"])):
+                if name in remote_imgs:
+                    continue
+                f = img_dir / name
+                if f.is_file():
+                    dav.put("images/" + urllib.parse.quote(name), f.read_bytes())
+                    remote_imgs.add(name)
+            body = dict(c, v=1, id=nid)
+            etag = dav.put("notes/%s.json" % urllib.parse.quote(nid), json.dumps(body, ensure_ascii=False).encode("utf-8"), if_match)
+            S[nid] = {"h": content_hash(c), "etag": etag}
+            st["up"] += 1
+
+        def to_local(nid, c):
+            for name in set(image_names(c["html"])):
+                f = img_dir / name
+                if not f.exists():
+                    try:
+                        img_dir.mkdir(parents=True, exist_ok=True)
+                        f.write_bytes(dav.get("images/" + urllib.parse.quote(name)))
+                    except SyncError as e:
+                        if e.code in ("auth", "network"):
+                            raise
+            return {"id": nid, "text": c["text"], "html": localize(c["html"], img_prefix), "color": c["color"], "fs": c["fs"]}
+
+        skip = set(payload.get("skip") or [])           # lokale Notizen ohne Abgleich: nichts hoch- oder herunterladen, Stand vergessen
+        for nid in skip:
+            S.pop(nid, None)
+        for nid in sorted((set(local) | set(remote) | set(S)) - skip):
+            L = local.get(nid)
+            retag = remote.get(nid)
+            s = S.get(nid)
+            lc = content_of(L) if L else None
+            lh = content_hash(lc) if lc else None
+            try:
+                if L and retag is not None:
+                    local_changed = s is None or lh != s["h"]
+                    remote_changed = s is None or retag != s.get("etag")
+                    if not local_changed and not remote_changed:
+                        continue
+                    rc = fetch(nid) if remote_changed else None
+                    rh = content_hash(rc) if rc else None
+                    if remote_changed and rc is None:
+                        remote_changed = False
+                    if remote_changed and s is not None and rh == s["h"]:
+                        s["etag"] = retag                       # nur neu gespeichert, Inhalt gleich
+                        remote_changed = False
+                    if remote_changed and rh == lh:
+                        S[nid] = {"h": lh, "etag": retag}      # beide Seiten gleich
+                        continue
+                    if local_changed and not remote_changed:
+                        upload(nid, lc, retag if s else None)
+                    elif remote_changed and not local_changed:
+                        res["updated"].append(to_local(nid, rc))
+                        S[nid] = {"h": rh, "etag": retag}
+                        st["down"] += 1
+                    elif remote_changed and local_changed:     # Konflikt: Serverfassung übernehmen, lokale als neue Notiz behalten
+                        copy_id = "n" + uuid.uuid4().hex[:12]
+                        res["updated"].append(to_local(nid, rc))
+                        S[nid] = {"h": rh, "etag": retag}
+                        res["added"].append(dict(to_local(copy_id, lc), copyOf=nid))
+                        upload(copy_id, lc)
+                        st["down"] += 1
+                        st["conflicts"] += 1
+                elif L and retag is None:
+                    if s is not None and lh == s["h"]:         # auf dem Server gelöscht, lokal unverändert
+                        res["removed"].append(nid)
+                        S.pop(nid, None)
+                        st["removed"] += 1
+                    elif s is None and is_empty(lc):            # leere neue Notiz: erst hochladen, wenn etwas drinsteht
+                        continue
+                    else:                                       # neu oder lokal geändert: (wieder) hochladen
+                        upload(nid, lc)
+                elif retag is not None and not L:
+                    if s is not None and retag == s.get("etag"):   # lokal gelöscht, auf dem Server unverändert
+                        dav.delete("notes/%s.json" % urllib.parse.quote(nid))
+                        S.pop(nid, None)
+                        st["removed"] += 1
+                    else:
+                        rc = fetch(nid)
+                        if rc is not None:
+                            res["added"].append(to_local(nid, rc))
+                            S[nid] = {"h": content_hash(rc), "etag": retag}
+                            st["down"] += 1
+                else:
+                    S.pop(nid, None)
+            except SyncError as e:
+                if e.code == "precondition":                    # Notiz wurde währenddessen auf dem Server geändert: nächste Runde
+                    continue
+                raise
+        res["ok"] = True
+    except SyncError as e:
+        res["error"], res["detail"] = e.code, e.detail
+    except Exception as e:                                      # unerwartet: nicht abstürzen, Meldung weitergeben
+        res["error"], res["detail"] = "error", "%s: %s" % (type(e).__name__, e)
+    finally:
+        if state is not None and state_file is not None:
+            try:
+                state["time"] = int(time.time())
+                save_state(state_file, state)
+            except Exception:
+                pass
+    return res
+
+
+def main():
+    args = sys.argv[1:]
+    data_dir = Path(args[args.index("--data-dir") + 1]) if "--data-dir" in args else Path.home() / ".local/share/freenotes"
+    img_dir = Path(args[args.index("--img-dir") + 1]) if "--img-dir" in args else data_dir / "images"
+    try:
+        payload = json.loads(base64.b64decode(sys.stdin.read().strip()).decode("utf-8"))
+    except Exception as e:
+        payload = {}
+        res = {"ok": False, "error": "error", "detail": "Eingabe: %s" % e}
+    else:
+        res = sync(payload, data_dir, img_dir)
+    sys.stdout.write(base64.b64encode(json.dumps(res).encode("ascii")).decode("ascii") + "\n")      # reines ASCII (\uXXXX): unabhängig von der Base64-Behandlung in QML
+
+
+if __name__ == "__main__":
+    main()

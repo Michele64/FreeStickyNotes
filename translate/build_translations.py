@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.31.2
+Version 1.33.0
 """
 import os
 import struct
@@ -33,6 +33,27 @@ SINGULAR = {
     "Select all": {"de": "Alles auswählen", "da": "Markér alt", "it": "Seleziona tutto", "fr": "Tout sélectionner"},
     "Transparency:": {"de": "Transparenz:", "da": "Gennemsigtighed:", "it": "Trasparenza:", "fr": "Transparence :"},
     "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Police"},
+    "Sync with Nextcloud": {"de": "Mit Nextcloud synchronisieren", "da": "Synkroniser med Nextcloud", "it": "Sincronizza con Nextcloud", "fr": "Synchroniser avec Nextcloud"},
+    "Sync notes with Nextcloud (WebDAV)": {"de": "Notizen mit Nextcloud abgleichen (WebDAV)", "da": "Synkroniser noter med Nextcloud (WebDAV)", "it": "Sincronizza le note con Nextcloud (WebDAV)", "fr": "Synchroniser les notes avec Nextcloud (WebDAV)"},
+    "Server address:": {"de": "Serveradresse:", "da": "Serveradresse:", "it": "Indirizzo del server:", "fr": "Adresse du serveur :"},
+    "User name:": {"de": "Benutzername:", "da": "Brugernavn:", "it": "Nome utente:", "fr": "Nom d’utilisateur :"},
+    "App password:": {"de": "App-Passwort:", "da": "App-adgangskode:", "it": "Password per app:", "fr": "Mot de passe d’application :"},
+    "Folder on server:": {"de": "Ordner auf dem Server:", "da": "Mappe på serveren:", "it": "Cartella sul server:", "fr": "Dossier sur le serveur :"},
+    "Sync every:": {"de": "Abgleich alle:", "da": "Synkroniser hver:", "it": "Sincronizza ogni:", "fr": "Synchroniser toutes les :"},
+    "(0 = only after changes and manually)": {"de": "(0 = nur nach Änderungen und von Hand)", "da": "(0 = kun efter ændringer og manuelt)", "it": "(0 = solo dopo le modifiche e manualmente)", "fr": "(0 = seulement après des modifications et manuellement)"},
+    "minutes": {"de": "Minuten", "da": "minutter", "it": "minuti", "fr": "minutes"},
+    "Sync now": {"de": "Jetzt synchronisieren", "da": "Synkroniser nu", "it": "Sincronizza ora", "fr": "Synchroniser maintenant"},
+    "Syncing …": {"de": "Synchronisiere …", "da": "Synkroniserer …", "it": "Sincronizzazione …", "fr": "Synchronisation …"},
+    "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts": {"de": "Letzter Abgleich: %1 – %2 gesendet, %3 empfangen, %4 entfernt, %5 Konflikte", "da": "Seneste synkronisering: %1 – %2 sendt, %3 modtaget, %4 fjernet, %5 konflikter", "it": "Ultima sincronizzazione: %1 – %2 inviate, %3 ricevute, %4 rimosse, %5 conflitti", "fr": "Dernière synchronisation : %1 – %2 envoyées, %3 reçues, %4 supprimées, %5 conflits"},
+    "Please enter server address and user name.": {"de": "Bitte Serveradresse und Benutzernamen eintragen.", "da": "Angiv serveradresse og brugernavn.", "it": "Inserisci l’indirizzo del server e il nome utente.", "fr": "Veuillez saisir l’adresse du serveur et le nom d’utilisateur."},
+    "Sign-in failed – check user name and app password.": {"de": "Anmeldung fehlgeschlagen – Benutzername und App-Passwort prüfen.", "da": "Login mislykkedes – kontrollér brugernavn og app-adgangskode.", "it": "Accesso non riuscito: controlla nome utente e password per app.", "fr": "Échec de la connexion – vérifiez le nom d’utilisateur et le mot de passe d’application."},
+    "Server not reachable: %1": {"de": "Server nicht erreichbar: %1", "da": "Serveren kan ikke nås: %1", "it": "Server non raggiungibile: %1", "fr": "Serveur injoignable : %1"},
+    "Sync script did not answer (python3 installed?).": {"de": "Das Abgleich-Skript hat nicht geantwortet (python3 installiert?).", "da": "Synkroniseringsscriptet svarede ikke (er python3 installeret?).", "it": "Lo script di sincronizzazione non ha risposto (python3 installato?).", "fr": "Le script de synchronisation n’a pas répondu (python3 installé ?)."},
+    "Sync took too long.": {"de": "Der Abgleich hat zu lange gedauert.", "da": "Synkroniseringen tog for lang tid.", "it": "La sincronizzazione ha richiesto troppo tempo.", "fr": "La synchronisation a pris trop de temps."},
+    "Sync failed: %1": {"de": "Abgleich fehlgeschlagen: %1", "da": "Synkronisering mislykkedes: %1", "it": "Sincronizzazione non riuscita: %1", "fr": "Échec de la synchronisation : %1"},
+    "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."},
+    "Click Apply to start.": {"de": "Auf „Übernehmen“ klicken, um zu starten.", "da": "Klik på Anvend for at starte.", "it": "Fai clic su Applica per avviare.", "fr": "Cliquez sur Appliquer pour démarrer."},
+    "Sync this note": {"de": "Diese Notiz synchronisieren", "da": "Synkroniser denne note", "it": "Sincronizza questa nota", "fr": "Synchroniser cette note"},
     "Clear note": {"de": "Notiz leeren", "da": "Ryd note", "it": "Svuota nota", "fr": "Vider la note"},
     "Larger text": {"de": "Größere Schrift", "da": "Større tekst", "it": "Testo più grande", "fr": "Texte plus grand"},
     "Smaller text": {"de": "Kleinere Schrift", "da": "Mindre tekst", "it": "Testo più piccolo", "fr": "Texte plus petit"},
@@ -167,9 +188,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.31.2",
+        f"# Free Sticky Notes {lang} translation, version 1.33.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.31.2\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.33.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -219,7 +240,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.31.2\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.33.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

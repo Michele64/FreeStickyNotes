@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.31.2
+ * Version 1.33.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.31.2"
+    readonly property string appVersion: "1.33.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -112,6 +112,8 @@ PlasmoidItem {
             var out = String(data["stdout"] || "").trim();
             if (source.indexOf("FSN-ICONS") !== -1)
                 root.applyIcons(out);
+            else if (source.indexOf("FSN-SYNC") !== -1)
+                root.applySync(out);
             else if (source.indexOf("FSN-RESTORESET") !== -1)
                 root.applySettings(out);
             else if (source.indexOf("FSN-RESTORE") !== -1)
@@ -120,6 +122,150 @@ PlasmoidItem {
                 root.applyPositions(out);
             // Schreibbefehle (FSN-WRITE) liefern keine Ausgabe
         }
+    }
+
+    // ---------- Abgleich mit Nextcloud (WebDAV) ----------
+    // Das eigentliche Abgleichen erledigt scripts/nc_sync.py (läuft als Skript bzw. direkt im Programm der Qt-App).
+    // Es wird nur der Inhalt abgeglichen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.
+    readonly property bool syncOn: Plasmoid.configuration.syncEnabled && Plasmoid.configuration.syncUrl !== "" && Plasmoid.configuration.syncUser !== ""
+    readonly property int syncReq: Plasmoid.configuration.syncRequest
+    property bool syncBusy: false
+    property bool applyingSync: false
+    property var syncSnap: ({})
+    signal externalNote(string id, string html, string plain)
+
+    onSyncReqChanged: if (syncReq > 0) syncNow(true)
+
+    function setSyncStatus(code, detail) {
+        Plasmoid.configuration.syncStatus = code + "|" + (detail || "") + "|" + Math.floor(Date.now() / 1000);
+    }
+
+    // JSON mit \uXXXX statt Nicht-ASCII-Zeichen, dann Base64: unabhängig davon, wie Qt.btoa()/atob() Zeichen > 127 behandeln
+    function asciiBase64(obj) {
+        return Qt.btoa(JSON.stringify(obj).replace(/[\u0080-\uffff]/g, function (c) {
+            return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4);
+        }));
+    }
+
+    function noteKey(o) {
+        return o.text + "\u0001" + o.html + "\u0001" + o.noteColor + "\u0001" + o.fontSize;
+    }
+
+    function indexOfId(id) {
+        for (var i = 0; i < notesModel.count; ++i)
+            if (notesModel.get(i).noteId === id)
+                return i;
+        return -1;
+    }
+
+    function syncNow(manual) {
+        if (!loaded || syncBusy)
+            return;
+        if (!syncOn) {
+            if (manual)
+                setSyncStatus("config", "");
+            return;
+        }
+        syncBusy = true;
+        setSyncStatus("running", "");
+        var arr = [], skip = [], snap = {};
+        for (var i = 0; i < notesModel.count; ++i) {
+            var o = notesModel.get(i);
+            if (o.sync === true)
+                arr.push({ id: o.noteId, text: o.text, html: o.html, color: o.noteColor, fs: o.fontSize });
+            else
+                skip.push(o.noteId);                       // nicht zum Abgleich vorgesehen: bleibt unberührt
+            snap[o.noteId] = noteKey(o);
+        }
+        syncSnap = snap;
+        var payload = { cfg: { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
+                               password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder }, notes: arr, skip: skip };
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
+            + "\" --data-dir \"$HOME/.local/share/freenotes\" # FSN-SYNC " + execCounter);
+        syncWatchdog.restart();
+    }
+
+    function applySync(out) {
+        syncWatchdog.stop();
+        syncBusy = false;
+        var res = null;
+        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }      // Antwort ist reines ASCII (\uXXXX)
+        if (!res) {
+            setSyncStatus("noscript", "");
+            return;
+        }
+        if (!res.ok) {
+            setSyncStatus(res.error || "error", res.detail || "");
+            return;
+        }
+        applyingSync = true;
+        var changed = false, k;
+        for (k = 0; k < res.updated.length; ++k) {
+            var u = res.updated[k], i = indexOfId(u.id);
+            if (i < 0)
+                continue;
+            if (noteKey(notesModel.get(i)) !== syncSnap[u.id])
+                continue;                                   // währenddessen lokal bearbeitet: im nächsten Durchgang
+            notesModel.setProperty(i, "text", u.text);
+            notesModel.setProperty(i, "html", u.html);
+            notesModel.setProperty(i, "noteColor", u.color || noteColors[0]);
+            notesModel.setProperty(i, "fontSize", u.fs || 15);
+            root.externalNote(u.id, u.html, u.text);
+            changed = true;
+        }
+        for (k = 0; k < res.added.length; ++k) {
+            var a = res.added[k], n = notesModel.count;
+            if (indexOfId(a.id) >= 0)
+                continue;
+            var pos = 200 + (n % 8) * 32;
+            notesModel.append({
+                noteId: a.id, text: a.text, html: a.html, noteColor: a.color || noteColors[0],
+                nx: pos, ny: pos, nw: Plasmoid.configuration.defaultWidth, nh: Plasmoid.configuration.defaultHeight,
+                fontSize: a.fs || 15, pinned: false, alwaysTop: false, sync: true
+            });
+            changed = true;
+        }
+        for (k = 0; k < res.removed.length; ++k) {
+            var r = indexOfId(res.removed[k]);
+            if (r >= 0 && noteKey(notesModel.get(r)) === syncSnap[res.removed[k]]) {
+                notesModel.remove(r);
+                changed = true;
+            }
+        }
+        if (changed) {
+            if (notesModel.count === 0)
+                allowEmptyBackup = true;
+            notesModel.countPinned();
+            saveNow();
+        }
+        applyingSync = false;
+        var st = res.stats || {};
+        setSyncStatus("ok", (st.up || 0) + "," + (st.down || 0) + "," + (st.removed || 0) + "," + (st.conflicts || 0));
+    }
+
+    Timer {                                  // Abgleich 45 s nach einer Änderung (gesammelt)
+        id: syncSoon
+        interval: 45000
+        onTriggered: root.syncNow(false)
+    }
+    Timer {                                  // regelmäßiger Abgleich (0 = nur von Hand und nach Änderungen)
+        interval: Math.max(1, Plasmoid.configuration.syncInterval) * 60000
+        running: root.syncOn && root.loaded && Plasmoid.configuration.syncInterval > 0
+        repeat: true
+        triggeredOnStart: false
+        onTriggered: root.syncNow(false)
+    }
+    Timer {                                  // erster Abgleich kurz nach dem Start
+        interval: 20000
+        running: root.syncOn && root.loaded
+        onTriggered: root.syncNow(false)
+    }
+    Timer {                                  // hängt der Abgleich (Skript ohne Antwort), wieder freigeben
+        id: syncWatchdog
+        interval: 300000
+        onTriggered: { root.syncBusy = false; root.setSyncStatus("timeout", ""); }
     }
 
     // ---------- Steuerung ----------
@@ -141,7 +287,7 @@ PlasmoidItem {
         notesModel.append({
             noteId: newId(), text: "", html: "", noteColor: col,
             nx: nx, ny: ny, nw: Plasmoid.configuration.defaultWidth, nh: Plasmoid.configuration.defaultHeight, fontSize: 15,
-            pinned: Plasmoid.configuration.pinNew, alwaysTop: false
+            pinned: Plasmoid.configuration.pinNew, alwaysTop: false, sync: false
         });
         root.notesVisible = true;
         saveTimer.restart();
@@ -277,7 +423,7 @@ PlasmoidItem {
             var o = notesModel.get(i);
             arr.push({
                 id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
-                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true
             });
         }
         return JSON.stringify(arr);
@@ -293,6 +439,8 @@ PlasmoidItem {
         // Eine leere Liste überschreibt die Sicherung nur, wenn der Nutzer selbst alle Notizen gelöscht hat.
         if (notesModel.count > 0 || allowEmptyBackup)
             writeBackup(json);
+        if (syncOn && !applyingSync)
+            syncSoon.restart();           // Änderung bald an Nextcloud melden
     }
 
     function utf8Base64(str) {
@@ -318,7 +466,7 @@ PlasmoidItem {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};
@@ -369,7 +517,8 @@ PlasmoidItem {
                 nh: o.h || 260,
                 fontSize: o.fs || 15,
                 pinned: o.pin === true,
-                alwaysTop: o.top === true
+                alwaysTop: o.top === true,
+                sync: o.sy === undefined ? Plasmoid.configuration.syncEnabled : o.sy === true      // ältere Notizen: synchronisiert, wenn der Abgleich schon an war
             });
         }
     }
@@ -428,6 +577,13 @@ PlasmoidItem {
             text: updater.actionText
             icon.name: updater.actionIcon
             onTriggered: updater.actionClicked()
+        },
+        PlasmaCore.Action {
+            text: root.syncBusy ? i18n("Syncing …") : i18n("Sync now")
+            icon.name: "view-refresh"
+            visible: root.syncOn
+            enabled: !root.syncBusy
+            onTriggered: root.syncNow(true)
         },
         PlasmaCore.Action {
             text: i18n("New note")
@@ -569,6 +725,7 @@ PlasmoidItem {
             fontSize: model.fontSize
             pinned: model.pinned
             alwaysTop: model.alwaysTop
+            syncFlag: model.sync
             noteW: model.nw
             noteH: model.nh
             startText: model.text

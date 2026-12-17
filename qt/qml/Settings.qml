@@ -43,6 +43,27 @@ QQC2.ApplicationWindow {
     readonly property var presets: ["#070304", "#212121", "#3E2723", "#1A237E", "#1B5E20", "#B71C1C", "#FFFFFF"]
 
     function setv(k, v) { cfg[k] = v; }
+    // Letzter Stand des Abgleichs ("code|detail|zeit")
+    function syncStatusText(st) {
+        var p = String(st || "").split("|");
+        if (p[0] === "")
+            return "";
+        var when = p[2] ? new Date(Number(p[2]) * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            return T.i18n("Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+        }
+        case "running": return T.i18n("Syncing …");
+        case "config": return T.i18n("Please enter server address and user name.");
+        case "auth": return T.i18n("Sign-in failed – check user name and app password.");
+        case "network": return T.i18n("Server not reachable: %1", p[1] || "");
+        case "noscript": return T.i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return T.i18n("Sync took too long.");
+        default: return T.i18n("Sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
+
     function showAbout() { tabs.currentIndex = 1; }
 
     ColumnLayout {
@@ -161,6 +182,46 @@ QQC2.ApplicationWindow {
 
             QQC2.Label { text: T.i18n("Updates:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
             QQC2.CheckBox { text: T.i18n("Check for updates automatically"); checked: cfg.autoUpdateCheck; onToggled: win.setv("autoUpdateCheck", checked) }
+
+            QQC2.Label { text: T.i18n("Sync with Nextcloud"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            Item { width: 1; height: 1 }
+            QQC2.CheckBox { text: T.i18n("Sync notes with Nextcloud (WebDAV)"); checked: cfg.syncEnabled; onToggled: win.setv("syncEnabled", checked) }
+
+            QQC2.Label { text: T.i18n("Server address:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; placeholderText: "https://cloud.example.org"; text: cfg.syncUrl; onEditingFinished: win.setv("syncUrl", text.trim()) }
+            QQC2.Label { text: T.i18n("User name:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncUser; onEditingFinished: win.setv("syncUser", text.trim()) }
+            QQC2.Label { text: T.i18n("App password:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text) }
+            QQC2.Label { text: T.i18n("Folder on server:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncFolder; onEditingFinished: win.setv("syncFolder", text.trim() === "" ? "FreeStickyNotes" : text.trim()) }
+            QQC2.Label { text: T.i18n("Sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            RowLayout {
+                enabled: cfg.syncEnabled
+                QQC2.SpinBox { from: 0; to: 1440; editable: true; value: cfg.syncInterval; onValueModified: win.setv("syncInterval", value) }
+                QQC2.Label { text: cfg.syncInterval === 0 ? T.i18n("(0 = only after changes and manually)") : T.i18n("minutes") }
+            }
+            Item { width: 1; height: 1 }
+            RowLayout {
+                enabled: cfg.syncEnabled
+                QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
+            }
+            Item { width: 1; height: 1 }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+                visible: text !== ""
+                text: win.syncStatusText(cfg.syncStatus)
+            }
+            Item { width: 1; height: 1 }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.6
+                font.pixelSize: 11
+                text: T.i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.")
+            }
 
             Item { Layout.columnSpan: 2; height: 8 }
             QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }

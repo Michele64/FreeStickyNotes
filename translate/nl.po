@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.31.2
+# Free Sticky Notes nl translation, version 1.33.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.31.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,6 +43,69 @@ msgstr "Transparantie:"
 
 msgid "Font"
 msgstr "Lettertype"
+
+msgid "Sync with Nextcloud"
+msgstr "Synchroniseren met Nextcloud"
+
+msgid "Sync notes with Nextcloud (WebDAV)"
+msgstr "Notities synchroniseren met Nextcloud (WebDAV)"
+
+msgid "Server address:"
+msgstr "Serveradres:"
+
+msgid "User name:"
+msgstr "Gebruikersnaam:"
+
+msgid "App password:"
+msgstr "App-wachtwoord:"
+
+msgid "Folder on server:"
+msgstr "Map op de server:"
+
+msgid "Sync every:"
+msgstr "Synchroniseren elke:"
+
+msgid "(0 = only after changes and manually)"
+msgstr "(0 = alleen na wijzigingen en handmatig)"
+
+msgid "minutes"
+msgstr "minuten"
+
+msgid "Sync now"
+msgstr "Nu synchroniseren"
+
+msgid "Syncing …"
+msgstr "Bezig met synchroniseren …"
+
+msgid "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Laatste synchronisatie: %1 – %2 verzonden, %3 ontvangen, %4 verwijderd, %5 conflicten"
+
+msgid "Please enter server address and user name."
+msgstr "Vul serveradres en gebruikersnaam in."
+
+msgid "Sign-in failed – check user name and app password."
+msgstr "Aanmelden mislukt – controleer gebruikersnaam en app-wachtwoord."
+
+msgid "Server not reachable: %1"
+msgstr "Server niet bereikbaar: %1"
+
+msgid "Sync script did not answer (python3 installed?)."
+msgstr "Het synchronisatiescript antwoordde niet (python3 geïnstalleerd?)."
+
+msgid "Sync took too long."
+msgstr "Synchroniseren duurde te lang."
+
+msgid "Sync failed: %1"
+msgstr "Synchroniseren mislukt: %1"
+
+msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
+msgstr "Gebruik een app-wachtwoord (Nextcloud: Instellingen → Beveiliging). Alleen de inhoud van de notities wordt gesynchroniseerd (tekst, opmaak, kleur, lettergrootte, afbeeldingen); positie, grootte en punaise blijven per computer."
+
+msgid "Click Apply to start."
+msgstr "Klik op Toepassen om te starten."
+
+msgid "Sync this note"
+msgstr "Deze notitie synchroniseren"
 
 msgid "Clear note"
 msgstr "Notitie leegmaken"

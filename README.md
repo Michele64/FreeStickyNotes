@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.31.2
+**Version:** 1.33.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.31.2.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.0.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -125,6 +125,17 @@ Klick auf die Nadel einer Notiz schaltet zwischen **lose** (normales Fenster) un
 
 Neben den Notizen (`notes.json`) werden auch die Einstellungen in `~/.local/share/freenotes/settings.json` gesichert und nach einem Update wiederhergestellt, falls Plasma das Widget neu angelegt hat.
 
+
+## Synchronisation mit Nextcloud (ab 1.32.0, Qt-App ab 1.21.0)
+
+Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgleichen (Einstellungen → „Mit Nextcloud synchronisieren“; Server-Adresse, Benutzername, **App-Passwort** aus Nextcloud → Einstellungen → Sicherheit, Ordner, Intervall).
+
+* **Aufbau auf dem Server:** `<Ordner>/notes/<id>.json` (eine Datei pro Notiz) und `<Ordner>/images/` (eingefügte Bilder). Bestehende Nextcloud-Notizen werden nicht berührt.
+* **Pro Notiz:** Abgeglichen werden nur Notizen, die im Notiz-Menü (Rechtsklick) mit „✓ Diese Notiz synchronisieren“ markiert sind (neue Notizen: aus; vom Server geladene: an; Notizen aus älteren Versionen: an, wenn der Abgleich schon aktiv war). Das Abwählen lässt die Notiz auf dem Server und auf anderen Rechnern unverändert stehen.
+* **Was abgeglichen wird:** Text, Formatierung, Farbe, Schriftgröße und Bilder. Position, Größe, Pin und Transparenz bleiben pro Rechner.
+* **Zusammenführung pro Notiz:** Wurde nur eine Seite geändert, wird sie übernommen. Wurden beide geändert, gewinnt die Serverfassung und die lokale Fassung bleibt als eigene Notiz erhalten (nichts geht verloren). Löschungen werden an die anderen Rechner weitergegeben. Leere neue Notizen werden erst hochgeladen, wenn etwas drinsteht.
+* **Wann:** 20 s nach dem Start, nach Änderungen (gesammelt nach 45 s), in einstellbaren Abständen (Standard 10 Minuten, 0 = nur nach Änderungen und von Hand) und per „Jetzt synchronisieren“ (Rechtsklick auf das Plasmoid, im Menü der Notiz, im Tray-Menü der Qt-App und in den Einstellungen).
+* **Technik:** `plasmoid/contents/scripts/nc_sync.py` (nur Python-Standardbibliothek, `python3` nötig); die Qt-App ruft denselben Code direkt auf (auch unter Windows/macOS ohne Shell). Stand des Abgleichs: `~/.local/share/freenotes[-qt]/sync-state.json`. Das App-Passwort liegt in der Plasma-Konfiguration bzw. in `config.json` (nur für den Benutzer lesbar) und wird beim Abgleich kurz als Programmargument übergeben; einen App-Passwort-Eintrag in Nextcloud kann man jederzeit widerrufen.
 
 ## Qt-Version für Xfce, GNOME & Co.
 

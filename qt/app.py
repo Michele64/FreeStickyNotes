@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.20.2
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.22.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -8,13 +8,15 @@ import base64, ctypes, json, locale, os, re, shlex, shutil, signal, subprocess, 
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+import nc_sync
 from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.20.2"
+APP_VERSION = "1.22.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -446,10 +448,12 @@ def latest_qt_release():
 class Backend(QObject):
     """Führt Shell-Befehle für die QML-Oberfläche aus (Bilder kopieren, Sicherungen schreiben, ...)."""
     finished = Signal(str, str, int)
+    _sync_done = Signal(str, str)                  # Ergebnis des Nextcloud-Abgleichs (aus dem Hintergrund-Thread)
 
     def __init__(self):
         super().__init__()
         self._procs = set()
+        self._sync_done.connect(lambda cmd, out: self.finished.emit(cmd, out, 0))
 
     updateInfo = Signal(str, bool, str)            # neueste Version, ist neuer als die laufende, Fehlertext
 
@@ -652,6 +656,19 @@ class Backend(QObject):
 
     @Slot(str)
     def run(self, cmd):
+        if "# FSN-SYNC" in cmd:             # Nextcloud-Abgleich: direkt in Python (auf allen Systemen, ohne Shell)
+            m = re.search(r"printf %s '([^']*)'", cmd)
+
+            def work(b64=m.group(1) if m else ""):
+                try:
+                    payload = json.loads(base64.b64decode(b64).decode("utf-8"))
+                    res = nc_sync.sync(payload, DATA, DATA / "images")
+                except Exception as e:
+                    res = {"ok": False, "error": "error", "detail": str(e)}
+                out = base64.b64encode(json.dumps(res).encode("ascii")).decode("ascii")
+                self._sync_done.emit(cmd, out)
+            threading.Thread(target=work, daemon=True).start()
+            return
         if WIN:                         # Windows: kein /bin/sh - die bekannten Befehle direkt in Python ausführen
             try:
                 out, code = win_command(cmd)
@@ -735,6 +752,10 @@ def main():
         tmp = conf_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(conf_file)
+        try:
+            os.chmod(conf_file, 0o600)
+        except OSError:
+            pass
 
     save_timer.timeout.connect(save_conf)
     cfg.valueChanged.connect(lambda k, v: save_timer.start() if k not in NOQUIT_KEYS else None)
@@ -777,6 +798,10 @@ def main():
     upd_action = menu.addAction(tr(cat, "Check for updates …"))
     menu.addSeparator()
     menu.addAction(tr(cat, "New note")).triggered.connect(lambda: call("trayNew"))
+    sync_action = menu.addAction(tr(cat, "Sync now"))
+    sync_action.triggered.connect(lambda: call("traySync"))
+    sync_action.setVisible(False)
+    menu.aboutToShow.connect(lambda: sync_action.setVisible(bool(cfg.value("syncEnabled")) and bool(cfg.value("syncUrl")) and bool(cfg.value("syncUser"))))
     menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))
     menu.addAction(tr(cat, "Reset note positions")).triggered.connect(lambda: call("trayReset"))
     menu.addSeparator()

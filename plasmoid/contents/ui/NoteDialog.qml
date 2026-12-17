@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.31.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.0)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -39,6 +39,7 @@ PlasmaCore.Dialog {
     function pa(c) { return Qt.rgba(c.r, c.g, c.b, c.a * dlg.paperAlpha); }
     property int fontSize: 15
     property bool pinned: false
+    property bool syncFlag: false            // Notiz wird mit Nextcloud abgeglichen
     property bool alwaysTop: false           // immer im Vordergrund (dritter Zustand der Nadel)
     property int noteW: 280
     property int noteH: 260
@@ -444,6 +445,24 @@ PlasmaCore.Dialog {
         replaceRange(ln.start, ln.start + 1, t === "☐" ? "☑" : "☐");
         syncNote();
         return true;
+    }
+
+    // Inhalt von außen ersetzt (Abgleich mit Nextcloud): Editor neu füllen; das Modell ist bereits aktualisiert
+    function applyExternal(html, plain) {
+        var pos = editor.cursorPosition;
+        fmtBusy = true;
+        editor.text = MD.fixHtml(html);
+        fmtBusy = false;
+        editor.cursorPosition = Math.min(pos, editor.length);
+        dlg.titleLine = MD.titleLine(plain);
+        dlg.updateImgRefs(plain);
+        dlg.scanAudio();
+        fitTimer.restart();
+    }
+
+    Connections {
+        target: dlg.controller
+        function onExternalNote(id, html, plain) { if (id === dlg.noteId) dlg.applyExternal(html, plain); }
     }
 
     // Notiz speichern: HTML + Klartext-Spiegel (Titel, Export)
@@ -1835,6 +1854,12 @@ PlasmaCore.Dialog {
                 a.push({ size: true });
                 a.push({ colors: true });
                 a.push({ sep: true });
+                if (dlg.controller.syncOn) {
+                    a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + i18n("Sync this note"), keepOpen: true,
+                             run: function () { dlg.controller.updateNote(dlg.noteIndex, { sync: !dlg.syncFlag }); ctx.buildActions(); } });
+                    a.push({ text: dlg.controller.syncBusy ? i18n("Syncing …") : i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
+                             run: function () { dlg.controller.syncNow(true); } });
+                }
                 a.push({ text: i18n("Save positions"), run: function () { dlg.controller.readPositions(); } });
                 a.push({ text: i18n("Hide all notes"), run: function () { dlg.controller.setAllVisible(false); } });
                 a.push({

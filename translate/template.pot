@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.31.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -37,6 +37,69 @@ msgid "Transparency:"
 msgstr ""
 
 msgid "Font"
+msgstr ""
+
+msgid "Sync with Nextcloud"
+msgstr ""
+
+msgid "Sync notes with Nextcloud (WebDAV)"
+msgstr ""
+
+msgid "Server address:"
+msgstr ""
+
+msgid "User name:"
+msgstr ""
+
+msgid "App password:"
+msgstr ""
+
+msgid "Folder on server:"
+msgstr ""
+
+msgid "Sync every:"
+msgstr ""
+
+msgid "(0 = only after changes and manually)"
+msgstr ""
+
+msgid "minutes"
+msgstr ""
+
+msgid "Sync now"
+msgstr ""
+
+msgid "Syncing …"
+msgstr ""
+
+msgid "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr ""
+
+msgid "Please enter server address and user name."
+msgstr ""
+
+msgid "Sign-in failed – check user name and app password."
+msgstr ""
+
+msgid "Server not reachable: %1"
+msgstr ""
+
+msgid "Sync script did not answer (python3 installed?)."
+msgstr ""
+
+msgid "Sync took too long."
+msgstr ""
+
+msgid "Sync failed: %1"
+msgstr ""
+
+msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
+msgstr ""
+
+msgid "Click Apply to start."
+msgstr ""
+
+msgid "Sync this note"
 msgstr ""
 
 msgid "Clear note"

@@ -1,7 +1,7 @@
-# Free Sticky Notes es translation, version 1.31.2
+# Free Sticky Notes es translation, version 1.33.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.31.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,6 +43,69 @@ msgstr "Transparencia:"
 
 msgid "Font"
 msgstr "Fuente"
+
+msgid "Sync with Nextcloud"
+msgstr "Sincronizar con Nextcloud"
+
+msgid "Sync notes with Nextcloud (WebDAV)"
+msgstr "Sincronizar notas con Nextcloud (WebDAV)"
+
+msgid "Server address:"
+msgstr "Dirección del servidor:"
+
+msgid "User name:"
+msgstr "Nombre de usuario:"
+
+msgid "App password:"
+msgstr "Contraseña de aplicación:"
+
+msgid "Folder on server:"
+msgstr "Carpeta en el servidor:"
+
+msgid "Sync every:"
+msgstr "Sincronizar cada:"
+
+msgid "(0 = only after changes and manually)"
+msgstr "(0 = solo tras cambios y manualmente)"
+
+msgid "minutes"
+msgstr "minutos"
+
+msgid "Sync now"
+msgstr "Sincronizar ahora"
+
+msgid "Syncing …"
+msgstr "Sincronizando …"
+
+msgid "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Última sincronización: %1 – %2 enviadas, %3 recibidas, %4 eliminadas, %5 conflictos"
+
+msgid "Please enter server address and user name."
+msgstr "Introduce la dirección del servidor y el nombre de usuario."
+
+msgid "Sign-in failed – check user name and app password."
+msgstr "Error de inicio de sesión: comprueba el usuario y la contraseña de aplicación."
+
+msgid "Server not reachable: %1"
+msgstr "Servidor no accesible: %1"
+
+msgid "Sync script did not answer (python3 installed?)."
+msgstr "El script de sincronización no respondió (¿python3 instalado?)."
+
+msgid "Sync took too long."
+msgstr "La sincronización tardó demasiado."
+
+msgid "Sync failed: %1"
+msgstr "Error de sincronización: %1"
+
+msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
+msgstr "Usa una contraseña de aplicación (Nextcloud: Ajustes → Seguridad). Solo se sincroniza el contenido de las notas (texto, formato, color, tamaño de letra, imágenes); la posición, el tamaño y la chincheta se mantienen en cada equipo."
+
+msgid "Click Apply to start."
+msgstr "Pulsa Aplicar para empezar."
+
+msgid "Sync this note"
+msgstr "Sincronizar esta nota"
 
 msgid "Clear note"
 msgstr "Vaciar nota"

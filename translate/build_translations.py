@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.33.6
+Version 1.33.7
 """
 import os
 import struct
@@ -98,6 +98,8 @@ SINGULAR = {
     'Version %1 is available.': {'de': 'Version %1 ist verfügbar.', 'da': 'Version %1 er tilgængelig.', 'it': 'La versione %1 è disponibile.', 'fr': 'La version %1 est disponible.'},
     'Click to install.': {'de': 'Zum Installieren klicken.', 'da': 'Klik for at installere.', 'it': 'Fai clic per installare.', 'fr': 'Cliquez pour installer.'},
     'Update available: version %1 – install now': {'de': 'Update verfügbar: Version %1 – jetzt installieren', 'da': 'Opdatering tilgængelig: version %1 – installér nu', 'it': 'Aggiornamento disponibile: versione %1 – installa ora', 'fr': 'Mise à jour disponible : version %1 – installer maintenant'},
+    'About – version %1': {'de': 'Über – Version %1', 'da': 'Om – version %1', 'it': 'Informazioni – versione %1', 'fr': 'À propos – version %1'},
+    'Version %1': {'de': 'Version %1', 'da': 'Version %1', 'it': 'Versione %1', 'fr': 'Version %1'},
     'Up to date – version %1': {'de': 'Aktuell – Version %1', 'da': 'Opdateret – version %1', 'it': 'Aggiornato – versione %1', 'fr': 'À jour – version %1'},
     'Check for updates …': {'de': 'Nach Updates suchen …', 'da': 'Søg efter opdateringer …', 'it': 'Cerca aggiornamenti …', 'fr': 'Rechercher des mises à jour …'},
     'Update failed – try again': {'de': 'Update fehlgeschlagen – erneut versuchen', 'da': 'Opdatering mislykkedes – prøv igen', 'it': 'Aggiornamento non riuscito – riprova', 'fr': 'Échec de la mise à jour – réessayer'},
@@ -189,9 +191,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.33.6",
+        f"# Free Sticky Notes {lang} translation, version 1.33.7",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.33.6\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.33.7\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -241,7 +243,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.33.6\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.33.7\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

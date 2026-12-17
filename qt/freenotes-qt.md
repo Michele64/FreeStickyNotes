@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.22.6
+**Version:** 1.22.7
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.22.7** – Position bleibt beim Aus-/Einblenden und nach dem Ändern der Größe erhalten (gemeinsamer Code mit dem Plasmoid). Die Info-Seite verlinkt die GitHub-Projektseite statt chesi.net.
 - **1.22.6** – Beim Ausblenden aller Notizen werden die Fensterpositionen vorher gesichert (gemeinsamer Code mit dem Plasmoid; die Qt-App liest sie sofort).
 - **1.22.5** – Abgleich: Bei einem Konflikt (Notiz auf zwei Rechnern gleichzeitig geändert) entsteht keine zweite Notiz mehr; die Texte werden in derselben Notiz zusammengeführt (Serverfassung, Trennlinie, lokale Fassung). Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. `nc_sync.py`: neue Funktion `merge_content`.
 - **1.22.4** – Abgleich: Eine Änderung, die während eines laufenden Abgleichs kam (oder wenn dieser hing), ging bis zum nächsten Intervall verloren; sie wird jetzt nach dem laufenden Durchgang automatisch nachgeholt.

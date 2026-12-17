@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.6)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.7)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -884,9 +884,21 @@ PlasmaCore.Dialog {
         dlg.y = p.y;
     }
 
+    // Hinweis: dlg.x/dlg.y sind nach dem Start nicht mehr die tatsächliche Fensterposition (KWin verschiebt das Fenster, Qt erfährt
+    // es unter Wayland nicht). Die Position steht im Modell (controller.readPositions) und wird hier nicht überschrieben.
+    // Beim Ausblenden wird dlg.x/y aus dem Modell nachgezogen, damit das Fenster beim Einblenden wieder dort erscheint.
+    onVisibleChanged: {
+        if (!visible) {
+            var o = controller.getNote(noteIndex);
+            if (o) {
+                dlg.x = o.nx;
+                dlg.y = o.ny;
+            }
+        }
+    }
+
     function commitGeometry() {
         controller.updateNote(noteIndex, {
-            nx: Math.round(dlg.x), ny: Math.round(dlg.y),
             nw: Math.round(dlg.savedW > 0 ? dlg.savedW : dlg.noteW), nh: Math.round(dlg.savedH > 0 ? dlg.savedH : dlg.noteH)     // währenddessen vergrößert (Menü/Farbwähler): die eigentliche Größe speichern
         });
     }

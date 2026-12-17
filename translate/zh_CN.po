@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.33.6
+# Free Sticky Notes zh_CN translation, version 1.33.7
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.6\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.7\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -235,6 +235,12 @@ msgstr "点击安装。"
 
 msgid "Update available: version %1 – install now"
 msgstr "有可用更新:版本 %1 – 立即安装"
+
+msgid "About – version %1"
+msgstr "关于 – 版本 %1"
+
+msgid "Version %1"
+msgstr "版本 %1"
 
 msgid "Up to date – version %1"
 msgstr "已是最新 – 版本 %1"

@@ -1,7 +1,7 @@
-# Free Sticky Notes pl translation, version 1.33.6
+# Free Sticky Notes pl translation, version 1.33.7
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.6\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.7\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -235,6 +235,12 @@ msgstr "Kliknij, aby zainstalować."
 
 msgid "Update available: version %1 – install now"
 msgstr "Dostępna aktualizacja: wersja %1 – zainstaluj teraz"
+
+msgid "About – version %1"
+msgstr "O programie – wersja %1"
+
+msgid "Version %1"
+msgstr "Wersja %1"
 
 msgid "Up to date – version %1"
 msgstr "Aktualne – wersja %1"

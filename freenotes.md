@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.33.6
+**Version:** 1.33.7
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.33.7** – Fix: Notizen erschienen nach Aus-/Einblenden und nach dem Ändern der Größe an der alten Position. Ursache: `dlg.x/y` wurde beim Start fest gesetzt (Bindung an das Modell weg) und blieb auf dem Startwert, weil KWin das Fenster verschiebt; `commitGeometry()` schrieb diesen veralteten Wert zurück ins Modell. Jetzt speichert `commitGeometry()` nur noch die Größe, und beim Ausblenden wird `dlg.x/y` aus dem Modell nachgezogen. Außerdem zeigen „Website“ (Plasma-Info) und die Qt-Info auf die GitHub-Projektseite statt auf chesi.net.
+- **1.33.7** – Der Versionseintrag im Plasmoid-Menü („Über – Version x.y.z“) öffnet jetzt ein Fenster „Über“ (in `UpdateNotifier.qml`) mit Version, Update-Stand (Installieren, erneut prüfen) und der Einstellung für die automatische Prüfung, statt die Einstellungen zu öffnen. Bei verfügbarer neuer Version installiert der Menüeintrag weiterhin direkt. Neue Texte: „About – version %1“, „Version %1“ (alle 10 Sprachen).
 - **1.33.6** – Fix: Beim Ausblenden aller Notizen werden zuerst die Fensterpositionen gelesen (unter Wayland melden die Fenster sie nicht von selbst); vorher gingen Verschiebungen seit dem letzten Lesen (alle 30 s) verloren und die Notizen erschienen an alter Stelle wieder. Ausgeblendet wird, sobald die Positionen gelesen sind (spätestens nach 3 s). Neu: `hidePending`/`finishHide()` in `main.qml`.
 - **1.33.5** – Abgleich: Bei einem Konflikt (Notiz auf zwei Rechnern gleichzeitig geändert) entsteht keine zweite Notiz mehr; die Texte werden in derselben Notiz zusammengeführt (Serverfassung, Trennlinie, lokale Fassung). Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. `nc_sync.py`: neue Funktion `merge_content`.
 - **1.33.4** – Abgleich: Eine Änderung, die während eines laufenden Abgleichs kam (oder wenn dieser hing), ging bis zum nächsten Intervall verloren; sie wird jetzt nach dem laufenden Durchgang automatisch nachgeholt.

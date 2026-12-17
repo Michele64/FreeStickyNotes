@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.6\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.7\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -229,6 +229,12 @@ msgid "Click to install."
 msgstr ""
 
 msgid "Update available: version %1 – install now"
+msgstr ""
+
+msgid "About – version %1"
+msgstr ""
+
+msgid "Version %1"
 msgstr ""
 
 msgid "Up to date – version %1"

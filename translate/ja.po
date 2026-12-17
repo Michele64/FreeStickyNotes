@@ -1,7 +1,7 @@
-# Free Sticky Notes ja translation, version 1.33.6
+# Free Sticky Notes ja translation, version 1.33.7
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.6\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.7\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -235,6 +235,12 @@ msgstr "クリックしてインストール。"
 
 msgid "Update available: version %1 – install now"
 msgstr "アップデートあり: バージョン %1 – 今すぐインストール"
+
+msgid "About – version %1"
+msgstr "情報 – バージョン %1"
+
+msgid "Version %1"
+msgstr "バージョン %1"
 
 msgid "Up to date – version %1"
 msgstr "最新です – バージョン %1"

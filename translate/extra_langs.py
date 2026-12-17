@@ -98,6 +98,8 @@ SINGULAR = {
     "Version %1 is available.": ("La versión %1 está disponible.", "A versão %1 está disponível.", "Versie %1 is beschikbaar.", "Dostępna jest wersja %1.", "バージョン %1 が利用可能です。", "版本 %1 可用。"),
     "Click to install.": ("Haz clic para instalar.", "Clique para instalar.", "Klik om te installeren.", "Kliknij, aby zainstalować.", "クリックしてインストール。", "点击安装。"),
     "Update available: version %1 – install now": ("Actualización disponible: versión %1 – instalar ahora", "Atualização disponível: versão %1 – instalar agora", "Update beschikbaar: versie %1 – nu installeren", "Dostępna aktualizacja: wersja %1 – zainstaluj teraz", "アップデートあり: バージョン %1 – 今すぐインストール", "有可用更新:版本 %1 – 立即安装"),
+    "About – version %1": ("Acerca de – versión %1", "Sobre – versão %1", "Over – versie %1", "O programie – wersja %1", "情報 – バージョン %1", "关于 – 版本 %1"),
+    "Version %1": ("Versión %1", "Versão %1", "Versie %1", "Wersja %1", "バージョン %1", "版本 %1"),
     "Up to date – version %1": ("Al día – versión %1", "Atualizado – versão %1", "Up-to-date – versie %1", "Aktualne – wersja %1", "最新です – バージョン %1", "已是最新 – 版本 %1"),
     "Check for updates …": ("Buscar actualizaciones …", "Verificar atualizações …", "Op updates controleren …", "Sprawdź aktualizacje …", "アップデートを確認 …", "检查更新 …"),
     "Update failed – try again": ("La actualización ha fallado – inténtalo de nuevo", "Falha na atualização – tente novamente", "Update mislukt – probeer opnieuw", "Aktualizacja nie powiodła się – spróbuj ponownie", "アップデートに失敗しました – 再試行", "更新失败 – 请重试"),

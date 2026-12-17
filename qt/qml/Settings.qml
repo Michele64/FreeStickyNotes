@@ -266,7 +266,7 @@ QQC2.ApplicationWindow {
                 rowSpacing: 6
                 Layout.alignment: Qt.AlignHCenter
                 QQC2.Label { text: T.i18n("Website:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
-                QQC2.Label { text: "<a href='https://chesi.net'>https://chesi.net</a>"; onLinkActivated: link => Qt.openUrlExternally(link); linkColor: "#2980b9" }
+                QQC2.Label { text: "<a href='https://github.com/Michele64/FreeStickyNotes'>https://github.com/Michele64/FreeStickyNotes</a>"; onLinkActivated: link => Qt.openUrlExternally(link); linkColor: "#2980b9" }
                 QQC2.Label { text: T.i18n("Updates:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label {
                     id: updLabel

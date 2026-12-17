@@ -1,7 +1,7 @@
-# Free Sticky Notes de translation, version 1.37.8
+# Free Sticky Notes de translation, version 1.37.9
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.8\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.9\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -235,6 +235,18 @@ msgstr "Einstellungen"
 
 msgid "Close"
 msgstr "Schließen"
+
+msgid "Tray icon colour"
+msgstr "Symbolfarbe im Infobereich"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "White"
+msgstr "Weiß"
+
+msgid "Black"
+msgstr "Schwarz"
 
 msgid "Quit"
 msgstr "Beenden"

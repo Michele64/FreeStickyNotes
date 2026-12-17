@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.8
+Version 1.37.9
 """
 import os
 import struct
@@ -98,6 +98,10 @@ SINGULAR = {
     'Pin to desktop': {'de': 'Auf Desktop pinnen', 'da': 'Fastgør til skrivebordet', 'it': 'Fissa sul desktop', 'fr': 'Épingler au bureau'},
     'Settings': {'de': 'Einstellungen', 'da': 'Indstillinger', 'it': 'Impostazioni', 'fr': 'Paramètres'},
     'Close': {'de': 'Schließen', 'da': 'Luk', 'it': 'Chiudi', 'fr': 'Fermer'},
+    'Tray icon colour': {'de': 'Symbolfarbe im Infobereich', 'da': 'Ikonfarve i systembakken', 'it': 'Colore icona nella barra di sistema', 'fr': "Couleur de l'icône de la zone de notification"},
+    'Automatic': {'de': 'Automatisch', 'da': 'Automatisk', 'it': 'Automatico', 'fr': 'Automatique'},
+    'White': {'de': 'Weiß', 'da': 'Hvid', 'it': 'Bianco', 'fr': 'Blanc'},
+    'Black': {'de': 'Schwarz', 'da': 'Sort', 'it': 'Nero', 'fr': 'Noir'},
     'Quit': {'de': 'Beenden', 'da': 'Afslut', 'it': 'Esci', 'fr': 'Quitter'},
     'Show or hide notes': {'de': 'Notizen ein-/ausblenden', 'da': 'Vis eller skjul noter', 'it': 'Mostra o nascondi le note', 'fr': 'Afficher ou masquer les notes'},
     'About': {'de': 'Über', 'da': 'Om', 'it': 'Informazioni', 'fr': 'À propos'},
@@ -201,9 +205,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.8",
+        f"# Free Sticky Notes {lang} translation, version 1.37.9",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.8\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.9\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -253,7 +257,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.8\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.9\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

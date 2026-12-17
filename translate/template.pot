@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.8\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.9\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -229,6 +229,18 @@ msgid "Settings"
 msgstr ""
 
 msgid "Close"
+msgstr ""
+
+msgid "Tray icon colour"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "White"
+msgstr ""
+
+msgid "Black"
 msgstr ""
 
 msgid "Quit"

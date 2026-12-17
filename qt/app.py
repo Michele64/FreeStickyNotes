@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.8
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.9
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.8"
+APP_VERSION = "1.37.9"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -809,11 +809,17 @@ def main():
     # ---------- Symbol im Systemabschnitt ----------
     # Symbol im Systemabschnitt: wie beim Plasmoid das einfarbige Umriss-Symbol (Anwendungssymbol bleibt das bunte).
     # Farbe = Textfarbe des Themes (FSN_TRAY_COLOR=#rrggbb überschreibt, z. B. für dunkle Leisten bei hellem Theme).
+    mode_file = DATA / "tray-color.txt"            # auto | white | black (Qt-eigene Einstellung, Menü im Tray-Symbol)
+    try:
+        tray_mode = [mode_file.read_text("utf-8").strip() or "auto"]
+    except OSError:
+        tray_mode = ["auto"]
+
     def make_tray_icon():
         from PySide6.QtCore import QByteArray
         from PySide6.QtGui import QColor, QPainter, QPixmap
         from PySide6.QtSvg import QSvgRenderer
-        col = QColor(os.environ.get("FSN_TRAY_COLOR") or "")
+        col = QColor(os.environ.get("FSN_TRAY_COLOR") or {"white": "#ffffff", "black": "#000000"}.get(tray_mode[0], ""))
         if not col.isValid():
             col = app.palette().color(app.palette().ColorRole.WindowText)
         c = col.name()
@@ -853,6 +859,25 @@ def main():
     menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))
     menu.addAction(tr(cat, "Reset note positions")).triggered.connect(lambda: call("trayReset"))
     menu.addSeparator()
+    from PySide6.QtGui import QActionGroup
+    col_menu = menu.addMenu(tr(cat, "Tray icon colour"))
+    col_group = QActionGroup(col_menu)
+    def set_tray_mode(mode):
+        tray_mode[0] = mode
+        try:
+            mode_file.write_text(mode, "utf-8")
+        except OSError:
+            pass
+        try:
+            tray.setIcon(make_tray_icon())
+        except Exception as e:
+            print("Tray-Symbol:", e)
+    for mode, label in (("auto", "Automatic"), ("white", "White"), ("black", "Black")):
+        act = col_menu.addAction(tr(cat, label))
+        act.setCheckable(True)
+        act.setChecked(tray_mode[0] == mode)
+        col_group.addAction(act)
+        act.triggered.connect(lambda _c=False, m=mode: set_tray_mode(m))
     def show_settings(*_):
         settings_win.setProperty("visible", True)
         if hasattr(settings_win, "raise_"):

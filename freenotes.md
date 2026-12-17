@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.8
+**Version:** 1.37.9
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.9** – Qt-App: Die Farbe des einfarbigen Tray-Symbols ist im Tray-Menü wählbar (Symbolfarbe im Infobereich: Automatisch = Textfarbe des Themes, Weiß für dunkle Leisten, Schwarz für helle); die Wahl steht in `tray-color.txt` im Datenordner. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.8** – Qt-App: Das Symbol im Systemabschnitt ist jetzt wie beim Plasmoid das einfarbige Umriss-Symbol (Textfarbe des Themes; `FSN_TRAY_COLOR=#rrggbb` überschreibt die Farbe). Das bunte Anwendungssymbol (Fenster, Starter) bleibt unverändert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.7** – Qt-App: Das Symbol im Systemabschnitt (X11/Xfce) verwendet jetzt wie das Plasmoid das Theme-Symbol `org.chesi.freenotes` (Datei nur als Rückfall). Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.6** – Update-Prüfung der Qt-App und `update.sh`: Die GitHub-Release-Liste enthielt die `qt-v…`-Releases teils nicht (Meldung „Prüfung fehlgeschlagen“, obwohl das Release existiert). Wird dort keines gefunden, werden jetzt die Tags direkt abgefragt und das passende Release einzeln geladen. Plasmoid: nur Versionsnummer angeglichen.

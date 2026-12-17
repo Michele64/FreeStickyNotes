@@ -1,7 +1,7 @@
-# Free Sticky Notes it translation, version 1.36.5
+# Free Sticky Notes it translation, version 1.37.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.5\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -125,14 +125,14 @@ msgstr "App Notes: %1 scritti, %2 lasciati invariati"
 msgid "Notes app:"
 msgstr "App Notes:"
 
-msgid "Also copy the text to the Notes app (one-way)"
-msgstr "Copia il testo anche nell'app Notes (a senso unico)"
+msgid "Also copy the text to the Notes app (two-way)"
+msgstr "Copia il testo anche nell'app Notes (bidirezionale)"
 
 msgid "Notes app folder:"
 msgstr "Cartella dell'app Notes:"
 
-msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
-msgstr "Scrive il testo delle note sincronizzate come file .md nella sottocartella «FreeStickyNotes» della cartella dell'app Notes. Le note esistenti dell'app Notes non vengono mai toccate e le modifiche fatte lì a questi file non vengono sovrascritte. Colore, dimensione e immagini non vengono trasferiti."
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred."
+msgstr "Scrive il testo delle note sincronizzate come file .md nella sottocartella «FreeStickyNotes» della cartella dell'app Notes e riporta nelle note adesive le modifiche al testo fatte lì a questi file. Le note esistenti dell'app Notes non vengono mai toccate e le nuove note dell'app Notes non vengono importate. Colore, dimensione e immagini non vengono trasferiti."
 
 msgid "Sync"
 msgstr "Sincronizzazione"

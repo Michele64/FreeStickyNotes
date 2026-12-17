@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.5\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -120,13 +120,13 @@ msgstr ""
 msgid "Notes app:"
 msgstr ""
 
-msgid "Also copy the text to the Notes app (one-way)"
+msgid "Also copy the text to the Notes app (two-way)"
 msgstr ""
 
 msgid "Notes app folder:"
 msgstr ""
 
-msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred."
 msgstr ""
 
 msgid "Sync"

@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.36.5
+**Version:** 1.37.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.0** – Notes-App jetzt in beide Richtungen: Ändert man den Text einer gespiegelten `.md`-Datei in der Notes-App, wird er in die Haftnotiz übernommen (auch auf den anderen Rechnern). Umbenennen in der Notes-App wird über die Datei-ID erkannt, reine Leerzeichen-/Zeilenende-Änderungen werden ignoriert, Bilder-Links werden zurückgewandelt. Wurden Haftnotiz und Datei beide geändert, werden sie zusammengeführt (nichts geht verloren). Die Schnellabfrage (alle 20 s) erkennt Änderungen im Notes-Ordner. Formatierung wie fett/kursiv/Links bleibt über die Markdown-Schreibweise erhalten, Farbe und Größe bleiben unverändert; neue Notizen aus der Notes-App werden nicht importiert.
+- **1.36.6** – Notes-App-Kopie: Bilder stehen in der `.md`-Datei als eigener Absatz (Leerzeile davor und danach), damit sie z. B. in LibreOffice/Markdown-Anzeigen in einer neuen Zeile erscheinen statt mitten im Text; ein Bild in der ersten Zeile zählt nicht mehr als Dateititel.
 - **1.36.5** – Notes-App-Kopie, zwei Rechner gleichzeitig: Reagieren beide PCs im selben Moment auf eine Änderung (z. B. Titel umbenannt), legte der zweite eine Doppel-Datei mit ID-Kürzel an, weil die Datei des ersten noch nicht im gemeinsamen Stand stand. Jetzt wird eine gleichnamige Datei mit identischem Inhalt übernommen statt dupliziert, und ein veralteter `mirror.json`-Stand wird beim Speichern mit dem des anderen Rechners zusammengeführt. Bereits vorhandene überzählige `.md`-Dateien werden nicht automatisch gelöscht (siehe Hinweis in der Anleitung: in der Notes-App von Hand entfernen, die in `mirror.json` genannte Datei behalten).
 - **1.36.4** – Notes-App-Kopie: Eine `.md`-Datei gilt auch dann als unverändert (und wird bei Titeländerung umbenannt bzw. aktualisiert), wenn sich nur ihr ETag geändert hat, der Inhalt aber noch dem entspricht, was wir geschrieben haben (z. B. nach dem Öffnen/Speichern in der Notes-App). Nur echte Inhaltsänderungen in der Notes-App werden weiterhin nicht überschrieben.
 - **1.36.3** – Notes-App-Kopie mit mehreren Rechnern: Der Stand (welche `.md`-Datei zu welcher Notiz gehört) liegt jetzt zusätzlich als `mirror.json` im Sync-Ordner auf dem Server. Vorher legte jeder Rechner seine eigenen Dateien an (dieselbe Notiz erschien doppelt, z. B. „test“ und „test (abc123)“, und beim Umbenennen wurden beide umbenannt). Jetzt teilen sich alle Rechner dieselben Dateien; eigene frühere Doppel werden beim ersten Abgleich nach dem Update entfernt, sofern in der Notes-App nicht verändert. Dateien werden nur noch gelöscht, wenn die Notiz überall verschwunden ist (nicht, wenn sie auf einem Rechner nur vom Abgleich ausgenommen ist). Dateinamen bleiben stabil, auch wenn ein anderer Rechner nur einen Teil der Notizen kennt.

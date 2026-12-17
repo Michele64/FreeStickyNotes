@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.36.5
+# Free Sticky Notes nl translation, version 1.37.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.5\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -125,14 +125,14 @@ msgstr "Notes-app: %1 geschreven, %2 ongewijzigd gelaten"
 msgid "Notes app:"
 msgstr "Notes-app:"
 
-msgid "Also copy the text to the Notes app (one-way)"
-msgstr "Tekst ook naar de Notes-app kopiëren (eenrichting)"
+msgid "Also copy the text to the Notes app (two-way)"
+msgstr "Tekst ook naar de Notes-app kopiëren (tweerichtingsverkeer)"
 
 msgid "Notes app folder:"
 msgstr "Map van de Notes-app:"
 
-msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
-msgstr "Schrijft de tekst van gesynchroniseerde notities als .md-bestanden naar de submap “FreeStickyNotes” in de map van de Notes-app. Bestaande notities van de Notes-app worden nooit aangeraakt en wijzigingen die daar in deze bestanden zijn gemaakt, worden niet overschreven. Kleur, grootte en afbeeldingen worden niet overgedragen."
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred."
+msgstr "Schrijft de tekst van gesynchroniseerde notities als .md-bestanden naar de submap “FreeStickyNotes” in de map van de Notes-app en neemt tekstwijzigingen die daar in deze bestanden zijn gemaakt terug over in de plaknotities. Bestaande notities van de Notes-app worden nooit aangeraakt en nieuwe notities van de Notes-app worden niet geïmporteerd. Kleur, grootte en afbeeldingen worden niet overgedragen."
 
 msgid "Sync"
 msgstr "Synchronisatie"

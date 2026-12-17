@@ -1,7 +1,7 @@
-# Free Sticky Notes de translation, version 1.36.5
+# Free Sticky Notes de translation, version 1.37.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.5\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -125,14 +125,14 @@ msgstr "Notes-App: %1 geschrieben, %2 unverändert gelassen"
 msgid "Notes app:"
 msgstr "Notes-App:"
 
-msgid "Also copy the text to the Notes app (one-way)"
-msgstr "Text zusätzlich in die Notes-App kopieren (einseitig)"
+msgid "Also copy the text to the Notes app (two-way)"
+msgstr "Text zusätzlich in die Notes-App kopieren (in beide Richtungen)"
 
 msgid "Notes app folder:"
 msgstr "Ordner der Notes-App:"
 
-msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
-msgstr "Schreibt den Text der abgeglichenen Notizen als .md-Dateien in den Unterordner „FreeStickyNotes“ des Notes-App-Ordners. Vorhandene Notizen der Notes-App werden nie angefasst, und dort vorgenommene Änderungen an diesen Dateien werden nicht überschrieben. Farbe, Größe und Bilder werden nicht übertragen."
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred."
+msgstr "Schreibt den Text der abgeglichenen Notizen als .md-Dateien in den Unterordner „FreeStickyNotes“ des Notes-App-Ordners und übernimmt dort vorgenommene Textänderungen an diesen Dateien zurück in die Haftnotizen. Vorhandene Notizen der Notes-App werden nie angefasst, neue Notizen der Notes-App werden nicht importiert. Farbe, Größe und Bilder werden nicht übertragen."
 
 msgid "Sync"
 msgstr "Synchronisation"

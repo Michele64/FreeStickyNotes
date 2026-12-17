@@ -88,7 +88,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: notesAppBox
             Kirigami.FormData.label: i18n("Notes app:")
-            text: i18n("Also copy the text to the Notes app (one-way)")
+            text: i18n("Also copy the text to the Notes app (two-way)")
             enabled: syncBox.checked
         }
 
@@ -105,7 +105,7 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             opacity: 0.6
             font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-            text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred.")
+            text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.")
         }
 
         RowLayout {

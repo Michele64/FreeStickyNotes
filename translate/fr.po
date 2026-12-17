@@ -1,7 +1,7 @@
-# Free Sticky Notes fr translation, version 1.36.5
+# Free Sticky Notes fr translation, version 1.37.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.5\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -125,14 +125,14 @@ msgstr "App Notes : %1 écrits, %2 laissés inchangés"
 msgid "Notes app:"
 msgstr "App Notes :"
 
-msgid "Also copy the text to the Notes app (one-way)"
-msgstr "Copier aussi le texte dans l'app Notes (à sens unique)"
+msgid "Also copy the text to the Notes app (two-way)"
+msgstr "Copier aussi le texte dans l'app Notes (dans les deux sens)"
 
 msgid "Notes app folder:"
 msgstr "Dossier de l'app Notes :"
 
-msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
-msgstr "Écrit le texte des notes synchronisées sous forme de fichiers .md dans le sous-dossier « FreeStickyNotes » du dossier de l'app Notes. Les notes existantes de l'app Notes ne sont jamais touchées, et les modifications faites sur ces fichiers à cet endroit ne sont pas écrasées. La couleur, la taille et les images ne sont pas transférées."
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred."
+msgstr "Écrit le texte des notes synchronisées sous forme de fichiers .md dans le sous-dossier « FreeStickyNotes » du dossier de l'app Notes et reporte dans les notes autocollantes les modifications de texte faites à cet endroit sur ces fichiers. Les notes existantes de l'app Notes ne sont jamais touchées, et les nouvelles notes de l'app Notes ne sont pas importées. La couleur, la taille et les images ne sont pas transférées."
 
 msgid "Sync"
 msgstr "Synchronisation"

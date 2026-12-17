@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.13
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.14
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.13"
+APP_VERSION = "1.37.14"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -817,21 +817,41 @@ def main():
 
     panel_dark = [None]                         # None = unbekannt, True/False = Leiste dunkel/hell
 
+    def _lum(img, pts):
+        vals = [0.299 * img.pixelColor(x, y).red() + 0.587 * img.pixelColor(x, y).green() + 0.114 * img.pixelColor(x, y).blue() for x, y in pts]
+        return sum(vals) / len(vals)
+
     def detect_panel_dark():
-        """Helligkeit der Leiste hinter dem Tray-Symbol: die Ecken des Symbolbereichs vom Bildschirm lesen (geht nur unter X11)."""
+        """Helligkeit der Leiste (nur X11, Bildschirminhalt lesen). Erst direkt hinter dem Tray-Symbol; liefert das Tray keine Position
+        (Statusnotifier), dann an dem Bildschirmrand, an dem die Leiste Platz reserviert (Differenz Bildschirm/verfügbarer Bereich)."""
         try:
+            scr = QApplication.primaryScreen()
+            if scr is None or scr.name().startswith("wayland") or os.environ.get("XDG_SESSION_TYPE") == "wayland":
+                return None
             g = tray.geometry()
-            if g.isEmpty():
+            if not g.isEmpty():
+                scr = QApplication.screenAt(g.center()) or scr
+                img = scr.grabWindow(0, g.x(), g.y(), g.width(), g.height()).toImage()
+                if not img.isNull() and img.width() >= 4:
+                    return _lum(img, [(1, 1), (img.width() - 2, 1), (1, img.height() - 2), (img.width() - 2, img.height() - 2)]) < 128
+            geo, av = scr.geometry(), scr.availableGeometry()
+            xs = [geo.x() + int(geo.width() * k / 12) for k in range(1, 12)]
+            ys = [geo.y() + int(geo.height() * k / 12) for k in range(1, 12)]
+            if av.top() > geo.top():
+                strip = (geo.x(), geo.y() + 3, geo.width(), 1)
+            elif av.bottom() < geo.bottom():
+                strip = (geo.x(), geo.bottom() - 3, geo.width(), 1)
+            elif av.left() > geo.left():
+                strip = (geo.x() + 3, geo.y(), 1, geo.height())
+            elif av.right() < geo.right():
+                strip = (geo.right() - 3, geo.y(), 1, geo.height())
+            else:
                 return None
-            scr = QApplication.screenAt(g.center()) or QApplication.primaryScreen()
-            if scr is None or scr.name().startswith("wayland"):
+            img = scr.grabWindow(0, *strip).toImage()
+            if img.isNull():
                 return None
-            pm = scr.grabWindow(0, g.x(), g.y(), g.width(), g.height()).toImage()
-            if pm.isNull() or pm.width() < 4:
-                return None
-            pts = [(1, 1), (pm.width() - 2, 1), (1, pm.height() - 2), (pm.width() - 2, pm.height() - 2)]
-            lum = sum(0.299 * pm.pixelColor(x, y).red() + 0.587 * pm.pixelColor(x, y).green() + 0.114 * pm.pixelColor(x, y).blue() for x, y in pts) / len(pts)
-            return lum < 128
+            pts = [(x - strip[0], 0) for x in xs] if strip[3] == 1 else [(0, y - strip[1]) for y in ys]
+            return _lum(img, pts) < 128
         except Exception:
             return None
 

@@ -206,7 +206,7 @@ def merge_content(rc, lc):
 MIRROR_SUB = "FreeStickyNotes"
 IMGREF_RE = re.compile(r"\]\(img:([^)\s]+)\)")
 IMGMD_RE = re.compile(r"!\[[^\]\n]*\]\([^)\n]*\)")                   # Markdown-Bild
-RELIMG_RE = re.compile(r"\]\((?:[^)\s]*?/)images/([^)\s/]+)\)")      # relativer Link auf das Bild im Sync-Ordner
+RELIMG_RE = re.compile(r"\]\((?:[^)\s]*?/)?images/([^)\s/]+)\)")      # auch ohne Pfadanfang (LibreOffice u. a. kürzen den Link)      # relativer Link auf das Bild im Sync-Ordner
 
 
 def mirror_title(text):
@@ -239,8 +239,13 @@ def norm_md(s):
     return re.sub(r"\n{3,}", "\n\n", s).strip()
 
 
+def squash(text):
+    """Nur zum Vergleichen: ohne jede Art von Leerraum, damit Umformatierungen (Leerzeilen, Zeilenenden) nie als Änderung zählen."""
+    return re.sub(r"\s+", "", text or "")
+
+
 def thash(text):
-    return hashlib.sha1(norm_md(text).encode("utf-8")).hexdigest()
+    return hashlib.sha1(squash(text).encode("utf-8")).hexdigest()
 
 
 def md_from_text(text, img_rel):
@@ -355,18 +360,25 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
         ext = text_from_md(body)
         cur = n.get("text") or ""
         m_new = dict(m, file=f, etag=etag, fid=fid or m.get("fid") or "")
-        if norm_md(ext) == norm_md(cur):                           # nur Umbenennung/Berührung, Text gleich
+        if squash(ext) == squash(cur):                           # nur Umbenennung/Berührung, Text gleich
             R[nid] = m_new
             touched.add(nid)
             continue
         lc = content_of(n)
         rc = {"text": ext, "html": text_to_html(ext), "color": lc["color"], "fs": lc["fs"]}
-        if not m.get("th") or thash(cur) == m.get("th"):           # Haftnotiz seit der Kopie unverändert: Text aus der Notes-App übernehmen
+        canon = md_from_text(ext, img_rel)
+        relinks = [x.group(0) for x in RELIMG_RE.finditer(body)]
+        bad_links = any(("](" + img_rel + urllib.parse.quote(urllib.parse.unquote(x[2:-1].rsplit("images/", 1)[1])) + ")") != x for x in relinks)
+        if not m.get("th2") or thash(cur) == m.get("th2"):           # Haftnotiz seit der Kopie unverändert: Text aus der Notes-App übernehmen
             nc = rc
-            m_new["h"] = hashlib.sha1(md_from_text(ext, img_rel).encode("utf-8")).hexdigest()
-            m_new["th"] = thash(ext)
+            m_new["h"] = "" if bad_links else hashlib.sha1(canon.encode("utf-8")).hexdigest()      # abweichende Bild-Links: Datei danach sauber neu schreiben
+            m_new["th2"] = thash(ext)
         else:                                                      # beides geändert: zusammenführen, Datei wird danach damit ersetzt
-            nc = merge_content(rc, lc)
+            se, sc = squash(ext), squash(cur)
+            if se in sc or sc in se:                           # eine Fassung enthält die andere schon: die längere nehmen, nie doppeln
+                nc = rc if len(se) >= len(sc) else lc
+            else:
+                nc = merge_content(rc, lc)
             m_new["h"] = ""
         R[nid] = m_new
         touched.add(nid)
@@ -432,8 +444,8 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                 body = d.get(urllib.parse.quote(f)).decode("utf-8", "replace")
             except SyncError:
                 return False
-            if m.get("th"):
-                return thash(text_from_md(body)) == m["th"]
+            if m.get("th2"):
+                return thash(text_from_md(body)) == m["th2"]
             return hashlib.sha1(body.replace("\r\n", "\n").encode("utf-8")).hexdigest() == m.get("h")
 
         def same_content(f, md):
@@ -477,20 +489,20 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
             if name in listing and not (m and old == name):            # Datei gleichen Namens, nicht in unserem Stand
                 same = same_content(name, md)
                 if same:                                                # identischer Inhalt: von einem anderen Rechner angelegt -> übernehmen
-                    M[nid] = {"file": name, "h": h, "etag": same, "th": thash(contents[nid]), "fid": full[name][1]}
+                    M[nid] = {"file": name, "h": h, "etag": same, "th2": thash(contents[nid]), "fid": full[name][1]}
                     touched.add(nid)
                     continue
                 name = "%s (%s).md" % (name[:-3], nid[:6])             # sonst fremde Datei: nie anfassen
                 if name in listing and not (m and old == name):
                     same = same_content(name, md)
                     if same:
-                        M[nid] = {"file": name, "h": h, "etag": same, "th": thash(contents[nid]), "fid": full[name][1]}
+                        M[nid] = {"file": name, "h": h, "etag": same, "th2": thash(contents[nid]), "fid": full[name][1]}
                         touched.add(nid)
                     continue
             etag = d.put(urllib.parse.quote(name), md.encode("utf-8"), listing[name] if (m and old == name and name in listing) else None)
             if untouched and old != name:
                 d.delete(urllib.parse.quote(old))                       # umbenannt (Titel geändert)
-            M[nid] = {"file": name, "h": h, "etag": etag, "th": thash(contents[nid]), "fid": (m or {}).get("fid", "") if old == name else ""}
+            M[nid] = {"file": name, "h": h, "etag": etag, "th2": thash(contents[nid]), "fid": (m or {}).get("fid", "") if old == name else ""}
             touched.add(nid)
             res["stats"]["mirror"] = res["stats"].get("mirror", 0) + 1
         if touched or any(not m.get("fid") for m in M.values()):

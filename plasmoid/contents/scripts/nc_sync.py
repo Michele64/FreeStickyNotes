@@ -240,6 +240,19 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         d = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), target)
         d.mkcol("")
         listing = d.listing("")
+
+        def ours(m, f):
+            """Datei f ist noch so, wie wir sie geschrieben haben: gleicher ETag oder (bei geändertem ETag) gleicher Inhalt."""
+            if not m or f not in listing:
+                return False
+            if listing[f] == m.get("etag"):
+                return True
+            try:
+                body = d.get(urllib.parse.quote(f))
+            except SyncError:
+                return False
+            return hashlib.sha1(body.replace(b"\r\n", b"\n")).hexdigest() == m.get("h")
+
         # gemeinsamen Stand vom Server holen (andere Rechner haben evtl. schon Dateien angelegt)
         st_, hd_, body_ = dav.request("GET", "mirror.json", ok=(200, 404))
         man_etag = (hd_.get("OC-ETag") or hd_.get("ETag") or "") if st_ == 200 else ""
@@ -254,7 +267,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         # eigene frühere Dateien, die der gemeinsame Stand anders führt (Doppelte aus der Zeit vor dem gemeinsamen Stand): wegräumen, sofern unverändert
         for nid, m in list(M.items()):
             f = m.get("file")
-            if nid in R and R[nid].get("file") != f and f in listing and listing[f] == m.get("etag"):
+            if nid in R and R[nid].get("file") != f and ours(m, f):
                 d.delete(urllib.parse.quote(f))
                 listing.pop(f, None)
             elif nid not in R and f in listing:
@@ -265,7 +278,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         for op, nid in ops:
             m = M.get(nid)
             old = m.get("file") if m else None
-            untouched = bool(m) and old in listing and listing[old] == m.get("etag")      # Datei noch so, wie wir sie geschrieben haben
+            untouched = ours(m, old)                                    # Datei noch so, wie wir sie geschrieben haben
             if op == "del":
                 if untouched:
                     d.delete(urllib.parse.quote(old))

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.36.3
+**Version:** 1.36.4
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.36.4** – Notes-App-Kopie: Eine `.md`-Datei gilt auch dann als unverändert (und wird bei Titeländerung umbenannt bzw. aktualisiert), wenn sich nur ihr ETag geändert hat, der Inhalt aber noch dem entspricht, was wir geschrieben haben (z. B. nach dem Öffnen/Speichern in der Notes-App). Nur echte Inhaltsänderungen in der Notes-App werden weiterhin nicht überschrieben.
 - **1.36.3** – Notes-App-Kopie mit mehreren Rechnern: Der Stand (welche `.md`-Datei zu welcher Notiz gehört) liegt jetzt zusätzlich als `mirror.json` im Sync-Ordner auf dem Server. Vorher legte jeder Rechner seine eigenen Dateien an (dieselbe Notiz erschien doppelt, z. B. „test“ und „test (abc123)“, und beim Umbenennen wurden beide umbenannt). Jetzt teilen sich alle Rechner dieselben Dateien; eigene frühere Doppel werden beim ersten Abgleich nach dem Update entfernt, sofern in der Notes-App nicht verändert. Dateien werden nur noch gelöscht, wenn die Notiz überall verschwunden ist (nicht, wenn sie auf einem Rechner nur vom Abgleich ausgenommen ist). Dateinamen bleiben stabil, auch wenn ein anderer Rechner nur einen Teil der Notizen kennt.
 - **1.36.2** – Notes-App-Kopie: Bilder in Notizen erscheinen als relativer Markdown-Link auf das Bild im Sync-Ordner (`../../<Sync-Ordner>/images/…`) statt als `img:`-Platzhalter. Die Bilder selbst werden nicht kopiert. Ob die Notes-App den Link anzeigt, hängt von ihrer Version ab.
 - **1.36.1** – Sync-Status zeigt jetzt eine zweite Zeile „Notes-App: nicht aktiv / N geschrieben, M unverändert gelassen / Fehler …“, damit man sieht, ob und warum die Spiegelung in die Notes-App läuft (neue Texte in allen 10 Sprachen).

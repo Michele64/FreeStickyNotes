@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.33.2
+**Version:** 1.33.3
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.33.3** – Klick auf ein eingefügtes Bild öffnet es im Standardprogramm (Bildbetrachter); Ziehen verschiebt das Bild weiterhin.
 - **1.33.2** – Fix: Plasmoid lud nicht („Cannot assign object of type Connections to property of type QQuickItem“): Das `Connections`-Objekt für den Nextcloud-Abgleich saß direkt im `PlasmaCore.Dialog` und liegt jetzt im Inhalt der Notiz.
 - **1.33.1** – Die Nextcloud-Einstellungen liegen auf einer eigenen Seite „Synchronisation“ (neue Datei `configSync.qml`, Kategorie in `config.qml`) statt unten in „Allgemein“.
 - **1.33.0** – Abgleich mit Nextcloud pro Notiz: Eintrag „✓ Diese Notiz synchronisieren“ im Notiz-Menü (neue Notizen standardmäßig aus, vom Server geladene an, ältere Notizen an, wenn der Abgleich schon aktiv war). Nicht markierte Notizen werden weder hoch- noch heruntergeladen noch auf dem Server gelöscht (neues Feld `sy` in den Notizdaten, `skip`-Liste an `nc_sync.py`).

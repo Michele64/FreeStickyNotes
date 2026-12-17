@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.3)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1756,8 +1756,9 @@ PlasmaCore.Dialog {
                     editor.cursorPosition = editor.positionAt(h.p.x, h.p.y);
                     return;
                 }
-                if (h.image) {
-                    return;
+                if (h.image) {                                        // Klick auf ein Bild: im Standardprogramm öffnen
+                    var iurl = dlg.imgDirUrl + encodeURIComponent(h.el.url);
+                    Qt.callLater(function () { Qt.openUrlExternally(iurl); });
                 } else if (h.link) {
                     var url = h.link;
                     Qt.callLater(function () { Qt.openUrlExternally(url); });

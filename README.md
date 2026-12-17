@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.33.2
+**Version:** 1.33.3
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.2.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.3.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -106,7 +106,7 @@ Der Linktext ist der Dateiname; ist er für die Notizbreite zu lang, wird er in 
 
 ## Elemente verschieben (ab 1.18.5)
 
-Bilder, Links/Dateien und Audio-Player lassen sich per Drag & Drop an eine andere Stelle oder in eine andere Notiz ziehen: Bild oder Link anklicken und ziehen (ein einfacher Klick öffnet den Link weiterhin), beim Audio-Player Strg gedrückt halten und ziehen. Der blinkende Strich zeigt die Zielposition.
+Bilder, Links/Dateien und Audio-Player lassen sich per Drag & Drop an eine andere Stelle oder in eine andere Notiz ziehen: Bild oder Link anklicken und ziehen (ein einfacher Klick öffnet den Link bzw. das Bild weiterhin), beim Audio-Player Strg gedrückt halten und ziehen. Der blinkende Strich zeigt die Zielposition.
 
 **Text markieren und woandershin kopieren:** Text mit der Maus markieren, dann die Markierung anfassen und ziehen. Der Text wird (ohne Verschieben, nur als Kopie) in eine andere Notiz oder in ein anderes Programm gezogen und dort als Text eingefügt (andere Programme bekommen auch die Formatierung mit). Ein einfacher Klick in die Markierung hebt sie wie gewohnt auf. Text, der von außen auf eine Notiz gezogen wird, wird an der Einfügemarke eingefügt.
 

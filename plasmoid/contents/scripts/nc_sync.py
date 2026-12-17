@@ -643,8 +643,11 @@ def sync(payload, data_dir, img_dir):
                         S[nid] = {"h": rh, "etag": retag}
                         st["down"] += 1
                     elif remote_changed and local_changed:     # Konflikt: beide Fassungen in einer Notiz zusammenführen
-                        if rc["text"].strip() == lc["text"].strip():
-                            mc = rc                             # nur Formatierung/Farbe anders: Serverfassung gewinnt
+                        sr, sl = squash(rc["text"]), squash(lc["text"])
+                        if sr == sl:
+                            mc = rc                             # nur Formatierung/Farbe/Leerraum anders: Serverfassung gewinnt
+                        elif sr in sl or sl in sr:              # eine Fassung enthält die andere schon: die längere nehmen, nie doppeln
+                            mc = rc if len(sr) >= len(sl) else lc
                         else:
                             mc = merge_content(rc, lc)
                         upload(nid, mc, retag)

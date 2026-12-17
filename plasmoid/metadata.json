@@ -33,7 +33,7 @@
         "Name[pl]": "Wolne karteczki",
         "Name[pt_BR]": "Notas adesivas livres",
         "Name[zh_CN]": "自由便笺",
-        "Version": "1.37.3",
+        "Version": "1.37.4",
         "Website": "https://github.com/Michele64/FreeStickyNotes"
     },
     "X-Plasma-API-Minimum-Version": "6.0",

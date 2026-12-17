@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.35.1
+ * Version 1.35.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -519,6 +519,9 @@ Item {
             syncSoon.restart();           // Änderung bald an Nextcloud melden
     }
 
+    signal settingsRequested()
+    function openSettings() { settingsRequested(); }
+
     function utf8Base64(str) {
         var bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (m, h) {
             return String.fromCharCode(parseInt(h, 16));
@@ -542,14 +545,14 @@ Item {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};
         for (var i = 0; i < settingKeys.length; ++i)
             o[settingKeys[i]] = cfg[settingKeys[i]];
         execCounter++;
-        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && "
+        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && umask 077 && "
             + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "
             + "# FSN-WRITE " + execCounter);
     }

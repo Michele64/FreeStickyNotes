@@ -119,6 +119,7 @@ def make_main():
     s = re.sub(r"import org\.kde\.plasma\.plasmoid\nimport org\.kde\.plasma\.core as PlasmaCore\nimport org\.kde\.kirigami as Kirigami\nimport org\.kde\.plasma\.plasma5support as P5Support\n", "", s)
     s = s.replace('import "md.js" as MD', 'import "md.js" as MD\nimport "tr.js" as T')
     s = s.replace("PlasmoidItem {", "Item {\n    width: 0\n    height: 0", 1)
+    s = re.sub(r"    function openSettings\(\) \{[^\n]*// FSN-OPENSETTINGS[^\n]*\n", "    signal settingsRequested()\n    function openSettings() { settingsRequested(); }\n", s, count=1)
     s = s.replace("Plasmoid.configuration", "cfg")
     s = s.replace("    UpdateNotifier { id: updater; appVersion: root.appVersion }   // nur Plasmoid (make_qt entfernt die Zeile)\n", "")
     for line in ('    Plasmoid.icon: "org.chesi.freenotes"\n',

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.35.1
+**Version:** 1.35.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.35.2** – Sync-Wolke in der Titelleiste jetzt als Umriss im Stil der anderen Symbole, Klick öffnet die Einstellungen. (Passwort-Fix betrifft nur das Plasmoid.)
 - **1.35.1** – Schatten-Rand schmaler (14 statt 26 px, 12 Schichten): weniger Fläche um die Notiz, die Klicks abfängt.
 - **1.35.0** – Neu: Sync-Anzeige in der Titelleiste. Notizen, die abgeglichen werden, zeigen rechts im Titel eine kleine Wolke: grau = Sync aktiv, pulsierend = läuft gerade, rot mit „!“ = letzter Abgleich fehlgeschlagen (Tooltip nennt den Zustand). Notizen ohne Sync-Haken oder bei ausgeschaltetem Sync zeigen nichts. Neue Texte „Sync active“ und „Sync failed – see settings“ in allen 10 Sprachen.
 - **1.34.5** – Fix: Das Tray-Menü war nach dem Start zu klein (mit Scroll-Pfeilen). Der Eintrag „Jetzt synchronisieren“ wurde erst beim Öffnen des Menüs eingeblendet, Qt hatte die Größe aber schon vorher ohne ihn gemessen. Die Sichtbarkeit wird jetzt beim Start und bei Änderung der Sync-Einstellungen gesetzt (`update_sync_entry` in `app.py`).

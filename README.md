@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.35.1
+**Version:** 1.35.2
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.35.1.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.35.2.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -61,7 +61,7 @@ Rechtsklick auf das Symbol → *Freie Haftnotizen konfigurieren …*:
 * **Papierecke** unten links an/aus
 * **Pinnen** – neue Notizen standardmäßig auf den Desktop pinnen (Stecknadel in Komplementärfarbe, hinter Fenstern, nicht verschiebbar)
 * **Textfarbe** – Farbe für Text, Titel, Menü und Audioplayer (Standard #070304)
-* **Titelleiste** zeigt die erste Zeile der Notiz; bei Notizen mit aktivem Sync steht rechts eine kleine Wolke (grau = Sync aktiv, pulsierend = läuft gerade, rot mit „!“ = letzter Abgleich fehlgeschlagen)
+* **Titelleiste** zeigt die erste Zeile der Notiz; bei Notizen mit aktivem Sync steht rechts eine kleine Umriss-Wolke (Klick öffnet die Einstellungen; grau = Sync aktiv, pulsierend = läuft gerade, rot mit „!“ = letzter Abgleich fehlgeschlagen)
 * **Export** aller Notizen als `.txt`, `.md` oder `.json` (JSON enthält auch Farbe, Position und Größe)
 
 

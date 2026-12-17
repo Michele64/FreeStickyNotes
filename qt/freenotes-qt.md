@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.10
+**Version:** 1.37.11
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.11** – Qt-App: Tray-Symbol ohne Transparenz gezeichnet, „Weiß“/„Schwarz“ sind jetzt wirklich `#ffffff`/`#000000` (vorher leicht abgedunkelt). Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.10** – Qt-App (X11): Symbolfarbe „Automatisch“ liest jetzt die Helligkeit der Leiste hinter dem Tray-Symbol vom Bildschirm (weiß auf dunkler, schwarz auf heller Leiste; Neuprüfung jede Minute). Ist das nicht möglich (z. B. Wayland), bleibt es bei der Textfarbe des Themes. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.9** – Qt-App: Die Farbe des einfarbigen Tray-Symbols ist im Tray-Menü wählbar (Symbolfarbe im Infobereich: Automatisch = Textfarbe des Themes, Weiß für dunkle Leisten, Schwarz für helle); die Wahl steht in `tray-color.txt` im Datenordner. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.8** – Qt-App: Das Symbol im Systemabschnitt ist jetzt wie beim Plasmoid das einfarbige Umriss-Symbol (Textfarbe des Themes; `FSN_TRAY_COLOR=#rrggbb` überschreibt die Farbe). Das bunte Anwendungssymbol (Fenster, Starter) bleibt unverändert. Plasmoid: nur Versionsnummer angeglichen.

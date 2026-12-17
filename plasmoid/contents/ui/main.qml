@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.30.3
+ * Version 1.31.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,8 +15,8 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.30.3"
-    readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0"]
+    readonly property string appVersion: "1.31.1"
+    readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
     readonly property real colorIntensity: Plasmoid.configuration.colorIntensity / 100
@@ -131,7 +131,7 @@ PlasmoidItem {
         var n = notesModel.count;
         var nx = 200 + (n % 8) * 32;
         var ny = 200 + (n % 8) * 32;
-        var col = noteColors[n % noteColors.length];
+        var col = noteColors[n % 7];   // neue Notizen wechseln durch die ersten sieben Farben (Weiß nur manuell)
         if (afterIndex !== undefined && afterIndex >= 0 && afterIndex < n) {
             var o = notesModel.get(afterIndex);
             nx = o.nx + 36;

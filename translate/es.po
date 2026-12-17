@@ -1,7 +1,7 @@
-# Free Sticky Notes es translation, version 1.30.3
+# Free Sticky Notes es translation, version 1.31.1
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.30.3\n"
+"Project-Id-Version: org.chesi.freenotes 1.31.1\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,9 @@ msgstr "Seleccionar todo"
 
 msgid "Transparency:"
 msgstr "Transparencia:"
+
+msgid "Font"
+msgstr "Fuente"
 
 msgid "Clear note"
 msgstr "Vaciar nota"

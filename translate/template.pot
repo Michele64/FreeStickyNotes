@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.30.3\n"
+"Project-Id-Version: org.chesi.freenotes 1.31.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -34,6 +34,9 @@ msgid "Select all"
 msgstr ""
 
 msgid "Transparency:"
+msgstr ""
+
+msgid "Font"
 msgstr ""
 
 msgid "Clear note"

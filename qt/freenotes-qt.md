@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.19.3
+**Version:** 1.20.1
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.20.1** – Schriftgröße im Notiz-Menü: eine Zeile „−  Schrift 15  +“ statt „Größerer/Kleinerer Text“.
+- **1.20.0** – Zusätzliche Notizfarbe Weiß im Farbmenü der Notiz.
 - **1.19.3** – Transparenz: Der Schatten um die Notiz wird im gleichen Maß durchscheinend wie das Blatt.
 - **1.19.2** – Transparenz: Die umgeblätterte Ecke bleibt wieder deckend; nur Blatt und Kopfzeile werden durchscheinend.
 - **1.19.1** – Transparenz: Die umgeblätterte Ecke wird ebenfalls durchscheinend.

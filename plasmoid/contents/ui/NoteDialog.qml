@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.30.3)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.31.1)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1813,10 +1813,7 @@ PlasmaCore.Dialog {
                 a.push({ sep: true });
                 a.push({ fmt: true });
                 a.push({ sep: true });
-                a.push({ text: i18n("Larger text"), keepOpen: true, run: function () {
-                    dlg.controller.updateNote(dlg.noteIndex, { fontSize: Math.min(48, dlg.fontSize + 1) }); } });
-                a.push({ text: i18n("Smaller text"), keepOpen: true, run: function () {
-                    dlg.controller.updateNote(dlg.noteIndex, { fontSize: Math.max(8, dlg.fontSize - 1) }); } });
+                a.push({ size: true });
                 a.push({ colors: true });
                 a.push({ sep: true });
                 a.push({ text: i18n("Save positions"), run: function () { dlg.controller.readPositions(); } });
@@ -1836,7 +1833,7 @@ PlasmaCore.Dialog {
                 });
                 var h = 0;
                 for (var k = 0; k < a.length; ++k)
-                    h += a[k].sep ? 7 : ((a[k].colors || a[k].fmt) ? 28 : 24);
+                    h += a[k].sep ? 7 : ((a[k].colors || a[k].fmt || a[k].size) ? 28 : 24);
                 contentH = h;
                 actions = a;
             }
@@ -1851,7 +1848,7 @@ PlasmaCore.Dialog {
                 delegate: Item {
                     required property var modelData
                     width: list.width
-                    height: modelData.sep ? 7 : ((modelData.colors || modelData.fmt) ? 28 : 24)
+                    height: modelData.sep ? 7 : ((modelData.colors || modelData.fmt || modelData.size) ? 28 : 24)
 
                     // Trennlinie
                     Rectangle {
@@ -1863,7 +1860,7 @@ PlasmaCore.Dialog {
 
                     // Menüeintrag
                     Rectangle {
-                        visible: !modelData.sep && !modelData.colors && !modelData.fmt
+                        visible: !modelData.sep && !modelData.colors && !modelData.fmt && !modelData.size
                         anchors.fill: parent
                         radius: 3
                         color: itemArea.containsMouse && itemArea.enabled ? "#DCEBFA" : "transparent"
@@ -1883,6 +1880,52 @@ PlasmaCore.Dialog {
                                 modelData.run();
                                 if (!keep)
                                     ctx.visible = false;
+                            }
+                        }
+                    }
+
+                    // Schriftgröße: [−]  Schrift 15  [+]  (Menü bleibt offen)
+                    Row {
+                        visible: !!modelData.size
+                        anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                        spacing: 4
+                        Repeater {
+                            model: [-1, 0, 1]
+                            delegate: Item {
+                                required property int modelData
+                                width: modelData === 0 ? list.width - 12 - 2 * 34 - 8 : 34
+                                height: 22
+                                Rectangle {
+                                    visible: parent.modelData !== 0
+                                    anchors.fill: parent
+                                    radius: 3
+                                    color: szArea.containsMouse ? "#DCEBFA" : "#EFEFEF"
+                                    border.width: 1
+                                    border.color: "#C8C8C8"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: parent.parent.modelData < 0 ? "−" : "+"
+                                        font.pixelSize: 15
+                                        font.bold: true
+                                        color: dlg.textColor
+                                    }
+                                    MouseArea {
+                                        id: szArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: {
+                                            var d = parent.parent.modelData;
+                                            dlg.controller.updateNote(dlg.noteIndex, { fontSize: Math.max(8, Math.min(48, dlg.fontSize + d)) });
+                                        }
+                                    }
+                                }
+                                Text {
+                                    visible: parent.modelData === 0
+                                    anchors.centerIn: parent
+                                    text: i18n("Font") + " " + dlg.fontSize
+                                    font.pixelSize: 13
+                                    color: dlg.textColor
+                                }
                             }
                         }
                     }
@@ -1939,14 +1982,14 @@ PlasmaCore.Dialog {
                     Row {
                         visible: !!modelData.colors
                         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-                        spacing: 5
+                        spacing: 4
                         Repeater {
                             model: dlg.controller.noteColors
                             delegate: Rectangle {
                                 required property string modelData
-                                width: 20
-                                height: 20
-                                radius: 10
+                                width: 18
+                                height: 18
+                                radius: 9
                                 color: modelData
                                 border.width: Qt.colorEqual(modelData, dlg.noteColor) ? 2 : 1
                                 border.color: Qt.colorEqual(modelData, dlg.noteColor) ? "#333333" : "#888888"

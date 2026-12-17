@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.30.3
+Version 1.31.1
 """
 import os
 import struct
@@ -32,6 +32,7 @@ SINGULAR = {
     "Paste": {"de": "Einfügen", "da": "Sæt ind", "it": "Incolla", "fr": "Coller"},
     "Select all": {"de": "Alles auswählen", "da": "Markér alt", "it": "Seleziona tutto", "fr": "Tout sélectionner"},
     "Transparency:": {"de": "Transparenz:", "da": "Gennemsigtighed:", "it": "Trasparenza:", "fr": "Transparence :"},
+    "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Police"},
     "Clear note": {"de": "Notiz leeren", "da": "Ryd note", "it": "Svuota nota", "fr": "Vider la note"},
     "Larger text": {"de": "Größere Schrift", "da": "Større tekst", "it": "Testo più grande", "fr": "Texte plus grand"},
     "Smaller text": {"de": "Kleinere Schrift", "da": "Mindre tekst", "it": "Testo più piccolo", "fr": "Texte plus petit"},
@@ -166,9 +167,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.30.3",
+        f"# Free Sticky Notes {lang} translation, version 1.31.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.30.3\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.31.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -218,7 +219,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.30.3\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.31.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

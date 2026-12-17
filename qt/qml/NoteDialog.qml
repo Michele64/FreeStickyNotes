@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.35.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.35.6)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1418,24 +1418,18 @@ Window {
                     }
                     Item {
                         anchors.centerIn: parent
-                        width: 14; height: 10
+                        width: 17; height: 12
                         opacity: syncInd.st === "busy" ? syncInd.pulse : (syncInd.st === "error" ? 1.0 : 0.9)
-                        Shape {
+                        // SVG statt Shape: wird von Qt selbst geglättet gerendert (unabhängig von Multisampling/Grafiktreiber), Farbe per Data-URL
+                        Image {
                             anchors.fill: parent
-                            antialiasing: true
-                            scale: 1.2
-                            ShapePath {
-                                strokeColor: syncInd.tint
-                                strokeWidth: 1.5
-                                fillColor: "transparent"
-                                joinStyle: ShapePath.RoundJoin
-                                capStyle: ShapePath.RoundCap
-                                startX: 3; startY: 9.2
-                                PathLine { x: 10.8; y: 9.2 }
-                                PathArc { x: 10.8; y: 4.6; radiusX: 2.3; radiusY: 2.3; direction: PathArc.Counterclockwise }
-                                PathArc { x: 5.4; y: 4.6; radiusX: 2.9; radiusY: 2.9; direction: PathArc.Counterclockwise }
-                                PathArc { x: 3; y: 9.2; radiusX: 2.6; radiusY: 2.6; direction: PathArc.Counterclockwise }
-                            }
+                            sourceSize: Qt.size(68, 48)            // 4-fach gerendert, wird glatt verkleinert (auch bei HiDPI scharf)
+                            smooth: true
+                            mipmap: true
+                            source: "data:image/svg+xml;utf8," + encodeURIComponent(
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="12" viewBox="0 0 17 12">'
+                                + '<path d="M3.6 11H12.96A2.76 2.76 0 0 0 12.96 5.5A3.5 3.5 0 0 0 6.5 5.5A3.1 3.1 0 0 0 3.6 11Z" fill="none" stroke="'
+                                + syncInd.tint + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>')
                         }
                         // Fehler: Ausrufezeichen im Inneren
                         Text {

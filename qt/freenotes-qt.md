@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.35.2
+**Version:** 1.35.6
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,10 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.35.6** – Qt-App: die in 1.35.4 eingeschaltete Mehrfach-Abtastung wieder entfernt (nicht nötig, seit die Wolke ein SVG ist; spart Grafikspeicher und Rechenzeit).
+- **1.35.5** – Sync-Wolke als SVG (Data-URL, Farbe passend zum Text) statt als gezeichneter Pfad: wird von Qt selbst geglättet und ist unabhängig vom Grafiktreiber scharf.
+- **1.35.4** – Qt-App: Mehrfach-Abtastung (4×) für alle Fenster eingeschaltet, damit gezeichnete Formen wie die Sync-Wolke unter X11 nicht mehr verpixelt aussehen.
+- **1.35.3** – Sync-Wolke glatter gezeichnet (vorher verpixelt).
 - **1.35.2** – Sync-Wolke in der Titelleiste jetzt als Umriss im Stil der anderen Symbole, Klick öffnet die Einstellungen. (Passwort-Fix betrifft nur das Plasmoid.)
 - **1.35.1** – Schatten-Rand schmaler (14 statt 26 px, 12 Schichten): weniger Fläche um die Notiz, die Klicks abfängt.
 - **1.35.0** – Neu: Sync-Anzeige in der Titelleiste. Notizen, die abgeglichen werden, zeigen rechts im Titel eine kleine Wolke: grau = Sync aktiv, pulsierend = läuft gerade, rot mit „!“ = letzter Abgleich fehlgeschlagen (Tooltip nennt den Zustand). Notizen ohne Sync-Haken oder bei ausgeschaltetem Sync zeigen nichts. Neue Texte „Sync active“ und „Sync failed – see settings“ in allen 10 Sprachen.

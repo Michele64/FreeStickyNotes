@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.35.2
+**Version:** 1.35.6
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,10 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.35.6** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
+- **1.35.5** – Sync-Wolke als SVG (Data-URL, Farbe passend zum Text) statt als gezeichneter Pfad: wird von Qt selbst geglättet und ist unabhängig vom Grafiktreiber scharf.
+- **1.35.4** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
+- **1.35.3** – Sync-Wolke glatter gezeichnet (Kurven-Renderer bzw. Mehrfach-Abtastung statt skaliertem Pfad, vorher verpixelt).
 - **1.35.2** – Sync-Wolke in der Titelleiste jetzt als Umriss im Stil der anderen Symbole, Klick öffnet die Einstellungen. Behoben: Das Nextcloud-App-Passwort ging bei Updates verloren (wurde nicht in der Einstellungs-Sicherung `settings.json` abgelegt; Datei jetzt nur für den Benutzer lesbar). Nach dem ersten Update auf diese Version das Passwort einmal neu eingeben.
 - **1.35.1** – Schatten-Rand schmaler (14 statt 26 px, 12 Schichten): deutlich weniger Fläche um die Notiz, die Klicks abfängt. Qt-App: nur Versionsnummer angeglichen.
 - **1.35.0** – Neu: Sync-Anzeige in der Titelleiste. Notizen, die abgeglichen werden, zeigen rechts im Titel eine kleine Wolke: grau = Sync aktiv, pulsierend = läuft gerade, rot mit „!“ = letzter Abgleich fehlgeschlagen (Tooltip nennt den Zustand). Notizen ohne Sync-Haken oder bei ausgeschaltetem Sync zeigen nichts. Neue Texte „Sync active“ und „Sync failed – see settings“ in allen 10 Sprachen.

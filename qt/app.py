@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.6
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.8
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.6"
+APP_VERSION = "1.37.8"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -807,7 +807,36 @@ def main():
         QMetaObject.invokeMethod(main_root, name, Qt.DirectConnection)
 
     # ---------- Symbol im Systemabschnitt ----------
-    tray = QSystemTrayIcon(icon, app)
+    # Symbol im Systemabschnitt: wie beim Plasmoid das einfarbige Umriss-Symbol (Anwendungssymbol bleibt das bunte).
+    # Farbe = Textfarbe des Themes (FSN_TRAY_COLOR=#rrggbb überschreibt, z. B. für dunkle Leisten bei hellem Theme).
+    def make_tray_icon():
+        from PySide6.QtCore import QByteArray
+        from PySide6.QtGui import QColor, QPainter, QPixmap
+        from PySide6.QtSvg import QSvgRenderer
+        col = QColor(os.environ.get("FSN_TRAY_COLOR") or "")
+        if not col.isValid():
+            col = app.palette().color(app.palette().ColorRole.WindowText)
+        c = col.name()
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="none" stroke="%s" stroke-width="8.5" stroke-linejoin="round" '
+               'stroke-linecap="round" opacity="0.9"><path d="M14 8H86V92H38L14 68Z"/>'
+               '<path d="M14 68L38 92V76Q38 68 30 68Z" fill="%s" fill-opacity="0.35"/>'
+               '<path d="M28 28H72M28 42H72M28 56H52"/></g></svg>') % (c, c)
+        rend = QSvgRenderer(QByteArray(svg.encode("utf-8")))
+        ic = QIcon()
+        for sz in (16, 22, 24, 32, 48, 64):
+            pm = QPixmap(sz, sz)
+            pm.fill(Qt.transparent)
+            p = QPainter(pm)
+            rend.render(p)
+            p.end()
+            ic.addPixmap(pm)
+        return ic
+    try:
+        tray_icon = make_tray_icon()
+    except Exception as e:                      # QtSvg fehlt o. ä.: buntes Anwendungssymbol
+        print("Tray-Symbol:", e)
+        tray_icon = icon
+    tray = QSystemTrayIcon(tray_icon, app)
     tray.setToolTip("%s %s" % (tr(cat, "Free Sticky Notes"), APP_VERSION))
     menu = QMenu()
     upd_action = menu.addAction(tr(cat, "Check for updates …"))

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.5
+**Version:** 1.37.6
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.6** – Update-Prüfung der Qt-App und `update.sh`: Die GitHub-Release-Liste enthielt die `qt-v…`-Releases teils nicht (Meldung „Prüfung fehlgeschlagen“, obwohl das Release existiert). Wird dort keines gefunden, werden jetzt die Tags direkt abgefragt und das passende Release einzeln geladen. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.5** – Bilder: Notizen, deren Bild-Pfad nur noch `images/NAME` lautete (Rest aus früheren Fassungen der Notes-App-Übernahme), zeigen das Bild wieder; der Pfad wird beim nächsten Abgleich auf den lokalen Bilderordner umgebogen. Plasmoid und Qt-App nutzen dasselbe Sync-Skript.
 - **1.37.4** – Abgleich: Konflikt-Zusammenführung (beide Seiten geändert) vergleicht den Text jetzt ohne Leerraum und führt nie zusammen, wenn eine Fassung die andere schon enthält. Ursache der endlosen Verdopplung mit Trennlinien bei mehreren Rechnern: Notes-App-Übernahme auf einem Rechner und von der App neu erzeugtes HTML auf dem anderen galten als Konflikt. Plasmoid und Qt-App nutzen dasselbe Sync-Skript.
 - **1.37.3** – Notes-App: Schutz gegen Endlos-Zusammenführung. Vergleiche ignorieren jetzt jeden Leerraum (die App erzeugt den Text aus dem HTML mit anderen Leerzeilen, das galt fälschlich als „beide Seiten geändert“ und hängte bei jedem Abgleich eine weitere Kopie mit Trennlinie an). Enthält eine Fassung die andere schon, wird nie zusammengeführt/verdoppelt. Plasmoid: gleiche Änderung im Sync-Skript.

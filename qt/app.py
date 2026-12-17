@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.5
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.6
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.5"
+APP_VERSION = "1.37.6"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -442,6 +442,21 @@ def latest_qt_release():
         if m and any(a.get("name") == "FreeStickyNotes-Qt-%s.zip" % m.group(1) for a in rel.get("assets", [])):
             if best is None or _vtuple(m.group(1)) > _vtuple(best):
                 best = m.group(1)
+    if best is None and not os.environ.get("FSN_RELEASE_API"):
+        # Die Release-Liste von GitHub enthält die qt-v-Releases nicht immer (Sortierung nach Commit-Datum): Tags direkt abfragen
+        base = RELEASES_API.split("/releases")[0]
+        def get(url):
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"}), timeout=15) as r:
+                return json.load(r)
+        tags = sorted({m.group(1) for t in get(base + "/tags?per_page=100") for m in [re.fullmatch(r"qt-v(\d+\.\d+\.\d+)", t.get("name", ""))] if m},
+                      key=_vtuple, reverse=True)
+        for v in tags[:5]:
+            try:
+                rel = get(base + "/releases/tags/qt-v" + v)
+            except Exception:
+                continue
+            if not rel.get("draft") and not rel.get("prerelease") and any(a.get("name") == "FreeStickyNotes-Qt-%s.zip" % v for a in rel.get("assets", [])):
+                return v
     return best
 
 

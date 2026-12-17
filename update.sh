@@ -73,6 +73,27 @@ for r in rels:
     v = tuple(int(x) for x in m.group(1).split("."))
     if url and (best is None or v > best[0]):
         best = (v, m.group(1), url)
+if not best and "FSN_RELEASE_API" not in __import__("os").environ and "/releases" in api:
+    # Release-Liste enthält die Release dieser Komponente nicht (GitHub sortiert nach Commit-Datum): Tags direkt abfragen
+    base = api.split("/releases")[0]
+    def get(url):
+        return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"}), timeout=20))
+    pat = r"qt-v(\d+\.\d+\.\d+)" if comp == "qt" else r"v(\d+\.\d+\.\d+)"
+    cand = []
+    for t in get(base + "/tags?per_page=100"):
+        m = re.fullmatch(pat, t.get("name", ""))
+        if m:
+            cand.append((tuple(int(x) for x in m.group(1).split(".")), m.group(1), t["name"]))
+    for v, ver, tag in sorted(cand, reverse=True)[:5]:
+        try:
+            r = get(base + "/releases/tags/" + tag)
+        except Exception:
+            continue
+        name = ("FreeStickyNotes-Qt-%s.zip" if comp == "qt" else "FreeStickyNotes-%s.zip") % ver
+        url = next((a["browser_download_url"] for a in r.get("assets", []) if a["name"] == name), None)
+        if url and not r.get("draft") and not r.get("prerelease"):
+            best = (v, ver, url)
+            break
 if not best:
     sys.exit(2)
 print(best[1], best[2])

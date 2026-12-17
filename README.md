@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.33.0
+**Version:** 1.33.1
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.0.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.1.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -128,7 +128,7 @@ Neben den Notizen (`notes.json`) werden auch die Einstellungen in `~/.local/shar
 
 ## Synchronisation mit Nextcloud (ab 1.32.0, Qt-App ab 1.21.0)
 
-Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgleichen (Einstellungen → „Mit Nextcloud synchronisieren“; Server-Adresse, Benutzername, **App-Passwort** aus Nextcloud → Einstellungen → Sicherheit, Ordner, Intervall).
+Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgleichen (Einstellungen → Seite bzw. Tab „Synchronisation“; Server-Adresse, Benutzername, **App-Passwort** aus Nextcloud → Einstellungen → Sicherheit, Ordner, Intervall).
 
 * **Aufbau auf dem Server:** `<Ordner>/notes/<id>.json` (eine Datei pro Notiz) und `<Ordner>/images/` (eingefügte Bilder). Bestehende Nextcloud-Notizen werden nicht berührt.
 * **Pro Notiz:** Abgeglichen werden nur Notizen, die im Notiz-Menü (Rechtsklick) mit „✓ Diese Notiz synchronisieren“ markiert sind (neue Notizen: aus; vom Server geladene: an; Notizen aus älteren Versionen: an, wenn der Abgleich schon aktiv war). Das Abwählen lässt die Notiz auf dem Server und auf anderen Rechnern unverändert stehen.

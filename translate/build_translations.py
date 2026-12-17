@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.33.0
+Version 1.33.1
 """
 import os
 import struct
@@ -54,6 +54,7 @@ SINGULAR = {
     "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."},
     "Click Apply to start.": {"de": "Auf „Übernehmen“ klicken, um zu starten.", "da": "Klik på Anvend for at starte.", "it": "Fai clic su Applica per avviare.", "fr": "Cliquez sur Appliquer pour démarrer."},
     "Sync this note": {"de": "Diese Notiz synchronisieren", "da": "Synkroniser denne note", "it": "Sincronizza questa nota", "fr": "Synchroniser cette note"},
+    "Sync": {"de": "Synchronisation", "da": "Synk", "it": "Sincronizzazione", "fr": "Synchronisation"},
     "Clear note": {"de": "Notiz leeren", "da": "Ryd note", "it": "Svuota nota", "fr": "Vider la note"},
     "Larger text": {"de": "Größere Schrift", "da": "Større tekst", "it": "Testo più grande", "fr": "Texte plus grand"},
     "Smaller text": {"de": "Kleinere Schrift", "da": "Mindre tekst", "it": "Testo più piccolo", "fr": "Texte plus petit"},
@@ -188,9 +189,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.33.0",
+        f"# Free Sticky Notes {lang} translation, version 1.33.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.33.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.33.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -240,7 +241,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.33.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.33.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

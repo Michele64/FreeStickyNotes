@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.33.0
+# Free Sticky Notes zh_CN translation, version 1.33.1
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.1\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -106,6 +106,9 @@ msgstr "点击“应用”开始。"
 
 msgid "Sync this note"
 msgstr "同步此便笺"
+
+msgid "Sync"
+msgstr "同步"
 
 msgid "Clear note"
 msgstr "清空便笺"

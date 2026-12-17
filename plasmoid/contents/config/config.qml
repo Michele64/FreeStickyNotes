@@ -7,4 +7,9 @@ ConfigModel {
         icon: "configure"
         source: "configGeneral.qml"
     }
+    ConfigCategory {
+        name: i18n("Sync")
+        icon: "folder-cloud"
+        source: "configSync.qml"
+    }
 }

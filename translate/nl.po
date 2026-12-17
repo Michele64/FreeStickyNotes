@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.33.0
+# Free Sticky Notes nl translation, version 1.33.1
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.33.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.33.1\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -106,6 +106,9 @@ msgstr "Klik op Toepassen om te starten."
 
 msgid "Sync this note"
 msgstr "Deze notitie synchroniseren"
+
+msgid "Sync"
+msgstr "Synchronisatie"
 
 msgid "Clear note"
 msgstr "Notitie leegmaken"

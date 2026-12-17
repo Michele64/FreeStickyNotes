@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.22.0
+**Version:** 1.22.1
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -50,7 +50,7 @@ Test ohne Bildschirm: `QT_QPA_PLATFORM=offscreen python3 app.py --screenshot /tm
 
 ## Synchronisation mit Nextcloud (ab 1.21.0)
 
-Einstellungen → „Mit Nextcloud synchronisieren“ (Server-Adresse, Benutzername, App-Passwort, Ordner, Intervall); „Jetzt synchronisieren“ auch im Tray-Menü und im Menü der Notiz. Funktionsweise und Format: siehe README.md des Gesamtprojekts (Abschnitt „Synchronisation mit Nextcloud“). Der Abgleich läuft in Python (`scripts/nc_sync.py`) und braucht keine zusätzlichen Programme, auch nicht unter Windows und macOS.
+Einstellungen → Tab „Sync“ (Server-Adresse, Benutzername, App-Passwort, Ordner, Intervall); „Jetzt synchronisieren“ auch im Tray-Menü und im Menü der Notiz. Funktionsweise und Format: siehe README.md des Gesamtprojekts (Abschnitt „Synchronisation mit Nextcloud“). Der Abgleich läuft in Python (`scripts/nc_sync.py`) und braucht keine zusätzlichen Programme, auch nicht unter Windows und macOS.
 
 ## Dateisymbole (ab 1.8.0)
 

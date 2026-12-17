@@ -64,7 +64,7 @@ QQC2.ApplicationWindow {
         }
     }
 
-    function showAbout() { tabs.currentIndex = 1; }
+    function showAbout() { tabs.currentIndex = 2; }
 
     ColumnLayout {
         anchors.fill: parent
@@ -73,6 +73,7 @@ QQC2.ApplicationWindow {
             id: tabs
             Layout.fillWidth: true
             QQC2.TabButton { text: T.i18n("General") }
+            QQC2.TabButton { text: T.i18n("Sync") }
             QQC2.TabButton { text: T.i18n("About") }
         }
         StackLayout {
@@ -183,7 +184,21 @@ QQC2.ApplicationWindow {
             QQC2.Label { text: T.i18n("Updates:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
             QQC2.CheckBox { text: T.i18n("Check for updates automatically"); checked: cfg.autoUpdateCheck; onToggled: win.setv("autoUpdateCheck", checked) }
 
-            QQC2.Label { text: T.i18n("Sync with Nextcloud"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            Item { Layout.columnSpan: 2; height: 8 }
+            QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
+        }
+    }
+
+    // ---- Synchronisation ----
+    QQC2.ScrollView {
+        contentWidth: availableWidth
+        GridLayout {
+            width: win.width - 32
+            x: 16
+            y: 12
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 10
             Item { width: 1; height: 1 }
             QQC2.CheckBox { text: T.i18n("Sync notes with Nextcloud (WebDAV)"); checked: cfg.syncEnabled; onToggled: win.setv("syncEnabled", checked) }
 

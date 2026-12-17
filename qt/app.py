@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.34.4
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.34.5
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.34.4"
+APP_VERSION = "1.34.5"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -800,8 +800,12 @@ def main():
     menu.addAction(tr(cat, "New note")).triggered.connect(lambda: call("trayNew"))
     sync_action = menu.addAction(tr(cat, "Sync now"))
     sync_action.triggered.connect(lambda: call("traySync"))
-    sync_action.setVisible(False)
-    menu.aboutToShow.connect(lambda: sync_action.setVisible(bool(cfg.value("syncEnabled")) and bool(cfg.value("syncUrl")) and bool(cfg.value("syncUser"))))
+    def update_sync_entry(*_):
+        # Sichtbarkeit schon vorher setzen, nicht erst beim Öffnen: Qt misst die Größe des Tray-Menüs vor "aboutToShow";
+        # ein dann eingeblendeter Eintrag führte dazu, dass das Menü zu klein war und scrollen musste
+        sync_action.setVisible(bool(cfg.value("syncEnabled")) and bool(cfg.value("syncUrl")) and bool(cfg.value("syncUser")))
+    update_sync_entry()
+    cfg.valueChanged.connect(lambda key, _v: update_sync_entry() if str(key).startswith("sync") else None)
     menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))
     menu.addAction(tr(cat, "Reset note positions")).triggered.connect(lambda: call("trayReset"))
     menu.addSeparator()

@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.34.4
+**Version:** 1.34.5
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.34.5** – Nur Versionsnummer angeglichen (Änderung betrifft das Tray-Menü der Qt-App).
 - **1.34.4** – Die Einstellungsseite „Über“ aus 1.34.2 heißt jetzt „Updates“ (`configUpdates.qml`, Icon `system-software-update`), weil Plasma selbst eine Seite „Über“ (Version, Webseite, Lizenz, Autoren) anlegt und es sonst zwei davon gab. Die doppelte Versionsanzeige ist entfernt; neuer Text „Updates“ in allen 10 Sprachen (statt „Version:“).
 - **1.34.3** – Nur Versionsnummer angeglichen (Änderung betrifft die Einstellungen der Qt-App).
 - **1.34.2** – Der Abschnitt „Über“ (Version, Update-Stand, automatische Prüfung) ist nicht mehr unten in „Allgemein“, sondern eine eigene Einstellungsseite „Über“ (neue Datei `configAbout.qml`, dritte Kategorie in `config.qml`). Neuer Text „Version:“ in allen 10 Sprachen.

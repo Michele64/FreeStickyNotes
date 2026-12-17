@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.34.4
+**Version:** 1.34.5
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.34.5** – Fix: Das Tray-Menü war nach dem Start zu klein (mit Scroll-Pfeilen). Der Eintrag „Jetzt synchronisieren“ wurde erst beim Öffnen des Menüs eingeblendet, Qt hatte die Größe aber schon vorher ohne ihn gemessen. Die Sichtbarkeit wird jetzt beim Start und bei Änderung der Sync-Einstellungen gesetzt (`update_sync_entry` in `app.py`).
 - **1.34.4** – Nur Versionsnummer angeglichen (Änderung betrifft die Einstellungen des Plasmoids).
 - **1.34.3** – Die Einstellung „Automatisch nach Updates suchen“ steht jetzt im Tab „Über“ (unter dem Update-Stand) statt im Tab „Allgemein“ (`Settings.qml`).
 - **1.34.2** – Nur Versionsnummer angeglichen (Änderung betrifft die Einstellungen des Plasmoids).

@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.23
+Version 1.37.24
 """
 import os
 import struct
@@ -207,9 +207,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.23",
+        f"# Free Sticky Notes {lang} translation, version 1.37.24",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.23\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.24\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -259,7 +259,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.23\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.24\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.23
+**Version:** 1.37.24
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.24** – Notes-App: Wird die erste Zeile (also der Dateiname) in der Notes-App umbenannt und ist für die Datei noch keine Datei-ID gemerkt (Dateien aus der Zeit vor 1.37), wird die umbenannte Datei jetzt am ähnlichen Text erkannt und übernommen; die alte Datei bleibt nicht mehr zurück und es entsteht keine zweite Fassung. Plasmoid und Qt-App nutzen dasselbe Sync-Skript.
 - **1.37.23** – Qt-App (X11): Tray-Symbolfarbe „Automatisch“ springt nicht mehr bei mehreren Bildschirmen und wechselndem Hintergrundbild: Die Leiste wird einmal über alle Bildschirme gesucht (nur sehr gleichmäßige Ränder zählen), ihr Rand wird gemerkt und danach nur noch dort gemessen; die Farbe wechselt erst nach zwei gleichen Messungen hintereinander. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.22** – Abgleich-Einstellung: „Abgleich alle … Minuten“ heißt jetzt „Vollständiger Abgleich alle … Minuten“ mit Tooltip (Sicherheitsnetz; Änderungen werden ohnehin nach ca. 20 s bemerkt und ca. 45 s nach dem Bearbeiten gesendet); Standard 30 statt 10 Minuten (nur für neue Installationen ohne gespeicherten Wert; Schema-Änderung: Plasma-Neustart `plasmashell --replace`). Übersetzungen in allen 10 Sprachen.
 - **1.37.21** – Qt-App und `update.sh`: Der Atom-Feed von GitHub führt die `qt-v…`-Releases nicht auf. Die Update-Prüfung nimmt dann die `v…`-Versionen aus dem Feed und prüft per HEAD-Anfrage auf `github.com`, ob es dazu die Datei `FreeStickyNotes-Qt-<Version>.zip` gibt. Keine API-Anfragen mehr im Normalfall. Plasmoid: nur Versionsnummer angeglichen.

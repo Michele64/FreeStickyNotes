@@ -20,6 +20,7 @@ Eingabe:  {"cfg": {"url","user","password","folder"}, "notes": [{id,text,html,co
 Ausgabe:  Base64 von {"ok", "error", "detail", "updated", "added", "removed", "stats"}
 """
 import base64
+import difflib
 import hashlib
 import json
 import re
@@ -347,9 +348,21 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
         renamed = False
         if f not in listing:                                       # Datei fehlt: von der Notes-App umbenannt (gleiche Datei-ID)?
             alt = [k for k, (e, i) in listing.items() if m.get("fid") and i == m["fid"] and k not in used]
+            if not alt and not m.get("fid"):                       # noch keine Datei-ID gemerkt: unbelegte Dateien nach ähnlichem Text durchsuchen
+                for k in listing:
+                    if k in used or not k.lower().endswith(".md"):
+                        continue
+                    try:
+                        cand = text_from_md(d.get(urllib.parse.quote(k)).decode("utf-8", "replace"))
+                    except SyncError:
+                        continue
+                    if difflib.SequenceMatcher(None, squash(cand), squash(n.get("text") or "")).ratio() >= 0.6:
+                        alt = [k]
+                        break
             if not alt:
                 continue                                           # gelöscht: nichts übernehmen
             f, renamed = alt[0], True
+            used.add(f)
         etag, fid = listing[f]
         if etag == m.get("etag") and not renamed:
             if fid and m.get("fid") != fid:

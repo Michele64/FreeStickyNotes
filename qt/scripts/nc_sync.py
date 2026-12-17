@@ -153,6 +153,17 @@ def is_empty(c):
     return c["text"].strip() == "" and "<img" not in c["html"]
 
 
+def merge_content(rc, lc):
+    """Konflikt: Serverfassung, darunter eine Trennlinie und die lokale Fassung (Farbe und Schrift vom Server)."""
+    text = rc["text"].rstrip() + "\n\n---\n\n" + lc["text"].lstrip()
+    m = re.search(r"<body[^>]*>(.*)</body>", lc["html"] or "", re.S)
+    lbody = m.group(1) if m else (lc["html"] or "")
+    rh = rc["html"] or ""
+    i = rh.rfind("</body>")
+    html = (rh[:i] + "<hr />" + lbody + rh[i:]) if i >= 0 else (rh + "<hr />" + lbody)
+    return {"text": text, "html": html, "color": rc["color"], "fs": rc["fs"]}
+
+
 def load_state(path, key):
     try:
         s = json.loads(path.read_text("utf-8"))
@@ -257,12 +268,13 @@ def sync(payload, data_dir, img_dir):
                         res["updated"].append(to_local(nid, rc))
                         S[nid] = {"h": rh, "etag": retag}
                         st["down"] += 1
-                    elif remote_changed and local_changed:     # Konflikt: Serverfassung übernehmen, lokale als neue Notiz behalten
-                        copy_id = "n" + uuid.uuid4().hex[:12]
-                        res["updated"].append(to_local(nid, rc))
-                        S[nid] = {"h": rh, "etag": retag}
-                        res["added"].append(dict(to_local(copy_id, lc), copyOf=nid))
-                        upload(copy_id, lc)
+                    elif remote_changed and local_changed:     # Konflikt: beide Fassungen in einer Notiz zusammenführen
+                        if rc["text"].strip() == lc["text"].strip():
+                            mc = rc                             # nur Formatierung/Farbe anders: Serverfassung gewinnt
+                        else:
+                            mc = merge_content(rc, lc)
+                        upload(nid, mc, retag)
+                        res["updated"].append(to_local(nid, mc))
                         st["down"] += 1
                         st["conflicts"] += 1
                 elif L and retag is None:

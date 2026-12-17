@@ -254,16 +254,29 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
             return hashlib.sha1(body.replace(b"\r\n", b"\n")).hexdigest() == m.get("h")
 
         # gemeinsamen Stand vom Server holen (andere Rechner haben evtl. schon Dateien angelegt)
-        st_, hd_, body_ = dav.request("GET", "mirror.json", ok=(200, 404))
-        man_etag = (hd_.get("OC-ETag") or hd_.get("ETag") or "") if st_ == 200 else ""
-        R = {}
-        if st_ == 200:
+        def read_manifest():
+            st_, hd_, body_ = dav.request("GET", "mirror.json", ok=(200, 404))
+            etag_ = (hd_.get("OC-ETag") or hd_.get("ETag") or "") if st_ == 200 else ""
+            files_ = {}
+            if st_ == 200:
+                try:
+                    j = json.loads(body_.decode("utf-8"))
+                    if j.get("dir") == target and isinstance(j.get("files"), dict):
+                        files_ = j["files"]
+                except ValueError:
+                    files_ = {}
+            return files_, etag_
+
+        def same_content(f, md):
+            """Datei f hat genau den Inhalt, den wir schreiben würden (z. B. von einem anderen Rechner im selben Moment angelegt)."""
             try:
-                j = json.loads(body_.decode("utf-8"))
-                if j.get("dir") == target and isinstance(j.get("files"), dict):
-                    R = j["files"]
-            except ValueError:
-                R = {}
+                body = d.get(urllib.parse.quote(f))
+            except SyncError:
+                return None
+            return listing[f] if body.replace(b"\r\n", b"\n") == md.encode("utf-8") else None
+
+        R, man_etag = read_manifest()
+        touched = set()
         # eigene frühere Dateien, die der gemeinsame Stand anders führt (Doppelte aus der Zeit vor dem gemeinsamen Stand): wegräumen, sofern unverändert
         for nid, m in list(M.items()):
             f = m.get("file")
@@ -283,6 +296,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                 if untouched:
                     d.delete(urllib.parse.quote(old))
                 M.pop(nid, None)
+                touched.add(nid)
                 continue
             name = want[nid]
             md, h = texts[nid]
@@ -291,16 +305,42 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                 continue
             if m and old not in listing and m.get("h") == h:           # dort gelöscht, Inhalt unverändert: nicht neu anlegen
                 continue
-            if name in listing and not (m and old == name):            # fremde Datei gleichen Namens: nie anfassen
-                name = "%s (%s).md" % (name[:-3], nid[:6])
+            if name in listing and not (m and old == name):            # Datei gleichen Namens, nicht in unserem Stand
+                same = same_content(name, md)
+                if same:                                                # identischer Inhalt: von einem anderen Rechner angelegt -> übernehmen
+                    M[nid] = {"file": name, "h": h, "etag": same}
+                    touched.add(nid)
+                    continue
+                name = "%s (%s).md" % (name[:-3], nid[:6])             # sonst fremde Datei: nie anfassen
                 if name in listing and not (m and old == name):
+                    same = same_content(name, md)
+                    if same:
+                        M[nid] = {"file": name, "h": h, "etag": same}
+                        touched.add(nid)
                     continue
             etag = d.put(urllib.parse.quote(name), md.encode("utf-8"), listing[name] if (m and old == name and name in listing) else None)
             if untouched and old != name:
                 d.delete(urllib.parse.quote(old))                       # umbenannt (Titel geändert)
             M[nid] = {"file": name, "h": h, "etag": etag}
+            touched.add(nid)
             res["stats"]["mirror"] = res["stats"].get("mirror", 0) + 1
-        dav.put("mirror.json", json.dumps({"v": 1, "dir": target, "files": M}, ensure_ascii=False).encode("utf-8"), man_etag or None)
+
+        def store():
+            return dav.put("mirror.json", json.dumps({"v": 1, "dir": target, "files": M}, ensure_ascii=False).encode("utf-8"), man_etag or None)
+        try:
+            store()
+        except SyncError as e:
+            if e.code != "precondition":
+                raise
+            R2, man_etag = read_manifest()                 # ein anderer Rechner war schneller: seinen Stand mit unseren Änderungen zusammenführen
+            for nid in touched:
+                if nid in M:
+                    R2[nid] = M[nid]
+                else:
+                    R2.pop(nid, None)
+            M.clear()
+            M.update(R2)
+            store()
         state["mirror_shared"] = 1                    # gemeinsamer Stand ist angelegt (einmaliger Abgleich mit dem Server, danach nur bei Änderungen)
     except SyncError as e:
         res["mirror_error"] = e.code

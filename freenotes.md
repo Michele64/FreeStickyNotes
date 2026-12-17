@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.33.5
+**Version:** 1.33.6
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.33.6** – Fix: Beim Ausblenden aller Notizen werden zuerst die Fensterpositionen gelesen (unter Wayland melden die Fenster sie nicht von selbst); vorher gingen Verschiebungen seit dem letzten Lesen (alle 30 s) verloren und die Notizen erschienen an alter Stelle wieder. Ausgeblendet wird, sobald die Positionen gelesen sind (spätestens nach 3 s). Neu: `hidePending`/`finishHide()` in `main.qml`.
 - **1.33.5** – Abgleich: Bei einem Konflikt (Notiz auf zwei Rechnern gleichzeitig geändert) entsteht keine zweite Notiz mehr; die Texte werden in derselben Notiz zusammengeführt (Serverfassung, Trennlinie, lokale Fassung). Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. `nc_sync.py`: neue Funktion `merge_content`.
 - **1.33.4** – Abgleich: Eine Änderung, die während eines laufenden Abgleichs kam (oder wenn dieser hing), ging bis zum nächsten Intervall verloren; sie wird jetzt nach dem laufenden Durchgang automatisch nachgeholt.
 - **1.33.3** – Klick auf ein eingefügtes Bild öffnet es im Standardprogramm (Bildbetrachter); Ziehen verschiebt das Bild weiterhin.

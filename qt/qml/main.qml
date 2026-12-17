@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.33.5
+ * Version 1.33.6
  */
 import QtQuick
 import QtQuick.Shapes
@@ -372,6 +372,7 @@ Item {
         var m = /FSNPOS\s*(.*)/.exec(out);
         if (!m) {
             flushPendingPins();
+            finishHide();
             posFailed = true;
             console.warn("freenotes: Positionen nicht lesbar: " + out);
             return;
@@ -401,6 +402,7 @@ Item {
         flushPendingPins();
         if (changed)
             saveNow();
+        finishHide();
     }
 
     function getNote(i) {
@@ -418,7 +420,30 @@ Item {
         saveNow();
     }
 
+    // Beim Ausblenden zuerst die Fensterpositionen lesen (unter Wayland melden die Fenster sie nicht von selbst),
+    // sonst gehen Verschiebungen seit dem letzten Lesen verloren und die Notizen erscheinen an alter Stelle wieder.
+    readonly property bool asyncPositions: false      // true: Lesen per KWin-Skript dauert (Qt-Version: false)
+    property bool hidePending: false
+    Timer { id: hideTimer; interval: 3000; onTriggered: root.finishHide() }
+    function finishHide() {
+        if (!hidePending)
+            return;
+        hidePending = false;
+        hideTimer.stop();
+        root.notesVisible = false;
+        cfg.notesVisible = false;
+    }
+
     function setAllVisible(v) {
+        if (!v && root.notesVisible && loaded && notesModel.count > 0) {
+            readPositions();
+            if (asyncPositions) {
+                hidePending = true;
+                hideTimer.restart();
+                return;
+            }
+        }
+        hidePending = false;
         root.notesVisible = v;
         cfg.notesVisible = v;
     }

@@ -135,6 +135,7 @@ def make_main():
     s = s.replace("P5Support.DataSource {", "ExecSource {")
     s = s.replace("readonly property bool hasIconProvider: false", "readonly property bool hasIconProvider: true")
     s = s.replace("Instantiator {\n        model: notesModel", "Instantiator {\n        id: notesInst\n        model: notesModel", 1)
+    s = s.replace("readonly property bool asyncPositions: true", "readonly property bool asyncPositions: false")
     # Positionen: direkt aus den Fenstern lesen (kein KWin-Skript nötig)
     s = replace_function(s, "readPositions", '''        if (!loaded || notesModel.count === 0)
             return;

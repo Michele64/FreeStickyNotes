@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.33.5
+ * Version 1.33.6
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.33.5"
+    readonly property string appVersion: "1.33.6"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -373,6 +373,7 @@ PlasmoidItem {
         var m = /FSNPOS\s*(.*)/.exec(out);
         if (!m) {
             flushPendingPins();
+            finishHide();
             posFailed = true;
             console.warn("freenotes: Positionen nicht lesbar: " + out);
             return;
@@ -402,6 +403,7 @@ PlasmoidItem {
         flushPendingPins();
         if (changed)
             saveNow();
+        finishHide();
     }
 
     function getNote(i) {
@@ -419,7 +421,30 @@ PlasmoidItem {
         saveNow();
     }
 
+    // Beim Ausblenden zuerst die Fensterpositionen lesen (unter Wayland melden die Fenster sie nicht von selbst),
+    // sonst gehen Verschiebungen seit dem letzten Lesen verloren und die Notizen erscheinen an alter Stelle wieder.
+    readonly property bool asyncPositions: true      // true: Lesen per KWin-Skript dauert (Qt-Version: false)
+    property bool hidePending: false
+    Timer { id: hideTimer; interval: 3000; onTriggered: root.finishHide() }
+    function finishHide() {
+        if (!hidePending)
+            return;
+        hidePending = false;
+        hideTimer.stop();
+        root.notesVisible = false;
+        Plasmoid.configuration.notesVisible = false;
+    }
+
     function setAllVisible(v) {
+        if (!v && root.notesVisible && loaded && notesModel.count > 0) {
+            readPositions();
+            if (asyncPositions) {
+                hidePending = true;
+                hideTimer.restart();
+                return;
+            }
+        }
+        hidePending = false;
         root.notesVisible = v;
         Plasmoid.configuration.notesVisible = v;
     }

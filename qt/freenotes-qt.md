@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.22.1
+**Version:** 1.22.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.22.2** – Interne Angleichung an Plasmoid 1.33.2 (Position des `Connections`-Objekts in `NoteDialog.qml`).
 - **1.22.1** – Die Nextcloud-Einstellungen liegen in einem eigenen Tab „Sync“ (zwischen „Allgemein“ und „Über“).
 - **1.22.0** – Abgleich mit Nextcloud pro Notiz: Eintrag „✓ Diese Notiz synchronisieren“ im Notiz-Menü (wie Plasmoid 1.33.0).
 - **1.21.0** – Neu: Abgleich der Notizen mit Nextcloud (WebDAV), wie im Plasmoid 1.32.0. Einstellungen → „Mit Nextcloud synchronisieren“; „Jetzt synchronisieren“ im Tray-Menü und im Notiz-Menü. Der Abgleich läuft direkt in Python (`scripts/nc_sync.py`, ohne Shell), daher auch unter Windows/macOS. `config.json` ist jetzt nur für den Benutzer lesbar (enthält das App-Passwort).

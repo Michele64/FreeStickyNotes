@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.33.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -463,11 +463,6 @@ Window {
         dlg.updateImgRefs(plain);
         dlg.scanAudio();
         fitTimer.restart();
-    }
-
-    Connections {
-        target: dlg.controller
-        function onExternalNote(id, html, plain) { if (id === dlg.noteId) dlg.applyExternal(html, plain); }
     }
 
     // Notiz speichern: HTML + Klartext-Spiegel (Titel, Export)
@@ -1137,6 +1132,10 @@ Window {
                 if (cb)
                     cb(String(data["stdout"] || ""), Number(data["exit code"]));
             }
+        }
+        Connections {                       // Abgleich mit Nextcloud hat den Inhalt dieser Notiz ersetzt
+            target: dlg.controller
+            function onExternalNote(id, html, plain) { if (id === dlg.noteId) dlg.applyExternal(html, plain); }
         }
         Timer { id: toastTimer; interval: 3500; onTriggered: dlg.toast = "" }
 

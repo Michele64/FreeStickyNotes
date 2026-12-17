@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.4
+**Version:** 1.37.5
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.5** – Bilder: Notizen, deren Bild-Pfad nur noch `images/NAME` lautete (Rest aus früheren Fassungen der Notes-App-Übernahme), zeigen das Bild wieder; der Pfad wird beim nächsten Abgleich auf den lokalen Bilderordner umgebogen. Plasmoid und Qt-App nutzen dasselbe Sync-Skript.
 - **1.37.4** – Abgleich: Konflikt-Zusammenführung (beide Seiten geändert) vergleicht den Text jetzt ohne Leerraum und führt nie zusammen, wenn eine Fassung die andere schon enthält. Ursache der endlosen Verdopplung mit Trennlinien bei mehreren Rechnern: Notes-App-Übernahme auf einem Rechner und von der App neu erzeugtes HTML auf dem anderen galten als Konflikt. Plasmoid und Qt-App nutzen dasselbe Sync-Skript.
 - **1.37.3** – Notes-App: Schutz gegen Endlos-Zusammenführung. Vergleiche ignorieren jetzt jeden Leerraum (die App erzeugt den Text aus dem HTML mit anderen Leerzeilen, das galt fälschlich als „beide Seiten geändert“ und hängte bei jedem Abgleich eine weitere Kopie mit Trennlinie an). Enthält eine Fassung die andere schon, wird nie zusammengeführt/verdoppelt. Plasmoid: gleiche Änderung im Sync-Skript.
 - **1.37.2** – Notes-App: Bild-Links, die ein externer Editor (z. B. LibreOffice) auf `images/NAME` gekürzt hat, werden beim Zurückholen wieder als Bild erkannt (vorher stand der Link als Text in der Haftnotiz); die Datei wird danach mit dem korrekten relativen Link neu geschrieben. Plasmoid: gleiche Änderung im Sync-Skript.

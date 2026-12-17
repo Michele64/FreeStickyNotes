@@ -33,7 +33,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 TOKEN = "fsn-img:"                 # Platzhalter für den lokalen Bilderordner in der HTML-Fassung auf dem Server
-IMG_RE = re.compile(r'(src=")([^"]*?/images/)([^"/]+)(")')
+IMG_RE = re.compile(r'(src=")((?:[^"]*?/)?images/)([^"/]+)(")')
 TOK_RE = re.compile(r'(src=")' + re.escape(TOKEN) + r'([^"]+)(")')
 DAV = "{DAV:}"
 
@@ -608,6 +608,11 @@ def sync(payload, data_dir, img_dir):
         skip = set(payload.get("skip") or [])           # lokale Notizen ohne Abgleich: nichts hoch- oder herunterladen, Stand vergessen
         for nid in skip:
             S.pop(nid, None)
+        fixed = set()
+        for nid, n in local.items():                    # Bild-Pfade "images/NAME" (aus früheren Fassungen) auf den lokalen Bilderordner umbiegen
+            if nid not in skip and 'src="images/' in (n.get("html") or ""):
+                n["html"] = re.sub(r'src="images/([^"]+)"', lambda m: 'src="' + img_prefix + m.group(1) + '"', n["html"])
+                fixed.add(nid)
         imported = {}
         if cfg.get("notesApp"):                         # Änderungen aus der Notes-App zuerst übernehmen (wie eine lokale Bearbeitung)
             try:
@@ -682,6 +687,9 @@ def sync(payload, data_dir, img_dir):
                     retry = True
                     continue
                 raise
+        for nid in fixed:                               # korrigierte Notiz auch in der App anzeigen
+            if nid in local and nid not in imported:
+                imported[nid] = content_of(local[nid])
         have = {u["id"] for u in res["updated"]}
         for nid, c in imported.items():                 # übernommene Notes-App-Änderung auch lokal anzeigen (außer eine Zusammenführung hat sie schon ersetzt)
             if nid not in have:

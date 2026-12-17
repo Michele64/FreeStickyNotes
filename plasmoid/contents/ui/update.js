@@ -8,8 +8,32 @@ function vnum(v) {
     return (Number(p[0]) || 0) * 1000000 + (Number(p[1]) || 0) * 1000 + (Number(p[2]) || 0);
 }
 
-// callback(version, fehler): version = "" bei Fehler
+var FEED = "https://github.com/Michele64/FreeStickyNotes/releases.atom";
+
+// callback(version, fehler): version = "" bei Fehler. Zuerst der Atom-Feed der Release-Seite (zählt nicht zum Anfragelimit der GitHub-API,
+// 60 pro Stunde ohne Anmeldung), die API ist nur Rückfall.
 function fetchLatest(callback) {
+    var fx = new XMLHttpRequest();
+    fx.onreadystatechange = function () {
+        if (fx.readyState !== XMLHttpRequest.DONE)
+            return;
+        var best = "";
+        if (fx.status === 200) {
+            var re = /\/releases\/tag\/v(\d+\.\d+\.\d+)"/g, m;
+            while ((m = re.exec(fx.responseText)) !== null)
+                if (best === "" || vnum(m[1]) > vnum(best))
+                    best = m[1];
+        }
+        if (best !== "")
+            callback(best, "");
+        else
+            fetchLatestApi(callback);
+    };
+    fx.open("GET", FEED);
+    fx.send();
+}
+
+function fetchLatestApi(callback) {
     var xhr = new XMLHttpRequest();
     xhr.onreadystatechange = function () {
         if (xhr.readyState !== XMLHttpRequest.DONE)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes 1.37.19 - Installation für KDE Plasma 6
+# Free Sticky Notes 1.37.20 - Installation für KDE Plasma 6
 # Aufruf:  ./install.sh                 installieren/aktualisieren und Plasma-Shell neu starten
 #          ./install.sh --no-restart    ohne Neustart der Plasma-Shell
 #          ./install.sh --remove        deinstallieren (entfernt auch das Widget aus Panel/Systemabschnitt!)

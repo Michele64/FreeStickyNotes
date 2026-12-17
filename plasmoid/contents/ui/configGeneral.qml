@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.34.1)
+// Free Sticky Notes – Einstellungsdialog (Version 1.34.2)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -8,7 +8,6 @@ import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasma5support as P5Support
 import "md.js" as MD
-import "update.js" as Upd
 
 KCM.SimpleKCM {
     id: page
@@ -23,7 +22,6 @@ KCM.SimpleKCM {
     property int cfg_topModifier: 0
     property int cfg_fileIcons: 1
     property alias cfg_pinNew: pinCheck.checked
-    property alias cfg_autoUpdateCheck: autoUpdateBox.checked
     property string exportTarget: ""
     property string exportStatus: ""
     property bool exportError: false
@@ -138,11 +136,6 @@ KCM.SimpleKCM {
             disconnectSource(source);
             if (source.indexOf("FSN-EXPORT-READ") !== -1) {
                 page.finishExport(String(data["stdout"] || "").trim());
-            } else if (source.indexOf("FSN-UPDATE") !== -1) {
-                if (String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1) {      // update.sh nicht installiert (z. B. per .plasmoid-Datei): Release-Seite öffnen
-                    updLabel.state = "error";
-                    Qt.openUrlExternally(page.releasesUrl);
-                }
             } else if (source.indexOf("FSN-EXPORT-WRITE") !== -1) {
                 var ok = Number(data["exit code"]) === 0;
                 page.exportError = !ok;
@@ -160,36 +153,6 @@ KCM.SimpleKCM {
         nameFilters: [i18n("JSON, can be re-imported (*.json)"), i18n("Text file (*.txt)"), i18n("Markdown (*.md)"), i18n("ZIP with all three formats (*.zip)")]
         onAccepted: page.startExport(selectedFile)
     }
-
-    // ---------- Update ----------
-    readonly property string appVersion: "1.34.1"
-    readonly property string releasesUrl: Upd.RELEASES_URL
-
-    function vnum(v) { return Upd.vnum(v); }
-
-    // neueste veröffentlichte Plasmoid-Version bei GitHub erfragen (update.js)
-    function checkUpdate() {
-        updLabel.state = "checking";
-        Upd.fetchLatest(function (latest, err) {
-            if (updLabel.state === "running")
-                return;
-            if (err !== "") {
-                updLabel.state = "error";
-                return;
-            }
-            updLabel.latest = latest;
-            updLabel.state = Upd.vnum(latest) > Upd.vnum(page.appVersion) ? "newer" : "current";
-        });
-    }
-
-    // update.sh --download plasmoid: loslösen von Plasma (die Shell wird dabei neu gestartet), Ausgabe nach /tmp/fsn-update.log
-    function startUpdate() {
-        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/update.sh")).replace(/^file:\/\//, ""));
-        updLabel.state = "running";
-        exec.connectSource("[ -f " + shq(script) + " ] && setsid -f bash " + shq(script) + " --download plasmoid >/tmp/fsn-update.log 2>&1 </dev/null"
-                           + " || echo NOSCRIPT # FSN-UPDATE");
-    }
-    Component.onCompleted: checkUpdate()
 
     // ---------- Oberfläche ----------
     Kirigami.FormLayout {
@@ -328,40 +291,6 @@ KCM.SimpleKCM {
             text: i18n("Export all notes …")
             onClicked: saveDialog.open()
         }
-        Kirigami.Separator {
-            Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18n("About")
-        }
-
-        QQC2.Label {
-            id: updLabel
-            Kirigami.FormData.label: i18n("Updates:")
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-            wrapMode: Text.WordWrap
-            // state: checking | newer | current | error | running
-            property string state: "checking"
-            property string latest: ""
-            textFormat: Text.StyledText
-            linkColor: Kirigami.Theme.linkColor
-            text: state === "checking" ? i18n("Checking for updates …")
-                : state === "running" ? i18n("Downloading and installing … Plasma restarts afterwards.")
-                : state === "newer" ? "<a href='install'>" + i18n("Version %1 available – install now", latest) + "</a>"
-                : state === "current" ? i18n("Latest version already installed")
-                : "<a href='releases'>" + i18n("Update check failed – open releases page") + "</a>"
-            onLinkActivated: link => {
-                if (link === "install")
-                    page.startUpdate();
-                else
-                    Qt.openUrlExternally(page.releasesUrl);
-            }
-            HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
-        }
-
-        QQC2.CheckBox {
-            id: autoUpdateBox
-            text: i18n("Check for updates automatically")
-        }
-
         QQC2.Label {
             visible: page.exportStatus !== ""
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22

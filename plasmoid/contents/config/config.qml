@@ -12,4 +12,9 @@ ConfigModel {
         icon: "folder-cloud"
         source: "configSync.qml"
     }
+    ConfigCategory {
+        name: i18n("About")
+        icon: "help-about"
+        source: "configAbout.qml"
+    }
 }

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.34.1
+**Version:** 1.34.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.34.2** – Nur Versionsnummer angeglichen (Änderung betrifft die Einstellungen des Plasmoids).
 - **1.34.1** – Nur Versionsnummer angeglichen (Änderung betrifft das Plasmoid).
 - **1.34.0** – Die Versionsnummer der Qt-App ist ab jetzt immer dieselbe wie die des Plasmoids (vorher 1.23.0; die Nummer springt deshalb). Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
 - **1.22.7** – Position bleibt beim Aus-/Einblenden und nach dem Ändern der Größe erhalten (gemeinsamer Code mit dem Plasmoid). Die Info-Seite verlinkt die GitHub-Projektseite statt chesi.net.

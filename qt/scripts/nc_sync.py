@@ -198,37 +198,70 @@ def mirror_title(text):
     return line[:60].strip(" .") or "Notiz"
 
 
-def mirror_notes(cfg, contents, state, res):
-    """Spiegelt {id: text} als .md-Dateien in <Notes-Ordner>/FreeStickyNotes. Fehler landen in res["mirror_error"], der Abgleich bleibt ok."""
+def mirror_notes(cfg, dav, contents, alive, state, res):
+    """Spiegelt {id: text} als .md-Dateien in <Notes-Ordner>/FreeStickyNotes. Fehler landen in res["mirror_error"], der Abgleich bleibt ok.
+
+    Der Stand (welche Datei gehört zu welcher Notiz) liegt zusätzlich als mirror.json im Sync-Ordner auf dem Server, damit mehrere Rechner
+    dieselben Dateien verwenden statt jeder seine eigenen anzulegen. alive = alle Notizen, die es noch gibt (auch die ohne Abgleich auf diesem Rechner)."""
     base_folder = [p for p in re.split(r"[\\/]+", cfg.get("notesFolder") or "Notes") if p] or ["Notes"]
     target = "/".join(base_folder + [MIRROR_SUB])
-    M = state.setdefault("mirror", {})
-    if state.get("mirror_dir") != target:           # anderer Zielordner: Stand vergessen (alte Dateien bleiben unangetastet liegen)
+    M = state.setdefault("mirror", {})                # lokaler Zwischenspeicher des Standes vom Server
+    if state.get("mirror_dir") != target:             # anderer Zielordner: Stand vergessen (alte Dateien bleiben unangetastet liegen)
         M.clear()
         state["mirror_dir"] = target
-    # gewünschte Dateinamen: eindeutig (bei gleichem Titel Kürzel der Notiz-ID), bisheriger Name bleibt solange er passt
     # Bilder: relativer Link von <Notes-Ordner>/FreeStickyNotes/ zum Bilderordner im Sync-Ordner (liegt im selben Nextcloud-Dateibaum)
     sync_parts = [p for p in re.split(r"[\\/]+", cfg.get("folder") or "FreeStickyNotes") if p] or ["FreeStickyNotes"]
     img_rel = "../" * (len(base_folder) + 1) + "/".join(urllib.parse.quote(p) for p in sync_parts) + "/images/"
-    want = {}
-    taken = set()
-    for nid in sorted(contents):
-        title = mirror_title(contents[nid])
-        name = title + ".md"
-        if name in taken:
-            name = "%s (%s).md" % (title, nid[:6])
-        taken.add(name)
+    texts = {}
+    for nid in contents:
         md = IMGREF_RE.sub(lambda m: "](" + img_rel + urllib.parse.quote(m.group(1)) + ")", contents[nid]).rstrip("\n") + "\n"
-        want[nid] = (name, md, hashlib.sha1(md.encode("utf-8")).hexdigest())
-    ops = [("put", nid) for nid, (name, md, h) in want.items() if nid not in M or M[nid].get("file") != name or M[nid].get("h") != h]
-    ops += [("del", nid) for nid in M if nid not in want]
-    if not ops:
-        return                                      # nichts zu tun: kein Netzwerkzugriff
+        texts[nid] = (md, hashlib.sha1(md.encode("utf-8")).hexdigest())
+
+    def plan(M):
+        """Dateinamen und Aufgaben anhand des Standes M: bisheriger Name bleibt, solange er zum Titel passt; sonst eindeutig durch Kürzel der Notiz-ID."""
+        want = {}
+        taken = {m.get("file") for k, m in M.items() if k not in contents and m.get("file")}
+        for nid in sorted(contents):
+            title = mirror_title(contents[nid])
+            cands = [title + ".md", "%s (%s).md" % (title, nid[:6])]
+            cur = M.get(nid, {}).get("file")
+            name = cur if cur in cands and cur not in taken else next((c for c in cands if c not in taken), cands[1])
+            taken.add(name)
+            want[nid] = name
+        ops = [("put", nid) for nid, name in want.items() if nid not in M or M[nid].get("file") != name or M[nid].get("h") != texts[nid][1]]
+        ops += [("del", nid) for nid in M if nid not in alive]
+        return want, ops
+
+    want, ops = plan(M)
+    if not ops and state.get("mirror_shared") == 1:
+        return                                        # nichts zu tun: kein Netzwerkzugriff
     try:
         Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), "/".join(base_folder)).mkcol("")      # Notes-Ordner (falls neu)
         d = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), target)
         d.mkcol("")
         listing = d.listing("")
+        # gemeinsamen Stand vom Server holen (andere Rechner haben evtl. schon Dateien angelegt)
+        st_, hd_, body_ = dav.request("GET", "mirror.json", ok=(200, 404))
+        man_etag = (hd_.get("OC-ETag") or hd_.get("ETag") or "") if st_ == 200 else ""
+        R = {}
+        if st_ == 200:
+            try:
+                j = json.loads(body_.decode("utf-8"))
+                if j.get("dir") == target and isinstance(j.get("files"), dict):
+                    R = j["files"]
+            except ValueError:
+                R = {}
+        # eigene frühere Dateien, die der gemeinsame Stand anders führt (Doppelte aus der Zeit vor dem gemeinsamen Stand): wegräumen, sofern unverändert
+        for nid, m in list(M.items()):
+            f = m.get("file")
+            if nid in R and R[nid].get("file") != f and f in listing and listing[f] == m.get("etag"):
+                d.delete(urllib.parse.quote(f))
+                listing.pop(f, None)
+            elif nid not in R and f in listing:
+                R[nid] = m                            # noch nicht im gemeinsamen Stand: übernehmen
+        M.clear()
+        M.update(R)
+        want, ops = plan(M)
         for op, nid in ops:
             m = M.get(nid)
             old = m.get("file") if m else None
@@ -238,7 +271,8 @@ def mirror_notes(cfg, contents, state, res):
                     d.delete(urllib.parse.quote(old))
                 M.pop(nid, None)
                 continue
-            name, md, h = want[nid]
+            name = want[nid]
+            md, h = texts[nid]
             if m and old in listing and not untouched:                  # in der Notes-App geändert: nicht überschreiben
                 res["stats"]["mirror_kept"] = res["stats"].get("mirror_kept", 0) + 1
                 continue
@@ -253,6 +287,8 @@ def mirror_notes(cfg, contents, state, res):
                 d.delete(urllib.parse.quote(old))                       # umbenannt (Titel geändert)
             M[nid] = {"file": name, "h": h, "etag": etag}
             res["stats"]["mirror"] = res["stats"].get("mirror", 0) + 1
+        dav.put("mirror.json", json.dumps({"v": 1, "dir": target, "files": M}, ensure_ascii=False).encode("utf-8"), man_etag or None)
+        state["mirror_shared"] = 1                    # gemeinsamer Stand ist angelegt (einmaliger Abgleich mit dem Server, danach nur bei Änderungen)
     except SyncError as e:
         res["mirror_error"] = e.code
 
@@ -337,6 +373,7 @@ def sync(payload, data_dir, img_dir):
             return {"id": nid, "text": c["text"], "html": localize(c["html"], img_prefix), "color": c["color"], "fs": c["fs"]}
 
         retry = False
+        deleted_local = set()                           # lokal gelöscht und auf dem Server entfernt (für die Notes-App-Kopie)
         skip = set(payload.get("skip") or [])           # lokale Notizen ohne Abgleich: nichts hoch- oder herunterladen, Stand vergessen
         for nid in skip:
             S.pop(nid, None)
@@ -389,6 +426,7 @@ def sync(payload, data_dir, img_dir):
                 elif retag is not None and not L:
                     if s is not None and retag == s.get("etag"):   # lokal gelöscht, auf dem Server unverändert
                         dav.delete("notes/%s.json" % urllib.parse.quote(nid))
+                        deleted_local.add(nid)
                         S.pop(nid, None)
                         st["removed"] += 1
                     else:
@@ -412,7 +450,8 @@ def sync(payload, data_dir, img_dir):
                 cur[n["id"]] = n.get("text") or ""
             cur = {k: v for k, v in cur.items() if v.strip()}
             res["stats"]["mirror_on"] = 1
-            mirror_notes(cfg, cur, state, res)
+            alive = (set(remote) | {k for k in local if k not in skip}) - set(res["removed"]) - deleted_local
+            mirror_notes(cfg, dav, cur, alive, state, res)
         if st["up"] or st["removed"]:                   # eigene Änderungen auf dem Server: nicht als fremde Änderung melden
             tree = dav.folder_etag("notes")
         state["tree"] = "" if retry else tree           # leer: die nächste Schnellabfrage löst gleich wieder einen Abgleich aus

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.9
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.10
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.9"
+APP_VERSION = "1.37.10"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -815,13 +815,34 @@ def main():
     except OSError:
         tray_mode = ["auto"]
 
+    panel_dark = [None]                         # None = unbekannt, True/False = Leiste dunkel/hell
+
+    def detect_panel_dark():
+        """Helligkeit der Leiste hinter dem Tray-Symbol: die Ecken des Symbolbereichs vom Bildschirm lesen (geht nur unter X11)."""
+        try:
+            g = tray.geometry()
+            if g.isEmpty():
+                return None
+            scr = QApplication.screenAt(g.center()) or QApplication.primaryScreen()
+            if scr is None or scr.name().startswith("wayland"):
+                return None
+            pm = scr.grabWindow(0, g.x(), g.y(), g.width(), g.height()).toImage()
+            if pm.isNull() or pm.width() < 4:
+                return None
+            pts = [(1, 1), (pm.width() - 2, 1), (1, pm.height() - 2), (pm.width() - 2, pm.height() - 2)]
+            lum = sum(0.299 * pm.pixelColor(x, y).red() + 0.587 * pm.pixelColor(x, y).green() + 0.114 * pm.pixelColor(x, y).blue() for x, y in pts) / len(pts)
+            return lum < 128
+        except Exception:
+            return None
+
     def make_tray_icon():
         from PySide6.QtCore import QByteArray
         from PySide6.QtGui import QColor, QPainter, QPixmap
         from PySide6.QtSvg import QSvgRenderer
         col = QColor(os.environ.get("FSN_TRAY_COLOR") or {"white": "#ffffff", "black": "#000000"}.get(tray_mode[0], ""))
         if not col.isValid():
-            col = app.palette().color(app.palette().ColorRole.WindowText)
+            dark = panel_dark[0]                # automatisch: Helligkeit der Leiste hinter dem Symbol (X11), sonst Textfarbe des Themes
+            col = QColor("#ffffff" if dark else "#000000") if dark is not None else app.palette().color(app.palette().ColorRole.WindowText)
         c = col.name()
         svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="none" stroke="%s" stroke-width="8.5" stroke-linejoin="round" '
                'stroke-linecap="round" opacity="0.9"><path d="M14 8H86V92H38L14 68Z"/>'
@@ -869,6 +890,8 @@ def main():
         except OSError:
             pass
         try:
+            if mode == "auto":
+                panel_dark[0] = detect_panel_dark()
             tray.setIcon(make_tray_icon())
         except Exception as e:
             print("Tray-Symbol:", e)
@@ -891,6 +914,18 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
+    def refresh_tray_icon():
+        if tray_mode[0] != "auto" or os.environ.get("FSN_TRAY_COLOR"):
+            return
+        d = detect_panel_dark()
+        if d is not None and d != panel_dark[0]:
+            panel_dark[0] = d
+            tray.setIcon(make_tray_icon())
+    from PySide6.QtCore import QTimer as _QT
+    panel_timer = _QT(app)
+    panel_timer.timeout.connect(refresh_tray_icon)
+    panel_timer.start(60000)                    # Leistenfarbe gelegentlich neu prüfen (Themenwechsel)
+    _QT.singleShot(1500, refresh_tray_icon)
     def show_about():
         settings_win.setProperty("visible", True)
         QMetaObject.invokeMethod(settings_win, "showAbout")

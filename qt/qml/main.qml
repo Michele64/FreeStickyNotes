@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.35.7
+ * Version 1.36.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -182,7 +182,8 @@ Item {
         }
         syncSnap = snap;
         var payload = { cfg: { url: cfg.syncUrl, user: cfg.syncUser,
-                               password: cfg.syncPassword, folder: cfg.syncFolder }, notes: arr, skip: skip };
+                               password: cfg.syncPassword, folder: cfg.syncFolder,
+                               notesApp: cfg.syncNotesApp, notesFolder: cfg.syncNotesFolder }, notes: arr, skip: skip };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -545,7 +546,7 @@ Item {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};

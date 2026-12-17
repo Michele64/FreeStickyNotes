@@ -10,6 +10,11 @@ Zusammenführung pro Notiz mit lokalem Stand (sync-state.json): Wurde nur eine S
 wird sie übernommen; wurden beide geändert, gewinnt die Serverfassung, die lokale Fassung bleibt
 als eigene Notiz erhalten (nichts geht verloren). Löschungen werden an die andere Seite weitergegeben.
 
+Optional (Einstellung "Notes-App"): zusätzlich werden die Texte der abgeglichenen Notizen einseitig als .md-Dateien in den Unterordner
+<Notes-Ordner>/FreeStickyNotes/ geschrieben, damit die Nextcloud-Notes-App sie als Kategorie anzeigt. Es werden nur eigene Dateien
+angelegt, geändert oder gelöscht (Stand in sync-state.json); vorhandene Notes-App-Notizen bleiben unberührt, und in der Notes-App
+geänderte Dateien werden nicht überschrieben.
+
 Aufruf (Plasmoid):  printf %s <base64-JSON> | python3 nc_sync.py --data-dir ORDNER
 Eingabe:  {"cfg": {"url","user","password","folder"}, "notes": [{id,text,html,color,fs}, ...]}
 Ausgabe:  Base64 von {"ok", "error", "detail", "updated", "added", "removed", "stats"}
@@ -175,6 +180,77 @@ def merge_content(rc, lc):
     html = (rh[:i] + "<hr />" + lbody + rh[i:]) if i >= 0 else (rh + "<hr />" + lbody)
     return {"text": text, "html": html, "color": rc["color"], "fs": rc["fs"]}
 
+# ---------------------------------------------------------------- Spiegelung in die Notes-App (einseitig)
+MIRROR_SUB = "FreeStickyNotes"
+
+
+def mirror_title(text):
+    """Dateiname (ohne .md) aus der ersten nicht leeren Zeile der Notiz."""
+    for line in (text or "").splitlines():
+        line = re.sub(r"^[#>*\-\s]+", "", line).strip()
+        if line:
+            break
+    else:
+        line = ""
+    line = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", line)
+    line = re.sub(r"\s+", " ", line).strip(" .")
+    return line[:60].strip(" .") or "Notiz"
+
+
+def mirror_notes(cfg, contents, state, res):
+    """Spiegelt {id: text} als .md-Dateien in <Notes-Ordner>/FreeStickyNotes. Fehler landen in res["mirror_error"], der Abgleich bleibt ok."""
+    base_folder = [p for p in re.split(r"[\\/]+", cfg.get("notesFolder") or "Notes") if p] or ["Notes"]
+    target = "/".join(base_folder + [MIRROR_SUB])
+    M = state.setdefault("mirror", {})
+    if state.get("mirror_dir") != target:           # anderer Zielordner: Stand vergessen (alte Dateien bleiben unangetastet liegen)
+        M.clear()
+        state["mirror_dir"] = target
+    # gewünschte Dateinamen: eindeutig (bei gleichem Titel Kürzel der Notiz-ID), bisheriger Name bleibt solange er passt
+    want = {}
+    taken = set()
+    for nid in sorted(contents):
+        title = mirror_title(contents[nid])
+        name = title + ".md"
+        if name in taken:
+            name = "%s (%s).md" % (title, nid[:6])
+        taken.add(name)
+        md = contents[nid].rstrip("\n") + "\n"
+        want[nid] = (name, md, hashlib.sha1(md.encode("utf-8")).hexdigest())
+    ops = [("put", nid) for nid, (name, md, h) in want.items() if nid not in M or M[nid].get("file") != name or M[nid].get("h") != h]
+    ops += [("del", nid) for nid in M if nid not in want]
+    if not ops:
+        return                                      # nichts zu tun: kein Netzwerkzugriff
+    try:
+        Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), "/".join(base_folder)).mkcol("")      # Notes-Ordner (falls neu)
+        d = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), target)
+        d.mkcol("")
+        listing = d.listing("")
+        for op, nid in ops:
+            m = M.get(nid)
+            old = m.get("file") if m else None
+            untouched = bool(m) and old in listing and listing[old] == m.get("etag")      # Datei noch so, wie wir sie geschrieben haben
+            if op == "del":
+                if untouched:
+                    d.delete(urllib.parse.quote(old))
+                M.pop(nid, None)
+                continue
+            name, md, h = want[nid]
+            if m and old in listing and not untouched:                  # in der Notes-App geändert: nicht überschreiben
+                res["stats"]["mirror_kept"] = res["stats"].get("mirror_kept", 0) + 1
+                continue
+            if m and old not in listing and m.get("h") == h:           # dort gelöscht, Inhalt unverändert: nicht neu anlegen
+                continue
+            if name in listing and not (m and old == name):            # fremde Datei gleichen Namens: nie anfassen
+                name = "%s (%s).md" % (name[:-3], nid[:6])
+                if name in listing and not (m and old == name):
+                    continue
+            etag = d.put(urllib.parse.quote(name), md.encode("utf-8"), listing[name] if (m and old == name and name in listing) else None)
+            if untouched and old != name:
+                d.delete(urllib.parse.quote(old))                       # umbenannt (Titel geändert)
+            M[nid] = {"file": name, "h": h, "etag": etag}
+            res["stats"]["mirror"] = res["stats"].get("mirror", 0) + 1
+    except SyncError as e:
+        res["mirror_error"] = e.code
 
 def load_state(path, key):
     try:
@@ -324,6 +400,14 @@ def sync(payload, data_dir, img_dir):
                     retry = True
                     continue
                 raise
+        if cfg.get("notesApp"):                         # einseitige Spiegelung in die Notes-App (nur Notizen mit Abgleich)
+            cur = {k: (n.get("text") or "") for k, n in local.items() if k not in skip}
+            for k in res["removed"]:
+                cur.pop(k, None)
+            for n in res["updated"] + res["added"]:
+                cur[n["id"]] = n.get("text") or ""
+            cur = {k: v for k, v in cur.items() if v.strip()}
+            mirror_notes(cfg, cur, state, res)
         if st["up"] or st["removed"]:                   # eigene Änderungen auf dem Server: nicht als fremde Änderung melden
             tree = dav.folder_etag("notes")
         state["tree"] = "" if retry else tree           # leer: die nächste Schnellabfrage löst gleich wieder einen Abgleich aus

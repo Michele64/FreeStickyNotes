@@ -45,6 +45,12 @@
     <entry name="syncPassword" type="String">
       <default></default>
     </entry>
+    <entry name="syncNotesApp" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="syncNotesFolder" type="String">
+      <default>Notes</default>
+    </entry>
     <entry name="syncFolder" type="String">
       <default>FreeStickyNotes</default>
     </entry>

@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.35.7
+Version 1.36.0
 """
 import os
 import struct
@@ -55,7 +55,11 @@ SINGULAR = {
     "Sync failed: %1": {"de": "Abgleich fehlgeschlagen: %1", "da": "Synkronisering mislykkedes: %1", "it": "Sincronizzazione non riuscita: %1", "fr": "Échec de la synchronisation : %1"},
     "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."},
     "Click Apply to start.": {"de": "Auf „Übernehmen“ klicken, um zu starten.", "da": "Klik på Anvend for at starte.", "it": "Fai clic su Applica per avviare.", "fr": "Cliquez sur Appliquer pour démarrer."},
-    "Sync this note": {"de": "Diese Notiz synchronisieren", "da": "Synkroniser denne note", "it": "Sincronizza questa nota", "fr": "Synchroniser cette note"},
+    "Sync note": {"de": "Notiz synchronisieren", "da": "Synkroniser note", "it": "Sincronizza nota", "fr": "Synchroniser la note"},
+    "Notes app:": {"de": "Notes-App:", "da": "Notes-app:", "it": "App Notes:", "fr": "App Notes :"},
+    "Also copy the text to the Notes app (one-way)": {"de": "Text zusätzlich in die Notes-App kopieren (einseitig)", "da": "Kopiér også teksten til Notes-appen (envejs)", "it": "Copia il testo anche nell'app Notes (a senso unico)", "fr": "Copier aussi le texte dans l'app Notes (à sens unique)"},
+    "Notes app folder:": {"de": "Ordner der Notes-App:", "da": "Notes-appens mappe:", "it": "Cartella dell'app Notes:", "fr": "Dossier de l'app Notes :"},
+    "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred.": {"de": "Schreibt den Text der abgeglichenen Notizen als .md-Dateien in den Unterordner „FreeStickyNotes“ des Notes-App-Ordners. Vorhandene Notizen der Notes-App werden nie angefasst, und dort vorgenommene Änderungen an diesen Dateien werden nicht überschrieben. Farbe, Größe und Bilder werden nicht übertragen.", "da": "Skriver teksten i de synkroniserede noter som .md-filer i undermappen “FreeStickyNotes” i Notes-appens mappe. Eksisterende noter i Notes-appen røres aldrig, og ændringer, der er foretaget i disse filer dér, overskrives ikke. Farve, størrelse og billeder overføres ikke.", "it": "Scrive il testo delle note sincronizzate come file .md nella sottocartella «FreeStickyNotes» della cartella dell'app Notes. Le note esistenti dell'app Notes non vengono mai toccate e le modifiche fatte lì a questi file non vengono sovrascritte. Colore, dimensione e immagini non vengono trasferiti.", "fr": "Écrit le texte des notes synchronisées sous forme de fichiers .md dans le sous-dossier « FreeStickyNotes » du dossier de l'app Notes. Les notes existantes de l'app Notes ne sont jamais touchées, et les modifications faites sur ces fichiers à cet endroit ne sont pas écrasées. La couleur, la taille et les images ne sont pas transférées."},
     "Sync": {"de": "Synchronisation", "da": "Synk", "it": "Sincronizzazione", "fr": "Synchronisation"},
     "Clear note": {"de": "Notiz leeren", "da": "Ryd note", "it": "Svuota nota", "fr": "Vider la note"},
     "Larger text": {"de": "Größere Schrift", "da": "Større tekst", "it": "Testo più grande", "fr": "Texte plus grand"},
@@ -194,9 +198,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.35.7",
+        f"# Free Sticky Notes {lang} translation, version 1.36.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.35.7\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.36.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -246,7 +250,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.35.7\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.36.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

@@ -1,7 +1,7 @@
-# Free Sticky Notes pt_BR translation, version 1.35.7
+# Free Sticky Notes pt_BR translation, version 1.36.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.35.7\n"
+"Project-Id-Version: org.chesi.freenotes 1.36.0\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,8 +110,20 @@ msgstr "Use uma palavra-passe da aplicação (Nextcloud: Definições → Segura
 msgid "Click Apply to start."
 msgstr "Clique em Aplicar para iniciar."
 
-msgid "Sync this note"
-msgstr "Sincronizar esta nota"
+msgid "Sync note"
+msgstr "Sincronizar nota"
+
+msgid "Notes app:"
+msgstr "App Notes:"
+
+msgid "Also copy the text to the Notes app (one-way)"
+msgstr "Copiar também o texto para o app Notes (unidirecional)"
+
+msgid "Notes app folder:"
+msgstr "Pasta do app Notes:"
+
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
+msgstr "Grava o texto das notas sincronizadas como arquivos .md na subpasta “FreeStickyNotes” da pasta do app Notes. As notas existentes do app Notes nunca são alteradas e as mudanças feitas ali nesses arquivos não são sobrescritas. Cor, tamanho e imagens não são transferidos."
 
 msgid "Sync"
 msgstr "Sincronização"

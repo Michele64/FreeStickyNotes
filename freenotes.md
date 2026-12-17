@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.35.7
+**Version:** 1.36.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,9 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.36.0** – Neu: Einstellung „Text zusätzlich in die Notes-App kopieren (einseitig)“ (Sync-Seite, Standard aus). Der Text der abgeglichenen Notizen wird als `.md`-Dateien in `<Notes-Ordner>/FreeStickyNotes/` geschrieben (Nextcloud-Notes-App zeigt sie als Kategorie). Es werden nur eigene Dateien angelegt, umbenannt oder gelöscht (Stand in `sync-state.json`); vorhandene Notes-App-Notizen und fremde gleichnamige Dateien bleiben unberührt, in der Notes-App geänderte Dateien werden nicht überschrieben. Farbe, Größe und Bilder werden nicht übertragen. Neue Texte in allen 10 Sprachen. Qt-App: gleiche Funktion und Einstellung; außerdem Layout-Fix auf dem Tab „Sync“ (Hinweistext stand schmal in der linken Spalte, solange noch kein Abgleich gelaufen war).
+- **1.35.9** – Menüeintrag „Sync note“ in allen Sprachen ohne „diese“ (kürzer).
+- **1.35.8** – Menüeintrag deutsch „Notiz synchronisieren“ (ohne „Diese“).
 - **1.35.7** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
 - **1.35.6** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
 - **1.35.5** – Sync-Wolke als SVG (Data-URL, Farbe passend zum Text) statt als gezeichneter Pfad: wird von Qt selbst geglättet und ist unabhängig vom Grafiktreiber scharf.

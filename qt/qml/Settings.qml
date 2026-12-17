@@ -68,6 +68,7 @@ QQC2.ApplicationWindow {
     }
 
     function showAbout() { tabs.currentIndex = 2; }
+    function showSync() { tabs.currentIndex = 1; }
 
     ColumnLayout {
         anchors.fill: parent
@@ -210,6 +211,19 @@ QQC2.ApplicationWindow {
             QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text) }
             QQC2.Label { text: T.i18n("Folder on server:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
             QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncFolder; onEditingFinished: win.setv("syncFolder", text.trim() === "" ? "FreeStickyNotes" : text.trim()) }
+            QQC2.Label { text: T.i18n("Notes app:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.CheckBox { text: T.i18n("Also copy the text to the Notes app (one-way)"); enabled: cfg.syncEnabled; checked: cfg.syncNotesApp; onToggled: win.setv("syncNotesApp", checked) }
+            QQC2.Label { text: T.i18n("Notes app folder:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled && cfg.syncNotesApp }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled && cfg.syncNotesApp; text: cfg.syncNotesFolder; onEditingFinished: win.setv("syncNotesFolder", text.trim() === "" ? "Notes" : text.trim()) }
+            Item { width: 1; height: 1; visible: cfg.syncNotesApp }
+            QQC2.Label {
+                visible: cfg.syncNotesApp
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.6
+                font.pixelSize: 11
+                text: T.i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred.")
+            }
             QQC2.Label { text: T.i18n("Sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
             RowLayout {
                 enabled: cfg.syncEnabled
@@ -221,7 +235,7 @@ QQC2.ApplicationWindow {
                 enabled: cfg.syncEnabled
                 QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
             }
-            Item { width: 1; height: 1 }
+            Item { width: 1; height: 1; visible: win.syncStatusText(cfg.syncStatus) !== "" }
             QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap

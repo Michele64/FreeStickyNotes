@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.35.7
+ * Version 1.36.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.35.7"
+    readonly property string appVersion: "1.36.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -190,7 +190,8 @@ PlasmoidItem {
         }
         syncSnap = snap;
         var payload = { cfg: { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
-                               password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder }, notes: arr, skip: skip };
+                               password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder,
+                               notesApp: Plasmoid.configuration.syncNotesApp, notesFolder: Plasmoid.configuration.syncNotesFolder }, notes: arr, skip: skip };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -545,7 +546,7 @@ PlasmoidItem {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};

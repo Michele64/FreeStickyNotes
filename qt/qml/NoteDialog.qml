@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.35.7)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.36.0)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1931,7 +1931,7 @@ Window {
                 a.push({ colors: true });
                 a.push({ sep: true });
                 if (dlg.controller.syncOn) {
-                    a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + T.i18n("Sync this note"), keepOpen: true,
+                    a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + T.i18n("Sync note"), keepOpen: true,
                              run: function () { dlg.controller.updateNote(dlg.noteIndex, { sync: !dlg.syncFlag }); ctx.buildActions(); } });
                     a.push({ text: dlg.controller.syncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
                              run: function () { dlg.controller.syncNow(true); } });

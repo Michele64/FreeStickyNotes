@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.35.7
+# Free Sticky Notes zh_CN translation, version 1.36.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.35.7\n"
+"Project-Id-Version: org.chesi.freenotes 1.36.0\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,8 +110,20 @@ msgstr "请使用应用密码（Nextcloud：设置 → 安全）。仅同步便�
 msgid "Click Apply to start."
 msgstr "点击“应用”开始。"
 
-msgid "Sync this note"
-msgstr "同步此便笺"
+msgid "Sync note"
+msgstr "同步便笺"
+
+msgid "Notes app:"
+msgstr "Notes 应用:"
+
+msgid "Also copy the text to the Notes app (one-way)"
+msgstr "同时将文本复制到 Notes 应用(单向)"
+
+msgid "Notes app folder:"
+msgstr "Notes 应用文件夹:"
+
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
+msgstr "将已同步便笺的文本以 .md 文件写入 Notes 应用文件夹下的子文件夹“FreeStickyNotes”。Notes 应用中已有的笔记不会被触碰,在那里对这些文件所做的修改也不会被覆盖。颜色、大小和图片不会传输。"
 
 msgid "Sync"
 msgstr "同步"

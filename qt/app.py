@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.35.7
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.36.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.35.7"
+APP_VERSION = "1.36.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -847,6 +847,8 @@ def main():
             settings_win.setProperty("visible", True)
             if "--about" in sys.argv:
                 QMetaObject.invokeMethod(settings_win, "showAbout")
+            if "--sync" in sys.argv:
+                QMetaObject.invokeMethod(settings_win, "showSync")
             def shot2():
                 settings_win.screen().grabWindow(settings_win.winId()).save(out.replace(".png", "_settings.png"))
                 app.quit()

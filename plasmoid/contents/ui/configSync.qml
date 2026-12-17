@@ -13,6 +13,8 @@ KCM.SimpleKCM {
     property alias cfg_syncUser: syncUserField.text
     property alias cfg_syncPassword: syncPassField.text
     property alias cfg_syncFolder: syncFolderField.text
+    property alias cfg_syncNotesApp: notesAppBox.checked
+    property alias cfg_syncNotesFolder: notesFolderField.text
     property alias cfg_syncInterval: syncIntervalSpin.value
     property int cfg_syncRequest: 0
     property string cfg_syncStatus: ""
@@ -74,6 +76,29 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Folder on server:")
             enabled: syncBox.checked
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+        }
+
+        QQC2.CheckBox {
+            id: notesAppBox
+            Kirigami.FormData.label: i18n("Notes app:")
+            text: i18n("Also copy the text to the Notes app (one-way)")
+            enabled: syncBox.checked
+        }
+
+        QQC2.TextField {
+            id: notesFolderField
+            Kirigami.FormData.label: i18n("Notes app folder:")
+            enabled: syncBox.checked && notesAppBox.checked
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+        }
+
+        QQC2.Label {
+            visible: notesAppBox.checked
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            opacity: 0.6
+            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+            text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred.")
         }
 
         RowLayout {

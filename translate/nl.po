@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.35.7
+# Free Sticky Notes nl translation, version 1.36.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.35.7\n"
+"Project-Id-Version: org.chesi.freenotes 1.36.0\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,8 +110,20 @@ msgstr "Gebruik een app-wachtwoord (Nextcloud: Instellingen → Beveiliging). Al
 msgid "Click Apply to start."
 msgstr "Klik op Toepassen om te starten."
 
-msgid "Sync this note"
-msgstr "Deze notitie synchroniseren"
+msgid "Sync note"
+msgstr "Notitie synchroniseren"
+
+msgid "Notes app:"
+msgstr "Notes-app:"
+
+msgid "Also copy the text to the Notes app (one-way)"
+msgstr "Tekst ook naar de Notes-app kopiëren (eenrichting)"
+
+msgid "Notes app folder:"
+msgstr "Map van de Notes-app:"
+
+msgid "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder. Existing Notes app notes are never touched, and changes made to these files there are not overwritten. Colour, size and images are not transferred."
+msgstr "Schrijft de tekst van gesynchroniseerde notities als .md-bestanden naar de submap “FreeStickyNotes” in de map van de Notes-app. Bestaande notities van de Notes-app worden nooit aangeraakt en wijzigingen die daar in deze bestanden zijn gemaakt, worden niet overschreven. Kleur, grootte en afbeeldingen worden niet overgedragen."
 
 msgid "Sync"
 msgstr "Synchronisatie"

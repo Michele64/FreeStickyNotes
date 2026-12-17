@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.35.7)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.36.0)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1921,7 +1921,7 @@ PlasmaCore.Dialog {
                 a.push({ colors: true });
                 a.push({ sep: true });
                 if (dlg.controller.syncOn) {
-                    a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + i18n("Sync this note"), keepOpen: true,
+                    a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + i18n("Sync note"), keepOpen: true,
                              run: function () { dlg.controller.updateNote(dlg.noteIndex, { sync: !dlg.syncFlag }); ctx.buildActions(); } });
                     a.push({ text: dlg.controller.syncBusy ? i18n("Syncing …") : i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
                              run: function () { dlg.controller.syncNow(true); } });

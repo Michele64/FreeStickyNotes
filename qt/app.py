@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.22
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.23
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.22"
+APP_VERSION = "1.37.23"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -838,6 +838,7 @@ def main():
         tray_mode = ["auto"]
 
     panel_dark = [None]                         # None = unbekannt, True/False = Leiste dunkel/hell
+    panel_edge = [None]                         # gemerkter Rand der Leiste: (Bildschirmname, "top"/"bottom")
 
     def _lum(img, pts):
         vals = [0.299 * img.pixelColor(x, y).red() + 0.587 * img.pixelColor(x, y).green() + 0.114 * img.pixelColor(x, y).blue() for x, y in pts]
@@ -856,25 +857,40 @@ def main():
                 img = scr.grabWindow(0, g.x(), g.y(), g.width(), g.height()).toImage()
                 if not img.isNull() and img.width() >= 4:
                     return _lum(img, [(1, 1), (img.width() - 2, 1), (1, img.height() - 2), (img.width() - 2, img.height() - 2)]) < 128
-            geo, av = scr.geometry(), scr.availableGeometry()
-            edges = {"top": (geo.x(), geo.y() + 3, geo.width(), 1), "bottom": (geo.x(), geo.bottom() - 3, geo.width(), 1)}
-            if av.top() > geo.top():                    # Leiste reserviert Platz: Rand ist bekannt
-                edges = {"top": edges["top"]}
-            elif av.bottom() < geo.bottom():
-                edges = {"bottom": edges["bottom"]}
-            best = None                                  # sonst: der Rand mit der gleichmäßigsten Farbe ist die Leiste (Fenster sind uneinheitlich)
-            for strip in edges.values():
-                img = scr.grabWindow(0, *strip).toImage()
+            def measure(sc, edge):
+                geo = sc.geometry()
+                strip = (geo.x(), geo.y() + 3, geo.width(), 1) if edge == "top" else (geo.x(), geo.bottom() - 3, geo.width(), 1)
+                img = sc.grabWindow(0, *strip).toImage()
                 if img.isNull():
-                    continue
+                    return None
                 vals = sorted(v for v in (_lum(img, [(int(strip[2] * k / 24), 0)]) for k in range(1, 24)) if v >= 2)   # reines Schwarz = nicht lesbar
                 if len(vals) < 6:
-                    continue
+                    return None
                 med = vals[len(vals) // 2]
-                uniform = sum(1 for v in vals if abs(v - med) <= 12) / len(vals)
-                if uniform >= 0.6 and (best is None or uniform > best[0]):
-                    best = (uniform, med)
-            return None if best is None else best[1] < 128
+                return sum(1 for v in vals if abs(v - med) <= 12) / len(vals), med
+            # Die Leiste einmal finden und den Rand merken (mit mehreren Bildschirmen und wechselndem Hintergrundbild sonst springt die Wahl)
+            if panel_edge[0]:
+                sc = next((x for x in QApplication.screens() if x.name() == panel_edge[0][0]), None)
+                m = measure(sc, panel_edge[0][1]) if sc else None
+                if m and m[0] >= 0.5:
+                    return m[1] < 128
+                panel_edge[0] = None
+            best = None
+            for sc in QApplication.screens():
+                geo, av = sc.geometry(), sc.availableGeometry()
+                edges = ["top", "bottom"]
+                if av.top() > geo.top():                 # Leiste reserviert Platz: Rand ist bekannt
+                    edges = ["top"]
+                elif av.bottom() < geo.bottom():
+                    edges = ["bottom"]
+                for e in edges:
+                    m = measure(sc, e)
+                    if m and m[0] >= 0.8 and (best is None or m[0] > best[0]):
+                        best = (m[0], m[1], sc.name(), e)
+            if best is None:
+                return None
+            panel_edge[0] = (best[2], best[3])
+            return best[1] < 128
         except Exception:
             return None
 
@@ -955,17 +971,24 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
+    pending_dark = [None]
+
     def refresh_tray_icon():
         if tray_mode[0] != "auto" or os.environ.get("FSN_TRAY_COLOR"):
             return
         d = detect_panel_dark()
-        if d is not None and d != panel_dark[0]:
+        if d is None or d == panel_dark[0]:
+            pending_dark[0] = None
+        elif panel_dark[0] is None or pending_dark[0] == d:     # Wechsel erst nach zwei gleichen Messungen hintereinander
             panel_dark[0] = d
+            pending_dark[0] = None
             tray.setIcon(make_tray_icon())
+        else:
+            pending_dark[0] = d
     from PySide6.QtCore import QTimer as _QT
     panel_timer = _QT(app)
     panel_timer.timeout.connect(refresh_tray_icon)
-    panel_timer.start(60000)                    # Leistenfarbe gelegentlich neu prüfen (Themenwechsel)
+    panel_timer.start(30000)                    # Leistenfarbe gelegentlich neu prüfen (Themenwechsel)
     _QT.singleShot(1500, refresh_tray_icon)
     def show_about():
         settings_win.setProperty("visible", True)

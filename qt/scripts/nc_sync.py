@@ -250,19 +250,21 @@ def thash(text):
 
 
 def md_from_text(text, img_rel):
-    """Notiztext -> Inhalt der .md-Datei (Bild-Platzhalter als relativer Link, Bild als eigener Absatz)."""
+    """Notiztext -> Inhalt der .md-Datei. Jede Zeile wird ein eigener Absatz (Leerzeile dazwischen), weil
+    LibreOffice einfache Zeilenumbrueche sonst als Leerzeichen liest und beim Speichern zusammenzieht.
+    Bild-Platzhalter werden als relativer Link geschrieben."""
     md = IMGREF_RE.sub(lambda m: "](" + img_rel + urllib.parse.quote(m.group(1)) + ")", text or "")
-    md = re.sub(r"[ \t]*\n?(!\[[^\]\n]*\]\([^)\n]*\))[ \t]*\n?", r"\n\n\1\n\n", md)
-    return md.strip("\n") + "\n"
+    md = md.replace("\r\n", "\n").strip("\n")
+    md = re.sub(r"\n+", lambda m: "\n" * (2 * len(m.group(0))), md)
+    return md + "\n"
 
 
 def text_from_md(md):
-    """Inhalt der .md-Datei -> Notiztext (Umkehrung von md_from_text)."""
+    """Inhalt der .md-Datei -> Notiztext (Umkehrung von md_from_text; einfache Umbrueche aus aelteren Dateien bleiben erhalten)."""
     md = (md or "").replace("\r\n", "\n").replace("\r", "\n")
     md = "\n".join(l.rstrip() for l in md.split("\n"))
     md = RELIMG_RE.sub(lambda m: "](img:" + urllib.parse.unquote(m.group(1)) + ")", md)
-    md = re.sub(r"\n{2,}(?=!\[[^\]\n]*\]\([^)\n]*\))", lambda m: m.group(0)[:-1], md)          # eine der eingefügten Leerzeilen vor dem Bild
-    md = re.sub(r"(!\[[^\]\n]*\]\([^)\n]*\))(\n{2,})", lambda m: m.group(1) + m.group(2)[:-1], md)   # ... und nach dem Bild
+    md = re.sub(r"\n{2,}", lambda m: "\n" * (len(m.group(0)) // 2), md)
     return md.strip("\n")
 
 

@@ -28,7 +28,14 @@ KCM.SimpleKCM {
         switch (p[0]) {
         case "ok": {
             var n = (p[1] || "0,0,0,0").split(",");
-            return i18n("Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            var txt = i18n("Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            if (n[4] === "off") {
+                txt += "\n" + i18n("Notes app: not active");
+            } else if (n[4] !== undefined) {
+                var m = n[4].split(":");
+                txt += "\n" + (m[2] ? i18n("Notes app: error %1", m[2]) : i18n("Notes app: %1 written, %2 kept", m[0], m[1]));
+            }
+            return txt;
         }
         case "running": return i18n("Syncing …");
         case "config": return i18n("Please enter server address and user name.");

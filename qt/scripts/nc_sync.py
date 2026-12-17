@@ -407,6 +407,7 @@ def sync(payload, data_dir, img_dir):
             for n in res["updated"] + res["added"]:
                 cur[n["id"]] = n.get("text") or ""
             cur = {k: v for k, v in cur.items() if v.strip()}
+            res["stats"]["mirror_on"] = 1
             mirror_notes(cfg, cur, state, res)
         if st["up"] or st["removed"]:                   # eigene Änderungen auf dem Server: nicht als fremde Änderung melden
             tree = dav.folder_etag("notes")

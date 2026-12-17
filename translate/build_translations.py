@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.36.0
+Version 1.36.1
 """
 import os
 import struct
@@ -56,6 +56,9 @@ SINGULAR = {
     "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."},
     "Click Apply to start.": {"de": "Auf „Übernehmen“ klicken, um zu starten.", "da": "Klik på Anvend for at starte.", "it": "Fai clic su Applica per avviare.", "fr": "Cliquez sur Appliquer pour démarrer."},
     "Sync note": {"de": "Notiz synchronisieren", "da": "Synkroniser note", "it": "Sincronizza nota", "fr": "Synchroniser la note"},
+    "Notes app: not active": {"de": "Notes-App: nicht aktiv", "da": "Notes-app: ikke aktiv", "it": "App Notes: non attiva", "fr": "App Notes : inactive"},
+    "Notes app: error %1": {"de": "Notes-App: Fehler %1", "da": "Notes-app: fejl %1", "it": "App Notes: errore %1", "fr": "App Notes : erreur %1"},
+    "Notes app: %1 written, %2 kept": {"de": "Notes-App: %1 geschrieben, %2 unverändert gelassen", "da": "Notes-app: %1 skrevet, %2 ladt uændret", "it": "App Notes: %1 scritti, %2 lasciati invariati", "fr": "App Notes : %1 écrits, %2 laissés inchangés"},
     "Notes app:": {"de": "Notes-App:", "da": "Notes-app:", "it": "App Notes:", "fr": "App Notes :"},
     "Also copy the text to the Notes app (one-way)": {"de": "Text zusätzlich in die Notes-App kopieren (einseitig)", "da": "Kopiér også teksten til Notes-appen (envejs)", "it": "Copia il testo anche nell'app Notes (a senso unico)", "fr": "Copier aussi le texte dans l'app Notes (à sens unique)"},
     "Notes app folder:": {"de": "Ordner der Notes-App:", "da": "Notes-appens mappe:", "it": "Cartella dell'app Notes:", "fr": "Dossier de l'app Notes :"},
@@ -198,9 +201,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.36.0",
+        f"# Free Sticky Notes {lang} translation, version 1.36.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.36.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.36.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -250,7 +253,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.36.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.36.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

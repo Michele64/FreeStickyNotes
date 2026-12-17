@@ -1,7 +1,7 @@
-# Free Sticky Notes it translation, version 1.36.0
+# Free Sticky Notes it translation, version 1.36.1
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.36.1\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,6 +112,15 @@ msgstr "Fai clic su Applica per avviare."
 
 msgid "Sync note"
 msgstr "Sincronizza nota"
+
+msgid "Notes app: not active"
+msgstr "App Notes: non attiva"
+
+msgid "Notes app: error %1"
+msgstr "App Notes: errore %1"
+
+msgid "Notes app: %1 written, %2 kept"
+msgstr "App Notes: %1 scritti, %2 lasciati invariati"
 
 msgid "Notes app:"
 msgstr "App Notes:"

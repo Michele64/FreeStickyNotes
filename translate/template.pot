@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.36.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.36.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -106,6 +106,15 @@ msgid "Click Apply to start."
 msgstr ""
 
 msgid "Sync note"
+msgstr ""
+
+msgid "Notes app: not active"
+msgstr ""
+
+msgid "Notes app: error %1"
+msgstr ""
+
+msgid "Notes app: %1 written, %2 kept"
 msgstr ""
 
 msgid "Notes app:"

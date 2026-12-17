@@ -1,4 +1,4 @@
-# Free Sticky Notes (Qt) 1.35.6 - Update fuer Windows
+# Free Sticky Notes (Qt) 1.35.7 - Update fuer Windows
 # Laedt das neueste Release von GitHub (Tag qt-vX.Y.Z) in den Temp-Ordner und fuehrt dessen install_win.ps1 aus.
 # Aufruf (PowerShell):  .\update_win.ps1              Update (mit Fortschrittsanzeige)
 #                       .\update_win.ps1 -Check       nur Versionen anzeigen

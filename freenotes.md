@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.35.6
+**Version:** 1.35.7
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.35.7** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
 - **1.35.6** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).
 - **1.35.5** – Sync-Wolke als SVG (Data-URL, Farbe passend zum Text) statt als gezeichneter Pfad: wird von Qt selbst geglättet und ist unabhängig vom Grafiktreiber scharf.
 - **1.35.4** – Nur Versionsnummer angeglichen (Änderung betrifft die Qt-App).

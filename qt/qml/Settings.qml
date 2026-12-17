@@ -13,6 +13,9 @@ QQC2.ApplicationWindow {
     minimumWidth: 460
     minimumHeight: 480
     visible: false
+    // Linux/X11: die Notizen sind Tool-Fenster, die der Fenstermanager über normalen Fenstern hält - das Einstellungsfenster daher ebenfalls als Tool-Fenster,
+    // sonst bliebe es hinter den Notizen und käme beim Anklicken nicht nach vorn
+    flags: Qt.platform.os === "linux" ? (Qt.Tool | Qt.WindowTitleHint | Qt.WindowSystemMenuHint | Qt.WindowCloseButtonHint) : Qt.Window
     color: sysPal.window
     // Die Steuerelemente übernehmen die Farben des Systems (sonst schwarze Schrift auf dunklem Hintergrund im Dark Mode, z. B. unter Windows)
     // dunkel erkannt am Hintergrund; Schaltflächen/Felder daraus ableiten (die Systempalette liefert unter Windows im Dark Mode nicht überall brauchbare Werte)

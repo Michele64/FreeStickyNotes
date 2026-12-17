@@ -1,4 +1,4 @@
-// Free Sticky Notes – Einstellungsdialog (Version 1.35.6)
+// Free Sticky Notes – Einstellungsdialog (Version 1.35.7)
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts

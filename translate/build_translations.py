@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.34.2
+Version 1.34.4
 """
 import os
 import struct
@@ -93,7 +93,7 @@ SINGULAR = {
     'Show or hide notes': {'de': 'Notizen ein-/ausblenden', 'da': 'Vis eller skjul noter', 'it': 'Mostra o nascondi le note', 'fr': 'Afficher ou masquer les notes'},
     'About': {'de': 'Über', 'da': 'Om', 'it': 'Informazioni', 'fr': 'À propos'},
     'Freely movable sticky notes for the desktop': {'de': 'Frei verschiebbare Haftnotizen für den Desktop', 'da': 'Frit flytbare klistermærker til skrivebordet', 'it': 'Note adesive liberamente spostabili per il desktop', 'fr': 'Notes autocollantes librement déplaçables pour le bureau'},
-    'Version:': {'de': 'Version:', 'da': 'Version:', 'it': 'Versione:', 'fr': 'Version :'},
+    'Updates': {'de': 'Updates', 'da': 'Opdateringer', 'it': 'Aggiornamenti', 'fr': 'Mises à jour'},
     'Updates:': {'de': 'Updates:', 'da': 'Opdateringer:', 'it': 'Aggiornamenti:', 'fr': 'Mises à jour :'},
     'Check for updates automatically': {'de': 'Automatisch nach Updates suchen', 'da': 'Søg automatisk efter opdateringer', 'it': 'Cerca automaticamente gli aggiornamenti', 'fr': 'Rechercher automatiquement les mises à jour'},
     'Version %1 is available.': {'de': 'Version %1 ist verfügbar.', 'da': 'Version %1 er tilgængelig.', 'it': 'La versione %1 è disponibile.', 'fr': 'La version %1 est disponible.'},
@@ -192,9 +192,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.34.2",
+        f"# Free Sticky Notes {lang} translation, version 1.34.4",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.34.2\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.34.4\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -244,7 +244,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.34.2\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.34.4\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

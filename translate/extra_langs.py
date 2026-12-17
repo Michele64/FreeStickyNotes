@@ -93,7 +93,7 @@ SINGULAR = {
     "Show or hide notes": ("Mostrar u ocultar notas", "Mostrar ou ocultar notas", "Notities tonen of verbergen", "Pokaż lub ukryj notatki", "メモの表示/非表示", "显示或隐藏便笺"),
     "About": ("Acerca de", "Sobre", "Over", "O programie", "情報", "关于"),
     "Freely movable sticky notes for the desktop": ("Notas adhesivas que se pueden mover libremente por el escritorio", "Notas adesivas que podem ser movidas livremente pela área de trabalho", "Vrij verplaatsbare plaknotities voor het bureaublad", "Swobodnie przesuwalne karteczki samoprzylepne na pulpit", "デスクトップ上で自由に動かせる付箋", "可在桌面上自由移动的便笺"),
-    "Version:": ("Versión:", "Versão:", "Versie:", "Wersja:", "バージョン:", "版本:"),
+    "Updates": ("Actualizaciones", "Atualizações", "Updates", "Aktualizacje", "アップデート", "更新"),
     "Updates:": ("Actualizaciones:", "Atualizações:", "Updates:", "Aktualizacje:", "アップデート:", "更新:"),
     "Check for updates automatically": ("Buscar actualizaciones automáticamente", "Verificar atualizações automaticamente", "Automatisch op updates controleren", "Automatycznie sprawdzaj aktualizacje", "アップデートを自動的に確認", "自动检查更新"),
     "Version %1 is available.": ("La versión %1 está disponible.", "A versão %1 está disponível.", "Versie %1 is beschikbaar.", "Dostępna jest wersja %1.", "バージョン %1 が利用可能です。", "版本 %1 可用。"),

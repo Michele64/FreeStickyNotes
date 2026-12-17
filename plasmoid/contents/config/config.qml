@@ -13,8 +13,8 @@ ConfigModel {
         source: "configSync.qml"
     }
     ConfigCategory {
-        name: i18n("About")
-        icon: "help-about"
-        source: "configAbout.qml"
+        name: i18n("Updates")
+        icon: "system-software-update"
+        source: "configUpdates.qml"
     }
 }

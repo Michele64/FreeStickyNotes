@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.34.2
+**Version:** 1.34.4
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.34.4** – Die Einstellungsseite „Über“ aus 1.34.2 heißt jetzt „Updates“ (`configUpdates.qml`, Icon `system-software-update`), weil Plasma selbst eine Seite „Über“ (Version, Webseite, Lizenz, Autoren) anlegt und es sonst zwei davon gab. Die doppelte Versionsanzeige ist entfernt; neuer Text „Updates“ in allen 10 Sprachen (statt „Version:“).
+- **1.34.3** – Nur Versionsnummer angeglichen (Änderung betrifft die Einstellungen der Qt-App).
 - **1.34.2** – Der Abschnitt „Über“ (Version, Update-Stand, automatische Prüfung) ist nicht mehr unten in „Allgemein“, sondern eine eigene Einstellungsseite „Über“ (neue Datei `configAbout.qml`, dritte Kategorie in `config.qml`). Neuer Text „Version:“ in allen 10 Sprachen.
 - **1.34.1** – Der Versionseintrag im Plasmoid-Menü öffnet wieder direkt die Einstellungen (wie vor 1.33.7); das extra Fenster „Über“ aus 1.33.7 ist entfernt (`UpdateNotifier.qml`). Bei neuer Version startet der Eintrag weiterhin gleich die Installation.
 - **1.34.0** – Plasmoid und Qt-App haben ab jetzt immer dieselbe Versionsnummer (die Qt-App sprang von 1.23.0 auf 1.34.0). Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.

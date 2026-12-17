@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.21\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.22\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -55,6 +55,12 @@ msgid "App password:"
 msgstr ""
 
 msgid "Folder on server:"
+msgstr ""
+
+msgid "Full sync every:"
+msgstr ""
+
+msgid "Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check."
 msgstr ""
 
 msgid "Sync every:"

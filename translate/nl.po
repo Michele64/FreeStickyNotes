@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.37.21
+# Free Sticky Notes nl translation, version 1.37.22
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.21\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.22\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -61,6 +61,12 @@ msgstr "App-wachtwoord:"
 
 msgid "Folder on server:"
 msgstr "Map op de server:"
+
+msgid "Full sync every:"
+msgstr "Volledige synchronisatie elke:"
+
+msgid "Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check."
+msgstr "Wijzigingen worden hoe dan ook binnen ongeveer 20 seconden opgemerkt (en ongeveer 45 seconden na het bewerken verzonden). Dit interval is slechts een vangnet: een volledige synchronisatie die ook mist wat gemist is. 0 schakelt de periodieke synchronisatie en de controle van 20 seconden uit."
 
 msgid "Sync every:"
 msgstr "Synchroniseren elke:"

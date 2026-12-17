@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.21
+**Version:** 1.37.22
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.22** – Abgleich-Einstellung: „Abgleich alle … Minuten“ heißt jetzt „Vollständiger Abgleich alle … Minuten“ mit Tooltip (Sicherheitsnetz; Änderungen werden ohnehin nach ca. 20 s bemerkt und ca. 45 s nach dem Bearbeiten gesendet); Standard 30 statt 10 Minuten (nur für neue Installationen ohne gespeicherten Wert; Schema-Änderung: Plasma-Neustart `plasmashell --replace`). Übersetzungen in allen 10 Sprachen.
 - **1.37.21** – Qt-App und `update.sh`: Der Atom-Feed von GitHub führt die `qt-v…`-Releases nicht auf. Die Update-Prüfung nimmt dann die `v…`-Versionen aus dem Feed und prüft per HEAD-Anfrage auf `github.com`, ob es dazu die Datei `FreeStickyNotes-Qt-<Version>.zip` gibt. Keine API-Anfragen mehr im Normalfall. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.20** – Plasmoid: Auch die Update-Prüfung des Plasmoids fragt zuerst den Atom-Feed der Release-Seite ab (zählt nicht zum Anfragelimit der GitHub-API), die API ist nur noch Rückfall. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.19** – Qt-App und `update.sh`: Die Update-Prüfung fragt zuerst den Atom-Feed der Release-Seite (`releases.atom`) ab, der nicht zum Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung) zählt; die API ist nur noch Rückfall. Behebt „Prüfung fehlgeschlagen“ bei erreichtem Limit. Plasmoid: nur Versionsnummer angeglichen.

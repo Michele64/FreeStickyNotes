@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.37.21
+# Free Sticky Notes zh_CN translation, version 1.37.22
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.21\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.22\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -61,6 +61,12 @@ msgstr "应用密码："
 
 msgid "Folder on server:"
 msgstr "服务器上的文件夹："
+
+msgid "Full sync every:"
+msgstr "完整同步间隔："
+
+msgid "Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check."
+msgstr "无论如何,更改都会在大约 20 秒内被发现(并在编辑后约 45 秒发送)。此间隔只是安全网:一次也能捕获遗漏内容的完整同步。0 会关闭定期同步和 20 秒检查。"
 
 msgid "Sync every:"
 msgstr "同步间隔："

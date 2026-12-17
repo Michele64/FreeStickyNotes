@@ -234,10 +234,17 @@ QQC2.ApplicationWindow {
                     contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
                 }
             }
-            QQC2.Label { text: T.i18n("Sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.Label { text: T.i18n("Full sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
             RowLayout {
                 enabled: cfg.syncEnabled
-                QQC2.SpinBox { from: 0; to: 1440; editable: true; value: cfg.syncInterval; onValueModified: win.setv("syncInterval", value) }
+                QQC2.SpinBox {
+                    from: 0; to: 1440; editable: true; value: cfg.syncInterval; onValueModified: win.setv("syncInterval", value)
+                    hoverEnabled: true
+                    QQC2.ToolTip {
+                        visible: parent.hovered; delay: 400; timeout: 30000
+                        contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check.") }
+                    }
+                }
                 QQC2.Label { text: cfg.syncInterval === 0 ? T.i18n("(0 = only after changes and manually)") : T.i18n("minutes") }
             }
             Item { width: 1; height: 1 }

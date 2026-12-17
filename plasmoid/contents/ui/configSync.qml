@@ -110,13 +110,18 @@ KCM.SimpleKCM {
         }
 
         RowLayout {
-            Kirigami.FormData.label: i18n("Sync every:")
+            Kirigami.FormData.label: i18n("Full sync every:")
             enabled: syncBox.checked
             QQC2.SpinBox {
                 id: syncIntervalSpin
                 from: 0
                 to: 1440
                 editable: true
+                hoverEnabled: true
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check.") }
+                }
             }
             QQC2.Label { text: syncIntervalSpin.value === 0 ? i18n("(0 = only after changes and manually)") : i18n("minutes") }
         }

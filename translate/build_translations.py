@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.21
+Version 1.37.22
 """
 import os
 import struct
@@ -39,6 +39,8 @@ SINGULAR = {
     "User name:": {"de": "Benutzername:", "da": "Brugernavn:", "it": "Nome utente:", "fr": "Nom d’utilisateur :"},
     "App password:": {"de": "App-Passwort:", "da": "App-adgangskode:", "it": "Password per app:", "fr": "Mot de passe d’application :"},
     "Folder on server:": {"de": "Ordner auf dem Server:", "da": "Mappe på serveren:", "it": "Cartella sul server:", "fr": "Dossier sur le serveur :"},
+    "Full sync every:": {"de": "Vollständiger Abgleich alle:", "da": "Fuld synkronisering hver:", "it": "Sincronizzazione completa ogni:", "fr": "Synchronisation complète toutes les :"},
+    "Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check.": {"de": "Änderungen werden ohnehin nach etwa 20 Sekunden bemerkt (und etwa 45 Sekunden nach dem Bearbeiten gesendet). Dieses Intervall ist nur ein Sicherheitsnetz: ein vollständiger Abgleich, der auch Verpasstes erfasst. 0 schaltet den regelmäßigen Abgleich und die 20-Sekunden-Prüfung aus.", "da": "Ændringer opdages alligevel inden for ca. 20 sekunder (og sendes ca. 45 sekunder efter redigering). Dette interval er kun et sikkerhedsnet: en fuld synkronisering, der også fanger det, der blev overset. 0 slår den regelmæssige synkronisering og 20-sekunderskontrollen fra.", "it": "Le modifiche vengono comunque rilevate entro circa 20 secondi (e inviate circa 45 secondi dopo la modifica). Questo intervallo è solo una rete di sicurezza: una sincronizzazione completa che recupera anche ciò che è sfuggito. 0 disattiva la sincronizzazione periodica e il controllo di 20 secondi.", "fr": "Les modifications sont de toute façon détectées en 20 secondes environ (et envoyées environ 45 secondes après la modification). Cet intervalle n'est qu'un filet de sécurité : une synchronisation complète qui rattrape aussi ce qui a été manqué. 0 désactive la synchronisation périodique et la vérification toutes les 20 secondes."},
     "Sync every:": {"de": "Abgleich alle:", "da": "Synkroniser hver:", "it": "Sincronizza ogni:", "fr": "Synchroniser toutes les :"},
     "(0 = only after changes and manually)": {"de": "(0 = nur nach Änderungen und von Hand)", "da": "(0 = kun efter ændringer og manuelt)", "it": "(0 = solo dopo le modifiche e manualmente)", "fr": "(0 = seulement après des modifications et manuellement)"},
     "minutes": {"de": "Minuten", "da": "minutter", "it": "minuti", "fr": "minutes"},
@@ -205,9 +207,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.21",
+        f"# Free Sticky Notes {lang} translation, version 1.37.22",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.21\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.22\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -257,7 +259,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.21\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.22\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

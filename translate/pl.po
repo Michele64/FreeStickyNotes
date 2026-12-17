@@ -1,7 +1,7 @@
-# Free Sticky Notes pl translation, version 1.37.21
+# Free Sticky Notes pl translation, version 1.37.22
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.21\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.22\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -61,6 +61,12 @@ msgstr "Hasło aplikacji:"
 
 msgid "Folder on server:"
 msgstr "Folder na serwerze:"
+
+msgid "Full sync every:"
+msgstr "Pełna synchronizacja co:"
+
+msgid "Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check."
+msgstr "Zmiany i tak są wykrywane w ciągu około 20 sekund (i wysyłane około 45 sekund po edycji). Ten odstęp to tylko siatka bezpieczeństwa: pełna synchronizacja, która wyłapuje także to, co umknęło. 0 wyłącza okresową synchronizację i 20-sekundowe sprawdzanie."
 
 msgid "Sync every:"
 msgstr "Synchronizuj co:"

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.15
+**Version:** 1.37.16
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.16** – Qt-App: Auf der Seite „Über“ gibt es einen Knopf „Nach Updates suchen …“ für eine sofortige Prüfung. Plasmoid: nur Versionsnummer angeglichen (dort gibt es den Knopf schon).
 - **1.37.15** – Qt-App (X11): Symbolfarbe „Automatisch“ funktioniert auch, wenn die Leiste keinen Platz reserviert: Es werden oberer und unterer Bildschirmrand gemessen, der gleichmäßigere (die Leiste) entscheidet; reines Schwarz (nicht lesbare Bereiche) wird ignoriert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.14** – Qt-App (X11): Symbolfarbe „Automatisch“ erkennt die Leiste auch dann, wenn das Tray (Statusnotifier) keine Symbolposition liefert: Dann wird am Bildschirmrand gemessen, an dem die Leiste Platz reserviert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.13** – Qt-App: Das Tray-Symbol ist jetzt eine echte SVG-Datei (`tray-icon-<farbe>.svg` im Datenordner) statt vorgerechneter Pixelbilder; der Tray rendert sie in seiner eigenen Größe. Linienstärke wieder 9. Plasmoid: nur Versionsnummer angeglichen.

@@ -331,6 +331,12 @@ QQC2.ApplicationWindow {
                 }
                 Item { width: 1; height: 1 }
                 QQC2.CheckBox { text: T.i18n("Check for updates automatically"); checked: cfg.autoUpdateCheck; onToggled: win.setv("autoUpdateCheck", checked) }
+                Item { width: 1; height: 1 }
+                QQC2.Button {
+                    text: T.i18n("Check for updates …")
+                    enabled: updLabel.state !== "checking" && updLabel.state !== "running"
+                    onClicked: { updLabel.state = "checking"; backend.checkUpdate(); }
+                }
                 QQC2.Label { text: T.i18n("License:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }
                 QQC2.Label { text: "GPL-3.0+" }
                 QQC2.Label { text: T.i18n("Author:"); opacity: 0.7; Layout.alignment: Qt.AlignRight }

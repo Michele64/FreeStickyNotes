@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.14
+**Version:** 1.37.15
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.15** – Qt-App (X11): Symbolfarbe „Automatisch“ funktioniert auch, wenn die Leiste keinen Platz reserviert: Es werden oberer und unterer Bildschirmrand gemessen, der gleichmäßigere (die Leiste) entscheidet; reines Schwarz (nicht lesbare Bereiche) wird ignoriert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.14** – Qt-App (X11): Symbolfarbe „Automatisch“ erkennt die Leiste auch dann, wenn das Tray (Statusnotifier) keine Symbolposition liefert: Dann wird am Bildschirmrand gemessen, an dem die Leiste Platz reserviert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.13** – Qt-App: Das Tray-Symbol ist jetzt eine echte SVG-Datei (`tray-icon-<farbe>.svg` im Datenordner) statt vorgerechneter Pixelbilder; der Tray rendert sie in seiner eigenen Größe. Linienstärke wieder 9. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.12** – Qt-App: Linien des Tray-Symbols dicker (11 statt 8,5 von 100), damit die Kantenglättung bei 16–24 px das Weiß/Schwarz nicht grau wirken lässt. Plasmoid: nur Versionsnummer angeglichen.

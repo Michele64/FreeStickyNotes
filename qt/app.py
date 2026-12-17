@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.14
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.15
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.14"
+APP_VERSION = "1.37.15"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -835,23 +835,24 @@ def main():
                 if not img.isNull() and img.width() >= 4:
                     return _lum(img, [(1, 1), (img.width() - 2, 1), (1, img.height() - 2), (img.width() - 2, img.height() - 2)]) < 128
             geo, av = scr.geometry(), scr.availableGeometry()
-            xs = [geo.x() + int(geo.width() * k / 12) for k in range(1, 12)]
-            ys = [geo.y() + int(geo.height() * k / 12) for k in range(1, 12)]
-            if av.top() > geo.top():
-                strip = (geo.x(), geo.y() + 3, geo.width(), 1)
+            edges = {"top": (geo.x(), geo.y() + 3, geo.width(), 1), "bottom": (geo.x(), geo.bottom() - 3, geo.width(), 1)}
+            if av.top() > geo.top():                    # Leiste reserviert Platz: Rand ist bekannt
+                edges = {"top": edges["top"]}
             elif av.bottom() < geo.bottom():
-                strip = (geo.x(), geo.bottom() - 3, geo.width(), 1)
-            elif av.left() > geo.left():
-                strip = (geo.x() + 3, geo.y(), 1, geo.height())
-            elif av.right() < geo.right():
-                strip = (geo.right() - 3, geo.y(), 1, geo.height())
-            else:
-                return None
-            img = scr.grabWindow(0, *strip).toImage()
-            if img.isNull():
-                return None
-            pts = [(x - strip[0], 0) for x in xs] if strip[3] == 1 else [(0, y - strip[1]) for y in ys]
-            return _lum(img, pts) < 128
+                edges = {"bottom": edges["bottom"]}
+            best = None                                  # sonst: der Rand mit der gleichmäßigsten Farbe ist die Leiste (Fenster sind uneinheitlich)
+            for strip in edges.values():
+                img = scr.grabWindow(0, *strip).toImage()
+                if img.isNull():
+                    continue
+                vals = sorted(v for v in (_lum(img, [(int(strip[2] * k / 24), 0)]) for k in range(1, 24)) if v >= 2)   # reines Schwarz = nicht lesbar
+                if len(vals) < 6:
+                    continue
+                med = vals[len(vals) // 2]
+                uniform = sum(1 for v in vals if abs(v - med) <= 12) / len(vals)
+                if uniform >= 0.6 and (best is None or uniform > best[0]):
+                    best = (uniform, med)
+            return None if best is None else best[1] < 128
         except Exception:
             return None
 

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.34.0
+**Version:** 1.34.1
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.34.0.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.34.1.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -76,7 +76,7 @@ Rechtsklick auf das Symbol → *Freie Haftnotizen konfigurieren …*:
 | Ecke unten rechts ziehen | Größe ändern |
 | `+` in der Kopfzeile | neue Notiz neben der aktuellen |
 | Rechtsklick (Text oder Kopfzeile) / `⋯` | Menü: Bearbeiten, Schriftgröße, Farbe, Alle ausblenden, Löschen |
-| Rechtsklick aufs Symbol | Oben der Versionseintrag („Über – Version x.y.z“, bei neuer Version „Update verfügbar … – jetzt installieren“); darunter Neue Notiz / Alle ein- bzw. ausblenden / Positionen speichern / Positionen zurücksetzen. Der Versionseintrag öffnet das Fenster „Über“ mit Version, Update-Stand (Installieren, erneut prüfen) und der Einstellung „Automatisch nach Updates suchen“ |
+| Rechtsklick aufs Symbol | Oben der Versionseintrag („Über – Version x.y.z“, bei neuer Version „Update verfügbar … – jetzt installieren“); darunter Neue Notiz / Alle ein- bzw. ausblenden / Positionen speichern / Positionen zurücksetzen. Der Versionseintrag öffnet die Einstellungen (dort steht unter „Über“ der Update-Stand mit Installieren und „Automatisch nach Updates suchen“); bei neuer Version startet er stattdessen gleich die Installation |
 
 ## Sprachen
 

@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.34.0
+**Version:** 1.34.1
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.34.1** – Der Versionseintrag im Plasmoid-Menü öffnet wieder direkt die Einstellungen (wie vor 1.33.7); das extra Fenster „Über“ aus 1.33.7 ist entfernt (`UpdateNotifier.qml`). Bei neuer Version startet der Eintrag weiterhin gleich die Installation.
 - **1.34.0** – Plasmoid und Qt-App haben ab jetzt immer dieselbe Versionsnummer (die Qt-App sprang von 1.23.0 auf 1.34.0). Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
 - **1.33.7** – Fix: Notizen erschienen nach Aus-/Einblenden und nach dem Ändern der Größe an der alten Position. Ursache: `dlg.x/y` wurde beim Start fest gesetzt (Bindung an das Modell weg) und blieb auf dem Startwert, weil KWin das Fenster verschiebt; `commitGeometry()` schrieb diesen veralteten Wert zurück ins Modell. Jetzt speichert `commitGeometry()` nur noch die Größe, und beim Ausblenden wird `dlg.x/y` aus dem Modell nachgezogen. Außerdem zeigen „Website“ (Plasma-Info) und die Qt-Info auf die GitHub-Projektseite statt auf chesi.net.
 - **1.33.7** – Der Versionseintrag im Plasmoid-Menü („Über – Version x.y.z“) öffnet jetzt ein Fenster „Über“ (in `UpdateNotifier.qml`) mit Version, Update-Stand (Installieren, erneut prüfen) und der Einstellung für die automatische Prüfung, statt die Einstellungen zu öffnen. Bei verfügbarer neuer Version installiert der Menüeintrag weiterhin direkt. Neue Texte: „About – version %1“, „Version %1“ (alle 10 Sprachen).

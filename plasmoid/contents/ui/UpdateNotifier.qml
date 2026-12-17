@@ -1,9 +1,6 @@
 // Free Sticky Notes – automatische Update-Prüfung mit Benachrichtigung (nur Plasmoid; die Qt-App macht das in app.py)
 // Prüft 15 s nach dem Start und danach alle 12 Stunden; meldet jede neue Version einmal pro Sitzung (nach einem Neustart von Plasma wieder).
 import QtQuick
-import QtQuick.Controls as QQC2
-import QtQuick.Layouts
-import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
@@ -61,107 +58,15 @@ Item {
             query(false);
     }
 
-    // Klick auf den Menüeintrag
+    // Klick auf den Menüeintrag: neue Version vorhanden = gleich installieren, sonst die Einstellungen öffnen (dort steht unter „Über“ der Update-Stand)
     function actionClicked() {
         if (un.updState === "newer") {
             un.updState = "running";
             un.install();
         } else if (un.updState !== "running") {
-            showAbout();                                         // Versionseintrag: Fenster „Über“ mit Update-Stand
-        }
-    }
-
-    function showAbout() {
-        aboutWin.visible = true;
-        aboutWin.raise();
-        aboutWin.requestActivate();
-        if (un.updState !== "newer" && un.updState !== "running" && un.updState !== "checking") {
-            un.updState = "checking";
-            query(false);
-        }
-    }
-
-    // Fenster „Über“: Version, Update-Stand, Installieren, automatische Prüfung
-    Window {
-        id: aboutWin
-        visible: false
-        title: i18n("About") + " – " + i18n("Free Sticky Notes")
-        width: Kirigami.Units.gridUnit * 24
-        height: col.implicitHeight + Kirigami.Units.gridUnit * 2
-        minimumWidth: width
-        maximumWidth: width
-        minimumHeight: height
-        maximumHeight: height
-        color: Kirigami.Theme.backgroundColor
-        flags: Qt.Dialog
-
-        ColumnLayout {
-            id: col
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Kirigami.Units.gridUnit }
-            spacing: Kirigami.Units.largeSpacing
-
-            RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                Kirigami.Icon {
-                    source: "org.chesi.freenotes"
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.huge
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.huge
-                }
-                ColumnLayout {
-                    spacing: 0
-                    QQC2.Label {
-                        text: i18n("Free Sticky Notes")
-                        font.bold: true
-                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.4
-                    }
-                    QQC2.Label {
-                        text: i18n("Version %1", un.appVersion)
-                        opacity: 0.8
-                    }
-                }
-            }
-
-            QQC2.Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                textFormat: Text.StyledText
-                linkColor: Kirigami.Theme.linkColor
-                text: un.updState === "checking" ? i18n("Checking for updates …")
-                    : un.updState === "running" ? i18n("Downloading and installing … Plasma restarts afterwards.")
-                    : un.updState === "newer" ? "<a href='install'>" + i18n("Version %1 available – install now", un.latest) + "</a>"
-                    : un.updState === "current" ? i18n("Latest version already installed")
-                    : "<a href='releases'>" + i18n("Update check failed – open releases page") + "</a>"
-                onLinkActivated: link => {
-                    if (link === "install") {
-                        un.updState = "running";
-                        un.install();
-                    } else {
-                        Qt.openUrlExternally(Upd.RELEASES_URL);
-                    }
-                }
-                HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
-            }
-
-            QQC2.CheckBox {
-                text: i18n("Check for updates automatically")
-                checked: Plasmoid.configuration.autoUpdateCheck
-                onToggled: Plasmoid.configuration.autoUpdateCheck = checked
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                QQC2.Button {
-                    icon.name: "view-refresh"
-                    text: i18n("Check for updates …")
-                    enabled: un.updState !== "checking" && un.updState !== "running"
-                    onClicked: { un.updState = "checking"; un.query(false); }
-                }
-                Item { Layout.fillWidth: true }
-                QQC2.Button {
-                    text: i18n("Close")
-                    onClicked: aboutWin.visible = false
-                }
-            }
+            var cfgAction = Plasmoid.internalAction("configure");
+            if (cfgAction)
+                cfgAction.trigger();
         }
     }
 

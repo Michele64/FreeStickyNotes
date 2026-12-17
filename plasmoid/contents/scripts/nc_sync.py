@@ -263,6 +263,7 @@ def text_from_md(md):
     """Inhalt der .md-Datei -> Notiztext (Umkehrung von md_from_text; einfache Umbrueche aus aelteren Dateien bleiben erhalten)."""
     md = (md or "").replace("\r\n", "\n").replace("\r", "\n")
     md = "\n".join(l.rstrip() for l in md.split("\n"))
+    md = re.sub(r"\\([\\`*_#\[\]<>~|])", r"\1", md)   # LibreOffice maskiert Sonderzeichen (\#, \*, \_ ...)
     md = RELIMG_RE.sub(lambda m: "](img:" + urllib.parse.unquote(m.group(1)) + ")", md)
     md = re.sub(r"\n{2,}", lambda m: "\n" * (len(m.group(0)) // 2), md)
     return md.strip("\n")

@@ -3,6 +3,7 @@
 #
 # Liest die Versionen nur aus (Plasmoid: plasmoid/metadata.json, Qt-App: qt/app.py) und ändert selbst keine Dateien.
 # Die Versionsnummern also vorher im Projekt hochzählen (README.md / freenotes.md bzw. qt/README.md / qt/freenotes-qt.md inklusive).
+# Plasmoid und Qt-App tragen immer dieselbe Versionsnummer (wird geprüft).
 #
 # Aufruf:  ./release.sh                  Plasmoid und Qt-App (nur was noch kein Release/Tag hat)
 #          ./release.sh plasmoid         nur das Plasmoid     (Tag v<Version>)
@@ -28,6 +29,7 @@ done
 PV=$(python3 -c "import json;print(json.load(open('plasmoid/metadata.json'))['KPlugin']['Version'])")
 QV=$(sed -n 's/^APP_VERSION *= *"\(.*\)"/\1/p' qt/app.py | head -1)
 [[ -n "$PV" && -n "$QV" ]] || { echo "Versionen nicht lesbar." >&2; exit 1; }
+[[ "$PV" == "$QV" ]] || { echo "Plasmoid ($PV) und Qt-App ($QV) müssen dieselbe Versionsnummer haben." >&2; exit 1; }
 DIST="$(pwd)/dist"
 TOTAL=7; N=0
 step() { N=$((N+1)); echo; echo "[$N/$TOTAL] $1"; }

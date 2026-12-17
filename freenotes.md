@@ -9,7 +9,7 @@
 ## Versionierung
 
 Schema `major.minor.patch` (x.0.0 / 0.x.0 / 0.0.x). Die Version steht an drei Stellen und muss bei
-Änderungen gemeinsam angepasst werden:
+Änderungen gemeinsam angepasst werden. Die Qt-App (`qt/`) trägt ab 1.34.0 immer dieselbe Versionsnummer; `release.sh` bricht ab, wenn sie abweichen:
 
 1. `plasmoid/metadata.json` → `KPlugin.Version`
 2. `plasmoid/contents/ui/main.qml` → `appVersion`
@@ -76,7 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
-- **1.34.0** – Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
+- **1.34.0** – Plasmoid und Qt-App haben ab jetzt immer dieselbe Versionsnummer (die Qt-App sprang von 1.23.0 auf 1.34.0). Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
 - **1.33.7** – Fix: Notizen erschienen nach Aus-/Einblenden und nach dem Ändern der Größe an der alten Position. Ursache: `dlg.x/y` wurde beim Start fest gesetzt (Bindung an das Modell weg) und blieb auf dem Startwert, weil KWin das Fenster verschiebt; `commitGeometry()` schrieb diesen veralteten Wert zurück ins Modell. Jetzt speichert `commitGeometry()` nur noch die Größe, und beim Ausblenden wird `dlg.x/y` aus dem Modell nachgezogen. Außerdem zeigen „Website“ (Plasma-Info) und die Qt-Info auf die GitHub-Projektseite statt auf chesi.net.
 - **1.33.7** – Der Versionseintrag im Plasmoid-Menü („Über – Version x.y.z“) öffnet jetzt ein Fenster „Über“ (in `UpdateNotifier.qml`) mit Version, Update-Stand (Installieren, erneut prüfen) und der Einstellung für die automatische Prüfung, statt die Einstellungen zu öffnen. Bei verfügbarer neuer Version installiert der Menüeintrag weiterhin direkt. Neue Texte: „About – version %1“, „Version %1“ (alle 10 Sprachen).
 - **1.33.6** – Fix: Beim Ausblenden aller Notizen werden zuerst die Fensterpositionen gelesen (unter Wayland melden die Fenster sie nicht von selbst); vorher gingen Verschiebungen seit dem letzten Lesen (alle 30 s) verloren und die Notizen erschienen an alter Stelle wieder. Ausgeblendet wird, sobald die Positionen gelesen sind (spätestens nach 3 s). Neu: `hidePending`/`finishHide()` in `main.qml`.

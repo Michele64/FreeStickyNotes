@@ -1,12 +1,12 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.23.0
+**Version:** 1.34.0
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
 ## Versionierung
 
-Schema `major.minor.patch` (x.0.0 / 0.x.0 / 0.0.x), unabhängig vom Plasmoid: `APP_VERSION` in `app.py`, Dateiname des Pakets
+Schema `major.minor.patch` (x.0.0 / 0.x.0 / 0.0.x), **immer identisch mit der Version des Plasmoids** (ab 1.34.0; `release.sh` prüft das): `APP_VERSION` in `app.py`, Dateiname des Pakets
 (`FreeStickyNotes-Qt-<version>.zip`), Kopfzeilen von `install.sh`, `README.md`, dieser Datei.
 
 ## Aufbau
@@ -37,7 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
-- **1.23.0** – Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
+- **1.34.0** – Die Versionsnummer der Qt-App ist ab jetzt immer dieselbe wie die des Plasmoids (vorher 1.23.0; die Nummer springt deshalb). Neu: Schnellabfrage für Änderungen vom anderen Rechner. Alle 20 s (wenn ein Intervall > 0 eingestellt ist) wird nur der ETag des Server-Ordners `notes/` abgefragt (PROPFIND Depth 0); hat er sich geändert, folgt sofort ein Abgleich. Änderungen erscheinen so nach etwa 20 s statt erst im Intervall. `nc_sync.py`: Modus `probe`, `Dav.folder_etag()`, ETag im Zustand (`tree`); eigene Uploads lösen keinen zusätzlichen Abgleich aus. Getestet gegen den simulierten WebDAV-Server und End-to-End in der Qt-App.
 - **1.22.7** – Position bleibt beim Aus-/Einblenden und nach dem Ändern der Größe erhalten (gemeinsamer Code mit dem Plasmoid). Die Info-Seite verlinkt die GitHub-Projektseite statt chesi.net.
 - **1.22.6** – Beim Ausblenden aller Notizen werden die Fensterpositionen vorher gesichert (gemeinsamer Code mit dem Plasmoid; die Qt-App liest sie sofort).
 - **1.22.5** – Abgleich: Bei einem Konflikt (Notiz auf zwei Rechnern gleichzeitig geändert) entsteht keine zweite Notiz mehr; die Texte werden in derselben Notiz zusammengeführt (Serverfassung, Trennlinie, lokale Fassung). Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. `nc_sync.py`: neue Funktion `merge_content`.

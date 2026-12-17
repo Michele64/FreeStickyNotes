@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.11
+**Version:** 1.37.13
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.13** – Qt-App: Das Tray-Symbol ist jetzt eine echte SVG-Datei (`tray-icon-<farbe>.svg` im Datenordner) statt vorgerechneter Pixelbilder; der Tray rendert sie in seiner eigenen Größe. Linienstärke wieder 9. Plasmoid: nur Versionsnummer angeglichen.
+- **1.37.12** – Qt-App: Linien des Tray-Symbols dicker (11 statt 8,5 von 100), damit die Kantenglättung bei 16–24 px das Weiß/Schwarz nicht grau wirken lässt. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.11** – Qt-App: Tray-Symbol ohne Transparenz gezeichnet, „Weiß“/„Schwarz“ sind jetzt wirklich `#ffffff`/`#000000` (vorher leicht abgedunkelt). Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.10** – Qt-App (X11): Symbolfarbe „Automatisch“ liest jetzt die Helligkeit der Leiste hinter dem Tray-Symbol vom Bildschirm (weiß auf dunkler, schwarz auf heller Leiste; Neuprüfung jede Minute). Ist das nicht möglich (z. B. Wayland), bleibt es bei der Textfarbe des Themes. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.9** – Qt-App: Die Farbe des einfarbigen Tray-Symbols ist im Tray-Menü wählbar (Symbolfarbe im Infobereich: Automatisch = Textfarbe des Themes, Weiß für dunkle Leisten, Schwarz für helle); die Wahl steht in `tray-color.txt` im Datenordner. Plasmoid: nur Versionsnummer angeglichen.

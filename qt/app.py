@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.11
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.13
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.11"
+APP_VERSION = "1.37.13"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -836,28 +836,27 @@ def main():
             return None
 
     def make_tray_icon():
-        from PySide6.QtCore import QByteArray
-        from PySide6.QtGui import QColor, QPainter, QPixmap
-        from PySide6.QtSvg import QSvgRenderer
+        from PySide6.QtGui import QColor
         col = QColor(os.environ.get("FSN_TRAY_COLOR") or {"white": "#ffffff", "black": "#000000"}.get(tray_mode[0], ""))
         if not col.isValid():
             dark = panel_dark[0]                # automatisch: Helligkeit der Leiste hinter dem Symbol (X11), sonst Textfarbe des Themes
             col = QColor("#ffffff" if dark else "#000000") if dark is not None else app.palette().color(app.palette().ColorRole.WindowText)
         c = col.name()
-        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="none" stroke="%s" stroke-width="8.5" stroke-linejoin="round" '
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="none" stroke="%s" stroke-width="9" stroke-linejoin="round" '
                'stroke-linecap="round"><path d="M14 8H86V92H38L14 68Z"/>'
                '<path d="M14 68L38 92V76Q38 68 30 68Z" fill="%s" fill-opacity="0.35"/>'
                '<path d="M28 28H72M28 42H72M28 56H52"/></g></svg>') % (c, c)
-        rend = QSvgRenderer(QByteArray(svg.encode("utf-8")))
-        ic = QIcon()
-        for sz in (16, 22, 24, 32, 48, 64):
-            pm = QPixmap(sz, sz)
-            pm.fill(Qt.transparent)
-            p = QPainter(pm)
-            rend.render(p)
-            p.end()
-            ic.addPixmap(pm)
-        return ic
+        # echte SVG-Datei als Symbol (vom Tray in jeder Größe selbst gerendert, kein vorgerechnetes Pixelbild)
+        path = DATA / ("tray-icon-%s.svg" % c.lstrip("#"))
+        DATA.mkdir(parents=True, exist_ok=True)
+        for old in DATA.glob("tray-icon-*.svg"):
+            if old != path:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+        path.write_text(svg.replace("<svg ", '<svg width="64" height="64" ', 1), "utf-8")
+        return QIcon(str(path))
     try:
         tray_icon = make_tray_icon()
     except Exception as e:                      # QtSvg fehlt o. ä.: buntes Anwendungssymbol

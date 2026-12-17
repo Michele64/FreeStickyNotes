@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.22.3
+**Version:** 1.22.4
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.22.4** – Abgleich: Eine Änderung, die während eines laufenden Abgleichs kam (oder wenn dieser hing), ging bis zum nächsten Intervall verloren; sie wird jetzt nach dem laufenden Durchgang automatisch nachgeholt.
 - **1.22.3** – Klick auf ein eingefügtes Bild öffnet es im Standardprogramm (Bildbetrachter); Ziehen verschiebt das Bild weiterhin.
 - **1.22.2** – Interne Angleichung an Plasmoid 1.33.2 (Position des `Connections`-Objekts in `NoteDialog.qml`).
 - **1.22.1** – Die Nextcloud-Einstellungen liegen in einem eigenen Tab „Sync“ (zwischen „Allgemein“ und „Über“).

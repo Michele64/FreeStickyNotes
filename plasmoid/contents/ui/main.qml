@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.33.3
+ * Version 1.33.4
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.33.3"
+    readonly property string appVersion: "1.33.4"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -158,9 +158,15 @@ PlasmoidItem {
         return -1;
     }
 
+    property bool syncAgain: false           // Änderung kam, während ein Abgleich lief: danach gleich noch einmal
+
     function syncNow(manual) {
-        if (!loaded || syncBusy)
+        if (!loaded)
             return;
+        if (syncBusy) {
+            syncAgain = true;
+            return;
+        }
         if (!syncOn) {
             if (manual)
                 setSyncStatus("config", "");
@@ -243,8 +249,17 @@ PlasmoidItem {
         applyingSync = false;
         var st = res.stats || {};
         setSyncStatus("ok", (st.up || 0) + "," + (st.down || 0) + "," + (st.removed || 0) + "," + (st.conflicts || 0));
+        if (syncAgain) {
+            syncAgain = false;
+            syncRetry.restart();
+        }
     }
 
+    Timer {                                  // nachgeholter Abgleich, wenn während des letzten Durchgangs etwas geändert wurde
+        id: syncRetry
+        interval: 3000
+        onTriggered: root.syncNow(false)
+    }
     Timer {                                  // Abgleich 45 s nach einer Änderung (gesammelt)
         id: syncSoon
         interval: 45000

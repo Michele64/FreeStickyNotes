@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.33.3
+ * Version 1.33.4
  */
 import QtQuick
 import QtQuick.Shapes
@@ -150,9 +150,15 @@ Item {
         return -1;
     }
 
+    property bool syncAgain: false           // Änderung kam, während ein Abgleich lief: danach gleich noch einmal
+
     function syncNow(manual) {
-        if (!loaded || syncBusy)
+        if (!loaded)
             return;
+        if (syncBusy) {
+            syncAgain = true;
+            return;
+        }
         if (!syncOn) {
             if (manual)
                 setSyncStatus("config", "");
@@ -235,8 +241,17 @@ Item {
         applyingSync = false;
         var st = res.stats || {};
         setSyncStatus("ok", (st.up || 0) + "," + (st.down || 0) + "," + (st.removed || 0) + "," + (st.conflicts || 0));
+        if (syncAgain) {
+            syncAgain = false;
+            syncRetry.restart();
+        }
     }
 
+    Timer {                                  // nachgeholter Abgleich, wenn während des letzten Durchgangs etwas geändert wurde
+        id: syncRetry
+        interval: 3000
+        onTriggered: root.syncNow(false)
+    }
     Timer {                                  // Abgleich 45 s nach einer Änderung (gesammelt)
         id: syncSoon
         interval: 45000

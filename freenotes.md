@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.31.1
+**Version:** 1.31.2
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.31.2** – Schatten nur noch außerhalb des Blatts (Loch in Blattform): bei eingestellter Transparenz scheint nicht mehr der Schatten durchs Blatt und färbt die Notiz grau.
 - **1.31.1** – Schriftgröße im Notiz-Menü: statt „Größerer/Kleinerer Text“ eine Zeile „−  Schrift 15  +“ (Menü bleibt offen, aktuelle Größe wird angezeigt).
 - **1.31.0** – Zusätzliche Notizfarbe Weiß im Farbmenü der Notiz (Farbfelder dafür etwas kleiner). Neue Notizen durchlaufen weiterhin nur die ersten sieben Farben.
 - **1.30.3** – Transparenz: Der Schatten um die Notiz wird im gleichen Maß durchscheinend wie das Blatt.

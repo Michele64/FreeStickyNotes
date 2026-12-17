@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.31.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.31.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1048,12 +1048,20 @@ Window {
                 readonly property real tg: c > 0 ? 0.4142 * rc : 0        // Tangentenlänge (Knick 45°)
                 readonly property real vx1: c > 0 ? c - 0.4142 * e : -e + r
                 readonly property real vy2: c > 0 ? h - c + 0.4142 * e - tg : h + e - r
+                // Innenkontur (Loch): wie die Schattenkontur, aber mit ie = -0.5 knapp innerhalb des Blattrands
+                readonly property real ie: -0.5
+                readonly property real ri: 4 + ie
+                readonly property real rci: 6 + 1.5 * ie
+                readonly property real tgi: c > 0 ? 0.4142 * rci : 0
+                readonly property real vx1i: c > 0 ? c - 0.4142 * ie : -ie + ri
+                readonly property real vy2i: c > 0 ? h - c + 0.4142 * ie - tgi : h + ie - ri
                 readonly property real t0: bg.rad         // gepinnt: Schatten beginnt unterhalb der runden oberen Ecken
                 x: bg.x; y: bg.y     // kein Versatz nach unten: sonst entsteht unten ein 5 px breiter gleichfarbiger Streifen
                 width: bg.width; height: bg.height
                 z: -1
                 ShapePath {
-                    fillColor: Qt.rgba(0, 0, 0, a * dlg.paperAlpha)   // Schatten macht die Transparenz mit
+                    fillRule: ShapePath.OddEvenFill      // Loch in Blattform: Schatten nur außerhalb des Blatts
+                    fillColor: Qt.rgba(0, 0, 0, a * dlg.paperAlpha)   // Schatten macht die Transparenz mit   // Schatten macht die Transparenz mit
                     strokeColor: "transparent"
                     // gepinnt: kein Schatten an der Oberkante, an den Seiten keilförmig von oben (0) nach unten (voll)
                     startX: pin ? 0 : -e + r; startY: pin ? t0 : -e
@@ -1068,6 +1076,17 @@ Window {
                     PathArc { x: -e; y: vy2; radiusX: rc; radiusY: rc }
                     PathLine { x: pin ? 0 : -e; y: pin ? t0 : -e + r }
                     PathArc { x: pin ? 0 : -e + r; y: pin ? t0 : -e; radiusX: r; radiusY: r }
+                    PathMove { x: pin ? 0 : -ie + ri; y: pin ? t0 : -ie }
+                    PathLine { x: pin ? w : w + ie - ri; y: pin ? t0 : -ie }
+                    PathArc { x: pin ? w : w + ie; y: pin ? t0 : -ie + ri; radiusX: ri; radiusY: ri }
+                    PathLine { x: w + ie; y: h + ie - ri }
+                    PathArc { x: w + ie - ri; y: h + ie; radiusX: ri; radiusY: ri }
+                    PathLine { x: vx1i + tgi; y: h + ie }
+                    PathArc { x: vx1i - tgi * 0.7071; y: h + ie - tgi * 0.7071; radiusX: rci; radiusY: rci }
+                    PathLine { x: -ie + tgi * 0.7071; y: vy2i + tgi + tgi * 0.7071 }
+                    PathArc { x: -ie; y: vy2i; radiusX: rci; radiusY: rci }
+                    PathLine { x: pin ? 0 : -ie; y: pin ? t0 : -ie + ri }
+                    PathArc { x: pin ? 0 : -ie + ri; y: pin ? t0 : -ie; radiusX: ri; radiusY: ri }
                 }
             }
         }

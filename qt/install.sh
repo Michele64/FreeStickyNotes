@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.37.20 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
+# Free Sticky Notes (Qt) 1.37.21 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)

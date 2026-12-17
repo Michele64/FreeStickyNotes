@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.20
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.21
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.20"
+APP_VERSION = "1.37.21"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -439,6 +439,18 @@ def latest_qt_release():
                 vs = [m.group(1) for m in re.finditer(r"/releases/tag/qt-v(\d+\.\d+\.\d+)", r.read().decode("utf-8", "replace"))]
             if vs:
                 return max(vs, key=_vtuple)
+            # GitHub führt die qt-v-Releases im Feed teils nicht auf: dann die v-Versionen durchgehen und per HEAD prüfen,
+            # ob es dazu die Qt-Datei gibt (Plasmoid und Qt-App tragen immer dieselbe Versionsnummer)
+            with urllib.request.urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
+                pv = sorted({m.group(1) for m in re.finditer(r"/releases/tag/v(\d+\.\d+\.\d+)", r.read().decode("utf-8", "replace"))}, key=_vtuple, reverse=True)
+            base = feed.rsplit("/releases.atom", 1)[0]
+            for v in pv[:6]:
+                try:
+                    url = "%s/releases/download/qt-v%s/FreeStickyNotes-Qt-%s.zip" % (base, v, v)
+                    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": "freenotes-update"}), timeout=15):
+                        return v
+                except Exception:
+                    continue
         except Exception:
             pass
     req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})

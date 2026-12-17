@@ -66,6 +66,16 @@ if "FSN_RELEASE_API" not in os.environ and "api.github.com/repos/" in api:
         feed = urllib.request.urlopen(urllib.request.Request("https://github.com/%s/releases.atom" % repo, headers={"User-Agent": "freenotes-update"}), timeout=20).read().decode("utf-8", "replace")
         pat = r"/releases/tag/(qt-v(\d+\.\d+\.\d+))\"" if comp == "qt" else r"/releases/tag/(v(\d+\.\d+\.\d+))\""
         found = [(tuple(int(x) for x in m.group(2).split(".")), m.group(2), m.group(1)) for m in re.finditer(pat, feed)]
+        if not found and comp == "qt":
+            # qt-v-Releases fehlen im Feed teils: v-Versionen per HEAD auf die Qt-Datei prüfen (gleiche Versionsnummer wie das Plasmoid)
+            for m in sorted(set(re.findall(r"/releases/tag/v(\d+\.\d+\.\d+)", feed)), key=lambda x: tuple(int(i) for i in x.split(".")), reverse=True)[:6]:
+                u = "https://github.com/%s/releases/download/qt-v%s/FreeStickyNotes-Qt-%s.zip" % (repo, m, m)
+                try:
+                    urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "freenotes-update"}), timeout=20)
+                    found = [(tuple(int(i) for i in m.split(".")), m, "qt-v" + m)]
+                    break
+                except Exception:
+                    continue
         if found:
             v, ver, tag = max(found)
             name = ("FreeStickyNotes-Qt-%s.zip" if comp == "qt" else "FreeStickyNotes-%s.zip") % ver

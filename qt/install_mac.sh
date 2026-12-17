@@ -1,5 +1,5 @@
 #!/bin/bash
-# Free Sticky Notes (Qt) 1.37.20 - Installation für macOS (ohne Administratorrechte)
+# Free Sticky Notes (Qt) 1.37.21 - Installation für macOS (ohne Administratorrechte)
 # Aufruf:  bash install_mac.sh               installieren/aktualisieren
 #          bash install_mac.sh --autostart   zusätzlich beim Anmelden starten
 #          bash install_mac.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)

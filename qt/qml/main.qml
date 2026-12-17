@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.34.5
+ * Version 1.35.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -124,6 +124,9 @@ Item {
     readonly property bool syncOn: cfg.syncEnabled && cfg.syncUrl !== "" && cfg.syncUser !== ""
     readonly property int syncReq: cfg.syncRequest
     property bool syncBusy: false
+    // Zustand für die Anzeige in der Titelleiste der Notizen: busy | ok | error
+    readonly property string syncState: syncBusy ? "busy"
+        : (["", "ok"].indexOf(String(cfg.syncStatus).split("|")[0]) >= 0 ? "ok" : "error")
     property bool applyingSync: false
     property var syncSnap: ({})
     signal externalNote(string id, string html, string plain)

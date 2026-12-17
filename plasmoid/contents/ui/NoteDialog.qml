@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.34.5)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.35.1)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1041,7 +1041,8 @@ PlasmaCore.Dialog {
                     Qt.callLater(dlg.remarkLinks);
             }
         }
-        readonly property int shadowM: dlg.controller.showShadow ? 26 : 0
+        readonly property int shadowN: 12          // Anzahl Schattenschichten = Breite des Schattens in px
+        readonly property int shadowM: dlg.controller.showShadow ? shadowN + 2 : 0   // schmaler Rand: weniger Fläche, die Klicks abfängt
         implicitWidth: dlg.noteW + 2 * shadowM
         implicitHeight: dlg.noteH + 2 * shadowM
         width: implicitWidth
@@ -1049,12 +1050,12 @@ PlasmaCore.Dialog {
 
         // Schatten: viele gestapelte, abgerundete Umrisse des Blattes (inkl. abgeschnittener Ecke), nach außen immer schwächer
         Repeater {
-            model: dlg.controller.showShadow ? 21 : 0
+            model: dlg.controller.showShadow ? wrap.shadowN : 0
             delegate: Shape {
                 required property int index
                 readonly property real e: index + 1
                 // Deckkraft so, dass die Gesamtstärke quadratisch bis 0 ausläuft (letzte Schicht praktisch unsichtbar)
-                readonly property real a: 0.40 * (2 * (1 - e / 21) + 1 / 21) / 21
+                readonly property real a: 0.40 * (2 * (1 - e / wrap.shadowN) + 1 / wrap.shadowN) / wrap.shadowN
                 readonly property real r: 4 + e
                 readonly property real w: bg.width
                 readonly property real h: bg.height
@@ -1320,7 +1321,7 @@ PlasmaCore.Dialog {
 
                 // Titel = erste nicht leere Zeile der Notiz (leer: Platzhalter-Punkte)
                 Text {
-                    anchors { left: parent.left; right: parent.right; leftMargin: 28; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; right: parent.right; leftMargin: 28; rightMargin: syncInd.visible ? 24 : 4; verticalCenter: parent.verticalCenter }
                     text: dlg.titleLine !== "" ? dlg.titleLine : "· · ·"
                     horizontalAlignment: dlg.titleLine !== "" ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight
@@ -1328,6 +1329,42 @@ PlasmaCore.Dialog {
                     color: dlg.titleLine !== "" ? dlg.textColor : Qt.darker(dlg.paperColor, 2.4)
                     font.pixelSize: 13
                     font.bold: dlg.titleLine !== ""
+                }
+
+                // Sync-Anzeige: Wolke, wenn diese Notiz abgeglichen wird (ruhig = in Ordnung, pulsierend = läuft gerade, rot = Fehler)
+                Item {
+                    id: syncInd
+                    visible: dlg.controller.syncOn && dlg.syncFlag
+                    anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter }
+                    width: 18
+                    height: 14
+                    readonly property string st: dlg.controller.syncState
+                    readonly property color tint: st === "error" ? "#c0392b" : dlg.textColor
+                    property real pulse: 1.0
+                    opacity: st === "busy" ? pulse : (st === "error" ? 1.0 : 0.6)
+                    SequentialAnimation on pulse {
+                        running: syncInd.visible && syncInd.st === "busy"
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.25; duration: 500 }
+                        NumberAnimation { to: 1.0; duration: 500 }
+                    }
+                    // Wolke aus drei Kreisen und einem Sockel
+                    Rectangle { x: 1; y: 6; width: 16; height: 6; radius: 3; color: syncInd.tint }
+                    Rectangle { x: 3; y: 3; width: 7; height: 7; radius: 3.5; color: syncInd.tint }
+                    Rectangle { x: 7; y: 0; width: 9; height: 9; radius: 4.5; color: syncInd.tint }
+                    // Fehler: Ausrufezeichen in Papierfarbe
+                    Text {
+                        visible: syncInd.st === "error"
+                        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: 1 }
+                        text: "!"
+                        color: dlg.paperColor
+                        font.pixelSize: 10
+                        font.bold: true
+                    }
+                    HoverHandler { id: syncHover }
+                    QQC2.ToolTip.visible: syncHover.hovered
+                    QQC2.ToolTip.delay: 500
+                    QQC2.ToolTip.text: st === "busy" ? i18n("Syncing …") : (st === "error" ? i18n("Sync failed – see settings") : i18n("Sync active"))
                 }
             }
 

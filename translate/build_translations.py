@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.34.5
+Version 1.35.1
 """
 import os
 import struct
@@ -43,6 +43,8 @@ SINGULAR = {
     "(0 = only after changes and manually)": {"de": "(0 = nur nach Änderungen und von Hand)", "da": "(0 = kun efter ændringer og manuelt)", "it": "(0 = solo dopo le modifiche e manualmente)", "fr": "(0 = seulement après des modifications et manuellement)"},
     "minutes": {"de": "Minuten", "da": "minutter", "it": "minuti", "fr": "minutes"},
     "Sync now": {"de": "Jetzt synchronisieren", "da": "Synkroniser nu", "it": "Sincronizza ora", "fr": "Synchroniser maintenant"},
+    "Sync active": {"de": "Synchronisierung aktiv", "da": "Synkronisering aktiv", "it": "Sincronizzazione attiva", "fr": "Synchronisation active"},
+    "Sync failed – see settings": {"de": "Synchronisierung fehlgeschlagen – siehe Einstellungen", "da": "Synkronisering mislykkedes – se indstillinger", "it": "Sincronizzazione non riuscita – vedi impostazioni", "fr": "Échec de la synchronisation – voir les paramètres"},
     "Syncing …": {"de": "Synchronisiere …", "da": "Synkroniserer …", "it": "Sincronizzazione …", "fr": "Synchronisation …"},
     "Last sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts": {"de": "Letzter Abgleich: %1 – %2 gesendet, %3 empfangen, %4 entfernt, %5 Konflikte", "da": "Seneste synkronisering: %1 – %2 sendt, %3 modtaget, %4 fjernet, %5 konflikter", "it": "Ultima sincronizzazione: %1 – %2 inviate, %3 ricevute, %4 rimosse, %5 conflitti", "fr": "Dernière synchronisation : %1 – %2 envoyées, %3 reçues, %4 supprimées, %5 conflits"},
     "Please enter server address and user name.": {"de": "Bitte Serveradresse und Benutzernamen eintragen.", "da": "Angiv serveradresse og brugernavn.", "it": "Inserisci l’indirizzo del server e il nome utente.", "fr": "Veuillez saisir l’adresse du serveur et le nom d’utilisateur."},
@@ -192,9 +194,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.34.5",
+        f"# Free Sticky Notes {lang} translation, version 1.35.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.34.5\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.35.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -244,7 +246,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.34.5\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.35.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

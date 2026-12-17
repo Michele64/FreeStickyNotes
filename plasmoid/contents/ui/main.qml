@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.34.5
+ * Version 1.35.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.34.5"
+    readonly property string appVersion: "1.35.1"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -132,6 +132,9 @@ PlasmoidItem {
     readonly property bool syncOn: Plasmoid.configuration.syncEnabled && Plasmoid.configuration.syncUrl !== "" && Plasmoid.configuration.syncUser !== ""
     readonly property int syncReq: Plasmoid.configuration.syncRequest
     property bool syncBusy: false
+    // Zustand für die Anzeige in der Titelleiste der Notizen: busy | ok | error
+    readonly property string syncState: syncBusy ? "busy"
+        : (["", "ok"].indexOf(String(Plasmoid.configuration.syncStatus).split("|")[0]) >= 0 ? "ok" : "error")
     property bool applyingSync: false
     property var syncSnap: ({})
     signal externalNote(string id, string html, string plain)

@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.16
+**Version:** 1.37.19
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,9 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.19** – Qt-App und `update.sh`: Die Update-Prüfung fragt zuerst den Atom-Feed der Release-Seite (`releases.atom`) ab, der nicht zum Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung) zählt; die API ist nur noch Rückfall. Behebt „Prüfung fehlgeschlagen“ bei erreichtem Limit. Plasmoid: nur Versionsnummer angeglichen.
+- **1.37.18** – Qt-App: Bei „Prüfung fehlgeschlagen“ zeigt ein Tooltip (Maus über den Link) die technische Fehlermeldung, z. B. ein GitHub-Limit. Plasmoid: nur Versionsnummer angeglichen.
+- **1.37.17** – Qt-App: Tray-Symbol-Dateien (`tray-icon-<farbe>.svg`) werden nicht mehr gelöscht, sondern nur bei Bedarf geschrieben; der Farbwechsel im Tray-Menü sollte damit nicht mehr verzögert beim Tray ankommen. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.16** – Qt-App: Auf der Seite „Über“ gibt es einen Knopf „Nach Updates suchen …“ für eine sofortige Prüfung. Plasmoid: nur Versionsnummer angeglichen (dort gibt es den Knopf schon).
 - **1.37.15** – Qt-App (X11): Symbolfarbe „Automatisch“ funktioniert auch, wenn die Leiste keinen Platz reserviert: Es werden oberer und unterer Bildschirmrand gemessen, der gleichmäßigere (die Leiste) entscheidet; reines Schwarz (nicht lesbare Bereiche) wird ignoriert. Plasmoid: nur Versionsnummer angeglichen.
 - **1.37.14** – Qt-App (X11): Symbolfarbe „Automatisch“ erkennt die Leiste auch dann, wenn das Tray (Statusnotifier) keine Symbolposition liefert: Dann wird am Bildschirmrand gemessen, an dem die Leiste Platz reserviert. Plasmoid: nur Versionsnummer angeglichen.

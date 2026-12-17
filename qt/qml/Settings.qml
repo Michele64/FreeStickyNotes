@@ -289,6 +289,7 @@ QQC2.ApplicationWindow {
                     // state: checking | newer | current | error | running | failed
                     property string state: "checking"
                     property string latest: ""
+                    property string err: ""
                     textFormat: Text.StyledText
                     linkColor: "#2980b9"
                     text: state === "checking" ? T.i18n("Checking for updates …")
@@ -305,13 +306,18 @@ QQC2.ApplicationWindow {
                             Qt.openUrlExternally("https://github.com/Michele64/FreeStickyNotes/releases/latest");
                         }
                     }
-                    HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    HoverHandler { id: updHover; cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    QQC2.ToolTip {
+                        visible: updHover.hovered && updLabel.state === "error" && updLabel.err !== ""
+                        text: updLabel.err                      // technische Fehlermeldung (z. B. "HTTP Error 403: rate limit exceeded")
+                    }
                     Connections {
                         target: backend
                         function onUpdateInfo(latest, newer, error) {
                             if (updLabel.state === "running")
                                 return;
                             updLabel.latest = latest;
+                            updLabel.err = error;
                             updLabel.state = error !== "" ? "error" : (newer ? "newer" : "current");
                         }
                     }

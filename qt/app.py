@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.16
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.37.19
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -16,7 +16,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.37.16"
+APP_VERSION = "1.37.19"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -431,6 +431,16 @@ def _vtuple(v):
 def latest_qt_release():
     """Neueste veröffentlichte Version der Qt-App (Release-Tag qt-vX.Y.Z mit ZIP-Datei) oder None."""
     import urllib.request
+    if not os.environ.get("FSN_RELEASE_API"):
+        # Zuerst der Atom-Feed der Release-Seite: zählt nicht gegen das Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung)
+        try:
+            feed = RELEASES_API.split("/releases")[0].replace("api.github.com/repos", "github.com") + "/releases.atom"
+            with urllib.request.urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
+                vs = [m.group(1) for m in re.finditer(r"/releases/tag/qt-v(\d+\.\d+\.\d+)", r.read().decode("utf-8", "replace"))]
+            if vs:
+                return max(vs, key=_vtuple)
+        except Exception:
+            pass
     req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=15) as r:
         rels = json.load(r)
@@ -870,13 +880,12 @@ def main():
         # echte SVG-Datei als Symbol (vom Tray in jeder Größe selbst gerendert, kein vorgerechnetes Pixelbild)
         path = DATA / ("tray-icon-%s.svg" % c.lstrip("#"))
         DATA.mkdir(parents=True, exist_ok=True)
-        for old in DATA.glob("tray-icon-*.svg"):
-            if old != path:
-                try:
-                    old.unlink()
-                except OSError:
-                    pass
-        path.write_text(svg.replace("<svg ", '<svg width="64" height="64" ', 1), "utf-8")
+        text = svg.replace("<svg ", '<svg width="64" height="64" ', 1)
+        try:
+            if not path.exists() or path.read_text("utf-8") != text:      # Dateien bleiben liegen (nie löschen): der Tray liest sie womöglich verzögert
+                path.write_text(text, "utf-8")
+        except OSError:
+            pass
         return QIcon(str(path))
     try:
         tray_icon = make_tray_icon()

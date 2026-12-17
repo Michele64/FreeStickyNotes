@@ -58,6 +58,23 @@ remote_info() {
     python3 - "$1" "${FSN_RELEASE_API:-https://api.github.com/repos/$REPO/releases?per_page=30}" <<'PY'
 import json, re, sys, urllib.request
 comp, api = sys.argv[1], sys.argv[2]        # api: Test-Hook FSN_RELEASE_API
+import os
+if "FSN_RELEASE_API" not in os.environ and "api.github.com/repos/" in api:
+    # Zuerst der Atom-Feed der Release-Seite: zählt nicht gegen das Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung)
+    try:
+        repo = api.split("api.github.com/repos/")[1].split("/releases")[0]
+        feed = urllib.request.urlopen(urllib.request.Request("https://github.com/%s/releases.atom" % repo, headers={"User-Agent": "freenotes-update"}), timeout=20).read().decode("utf-8", "replace")
+        pat = r"/releases/tag/(qt-v(\d+\.\d+\.\d+))\"" if comp == "qt" else r"/releases/tag/(v(\d+\.\d+\.\d+))\""
+        found = [(tuple(int(x) for x in m.group(2).split(".")), m.group(2), m.group(1)) for m in re.finditer(pat, feed)]
+        if found:
+            v, ver, tag = max(found)
+            name = ("FreeStickyNotes-Qt-%s.zip" if comp == "qt" else "FreeStickyNotes-%s.zip") % ver
+            print(ver, "https://github.com/%s/releases/download/%s/%s" % (repo, tag, name))
+            sys.exit(0)
+    except SystemExit:
+        raise
+    except Exception:
+        pass
 req = urllib.request.Request(api,
                              headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
 rels = json.load(urllib.request.urlopen(req, timeout=20))

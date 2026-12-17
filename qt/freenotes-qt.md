@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.36.1
+**Version:** 1.36.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.36.2** – Notes-App-Kopie: Bilder in Notizen erscheinen als relativer Markdown-Link auf das Bild im Sync-Ordner (`../../<Sync-Ordner>/images/…`) statt als `img:`-Platzhalter. Die Bilder selbst werden nicht kopiert. Ob die Notes-App den Link anzeigt, hängt von ihrer Version ab.
 - **1.36.1** – Sync-Status zeigt jetzt eine zweite Zeile „Notes-App: nicht aktiv / N geschrieben, M unverändert gelassen / Fehler …“, damit man sieht, ob und warum die Spiegelung in die Notes-App läuft (neue Texte in allen 10 Sprachen).
 - **1.36.0** – Neu: Einstellung „Text zusätzlich in die Notes-App kopieren (einseitig)“ (Sync-Seite, Standard aus). Der Text der abgeglichenen Notizen wird als `.md`-Dateien in `<Notes-Ordner>/FreeStickyNotes/` geschrieben (Nextcloud-Notes-App zeigt sie als Kategorie). Es werden nur eigene Dateien angelegt, umbenannt oder gelöscht (Stand in `sync-state.json`); vorhandene Notes-App-Notizen und fremde gleichnamige Dateien bleiben unberührt, in der Notes-App geänderte Dateien werden nicht überschrieben. Farbe, Größe und Bilder werden nicht übertragen. Neue Texte in allen 10 Sprachen. Qt-App: gleiche Funktion und Einstellung; außerdem Layout-Fix auf dem Tab „Sync“ (Hinweistext stand schmal in der linken Spalte, solange noch kein Abgleich gelaufen war).
 - **1.35.9** – Menüeintrag „Sync note“ in allen Sprachen ohne „diese“ (kürzer).

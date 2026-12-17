@@ -182,6 +182,7 @@ def merge_content(rc, lc):
 
 # ---------------------------------------------------------------- Spiegelung in die Notes-App (einseitig)
 MIRROR_SUB = "FreeStickyNotes"
+IMGREF_RE = re.compile(r"\]\(img:([^)\s]+)\)")
 
 
 def mirror_title(text):
@@ -206,6 +207,9 @@ def mirror_notes(cfg, contents, state, res):
         M.clear()
         state["mirror_dir"] = target
     # gewünschte Dateinamen: eindeutig (bei gleichem Titel Kürzel der Notiz-ID), bisheriger Name bleibt solange er passt
+    # Bilder: relativer Link von <Notes-Ordner>/FreeStickyNotes/ zum Bilderordner im Sync-Ordner (liegt im selben Nextcloud-Dateibaum)
+    sync_parts = [p for p in re.split(r"[\\/]+", cfg.get("folder") or "FreeStickyNotes") if p] or ["FreeStickyNotes"]
+    img_rel = "../" * (len(base_folder) + 1) + "/".join(urllib.parse.quote(p) for p in sync_parts) + "/images/"
     want = {}
     taken = set()
     for nid in sorted(contents):
@@ -214,7 +218,7 @@ def mirror_notes(cfg, contents, state, res):
         if name in taken:
             name = "%s (%s).md" % (title, nid[:6])
         taken.add(name)
-        md = contents[nid].rstrip("\n") + "\n"
+        md = IMGREF_RE.sub(lambda m: "](" + img_rel + urllib.parse.quote(m.group(1)) + ")", contents[nid]).rstrip("\n") + "\n"
         want[nid] = (name, md, hashlib.sha1(md.encode("utf-8")).hexdigest())
     ops = [("put", nid) for nid, (name, md, h) in want.items() if nid not in M or M[nid].get("file") != name or M[nid].get("h") != h]
     ops += [("del", nid) for nid in M if nid not in want]

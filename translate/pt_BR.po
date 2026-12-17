@@ -1,7 +1,7 @@
-# Free Sticky Notes pt_BR translation, version 1.37.0
+# Free Sticky Notes pt_BR translation, version 1.37.1
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.0\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.1\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -125,8 +125,8 @@ msgstr "App Notes: %1 gravados, %2 mantidos"
 msgid "Notes app:"
 msgstr "App Notes:"
 
-msgid "Also copy the text to the Notes app (two-way)"
-msgstr "Copiar também o texto para o app Notes (bidirecional)"
+msgid "Sync the text with the Notes app"
+msgstr "Sincronizar o texto com o app Notes"
 
 msgid "Notes app folder:"
 msgstr "Pasta do app Notes:"

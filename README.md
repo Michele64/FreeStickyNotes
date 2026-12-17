@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.37.0
+**Version:** 1.37.1
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.37.0.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.37.1.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -135,7 +135,7 @@ Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgle
 * **Was abgeglichen wird:** Text, Formatierung, Farbe, Schriftgröße und Bilder. Position, Größe, Pin und Transparenz bleiben pro Rechner.
 * **Zusammenführung pro Notiz:** Wurde nur eine Seite geändert, wird sie übernommen. Wurden beide geändert, werden die Texte in derselben Notiz zusammengeführt: erst die Serverfassung, dann eine Trennlinie (`---`), dann die lokale Fassung; es entsteht keine zweite Notiz und nichts geht verloren. Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. Löschungen werden an die anderen Rechner weitergegeben. Leere neue Notizen werden erst hochgeladen, wenn etwas drinsteht.
 * **Wann:** 20 s nach dem Start, nach Änderungen (gesammelt nach 45 s), in einstellbaren Abständen (Standard 10 Minuten, 0 = nur nach Änderungen und von Hand) und mit einer **Schnellabfrage alle 20 s** (nur solange ein Intervall > 0 eingestellt ist): sie fragt nur den Ordner-ETag auf dem Server ab; hat sich dort etwas geändert, folgt sofort ein Abgleich. Echtes Push gibt es bei WebDAV ohne Zusatz-App auf dem Server nicht, so erscheinen Änderungen vom anderen Rechner nach etwa 20 Sekunden und per „Jetzt synchronisieren“ (Rechtsklick auf das Plasmoid, im Menü der Notiz, im Tray-Menü der Qt-App und in den Einstellungen).
-* **Notes-App (optional, ab 1.36.0; in beide Richtungen ab 1.37.0):** Mit „Text zusätzlich in die Notes-App kopieren“ wird der Text der abgeglichenen Notizen als `.md`-Dateien nach `<Notes-Ordner>/FreeStickyNotes/` geschrieben (Standard-Notes-Ordner: `Notes`); die Nextcloud-Notes-App zeigt sie als Kategorie „FreeStickyNotes“. Der Stand (Notiz → Datei) liegt als `mirror.json` im Sync-Ordner, so teilen sich mehrere Rechner dieselben Dateien. Angefasst werden nur selbst angelegte Dateien: vorhandene Notes-App-Notizen und fremde Dateien bleiben unberührt, in der Notes-App geänderte Dateien werden nie überschrieben, sondern ihr Text wird zurück in die Haftnotiz übernommen (beide Seiten geändert: zusammengeführt; Umbenennen wird erkannt; neue Notizen aus der Notes-App werden nicht importiert). Farbe und Größe werden nicht übertragen, Bilder nur als relativer Link auf das Bild im Sync-Ordner (kopiert werden sie nicht).
+* **Notes-App (optional, ab 1.36.0; in beide Richtungen ab 1.37.0):** Mit „Text mit der Notes-App abgleichen“ wird der Text der abgeglichenen Notizen als `.md`-Dateien nach `<Notes-Ordner>/FreeStickyNotes/` geschrieben (Standard-Notes-Ordner: `Notes`); die Nextcloud-Notes-App zeigt sie als Kategorie „FreeStickyNotes“. Der Stand (Notiz → Datei) liegt als `mirror.json` im Sync-Ordner, so teilen sich mehrere Rechner dieselben Dateien. Angefasst werden nur selbst angelegte Dateien: vorhandene Notes-App-Notizen und fremde Dateien bleiben unberührt, in der Notes-App geänderte Dateien werden nie überschrieben, sondern ihr Text wird zurück in die Haftnotiz übernommen (beide Seiten geändert: zusammengeführt; Umbenennen wird erkannt; neue Notizen aus der Notes-App werden nicht importiert). Farbe und Größe werden nicht übertragen, Bilder nur als relativer Link auf das Bild im Sync-Ordner (kopiert werden sie nicht).
 * **Technik:** `plasmoid/contents/scripts/nc_sync.py` (nur Python-Standardbibliothek, `python3` nötig); die Qt-App ruft denselben Code direkt auf (auch unter Windows/macOS ohne Shell). Stand des Abgleichs: `~/.local/share/freenotes[-qt]/sync-state.json`. Das App-Passwort liegt in der Plasma-Konfiguration bzw. in `config.json` (nur für den Benutzer lesbar) und wird beim Abgleich kurz als Programmargument übergeben; einen App-Passwort-Eintrag in Nextcloud kann man jederzeit widerrufen.
 
 ## Qt-Version für Xfce, GNOME & Co.

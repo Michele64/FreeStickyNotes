@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.0
+**Version:** 1.37.1
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.1** – Einstellungen (Synchronisation): Hinweistexte zu App-Passwort und Notes-App-Ordner stehen jetzt als Tooltips an den Feldern; Beschriftung der Notes-App-Checkbox verkürzt, Felder weiten das Fenster nicht mehr auf (Qt/X11: Inhalt war rechts abgeschnitten). Plasmoid: nur Versionsnummer und Tooltips angeglichen.
 - **1.37.0** – Notes-App jetzt in beide Richtungen: Ändert man den Text einer gespiegelten `.md`-Datei in der Notes-App, wird er in die Haftnotiz übernommen (auch auf den anderen Rechnern). Umbenennen in der Notes-App wird über die Datei-ID erkannt, reine Leerzeichen-/Zeilenende-Änderungen werden ignoriert, Bilder-Links werden zurückgewandelt. Wurden Haftnotiz und Datei beide geändert, werden sie zusammengeführt (nichts geht verloren). Die Schnellabfrage (alle 20 s) erkennt Änderungen im Notes-Ordner. Formatierung wie fett/kursiv/Links bleibt über die Markdown-Schreibweise erhalten, Farbe und Größe bleiben unverändert; neue Notizen aus der Notes-App werden nicht importiert.
 - **1.36.6** – Notes-App-Kopie: Bilder stehen in der `.md`-Datei als eigener Absatz (Leerzeile davor und danach), damit sie z. B. in LibreOffice/Markdown-Anzeigen in einer neuen Zeile erscheinen statt mitten im Text; ein Bild in der ersten Zeile zählt nicht mehr als Dateititel.
 - **1.36.5** – Notes-App-Kopie, zwei Rechner gleichzeitig: Reagieren beide PCs im selben Moment auf eine Änderung (z. B. Titel umbenannt), legte der zweite eine Doppel-Datei mit ID-Kürzel an, weil die Datei des ersten noch nicht im gemeinsamen Stand stand. Jetzt wird eine gleichnamige Datei mit identischem Inhalt übernommen statt dupliziert, und ein veralteter `mirror.json`-Stand wird beim Speichern mit dem des anderen Rechners zusammengeführt. Bereits vorhandene überzählige `.md`-Dateien werden nicht automatisch gelöscht (siehe Hinweis in der Anleitung: in der Notes-App von Hand entfernen, die in `mirror.json` genannte Datei behalten).

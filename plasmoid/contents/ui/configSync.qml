@@ -76,6 +76,11 @@ KCM.SimpleKCM {
             enabled: syncBox.checked
             echoMode: TextInput.Password
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+
+            QQC2.ToolTip {
+                visible: parent.hovered; delay: 400; timeout: 30000
+                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
+            }
         }
 
         QQC2.TextField {
@@ -88,7 +93,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: notesAppBox
             Kirigami.FormData.label: i18n("Notes app:")
-            text: i18n("Also copy the text to the Notes app (two-way)")
+            text: i18n("Sync the text with the Notes app")
             enabled: syncBox.checked
         }
 
@@ -97,15 +102,11 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Notes app folder:")
             enabled: syncBox.checked && notesAppBox.checked
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
-        }
 
-        QQC2.Label {
-            visible: notesAppBox.checked
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-            wrapMode: Text.Wrap
-            opacity: 0.6
-            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-            text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.")
+            QQC2.ToolTip {
+                visible: parent.hovered; delay: 400; timeout: 30000
+                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
+            }
         }
 
         RowLayout {
@@ -139,14 +140,6 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             text: page.syncStatusText()
             opacity: 0.8
-        }
-
-        QQC2.Label {
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-            wrapMode: Text.Wrap
-            opacity: 0.6
-            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-            text: i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.")
         }
     }
 }

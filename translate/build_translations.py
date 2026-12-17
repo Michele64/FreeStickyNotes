@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.0
+Version 1.37.1
 """
 import os
 import struct
@@ -60,7 +60,7 @@ SINGULAR = {
     "Notes app: error %1": {"de": "Notes-App: Fehler %1", "da": "Notes-app: fejl %1", "it": "App Notes: errore %1", "fr": "App Notes : erreur %1"},
     "Notes app: %1 written, %2 kept": {"de": "Notes-App: %1 geschrieben, %2 unverändert gelassen", "da": "Notes-app: %1 skrevet, %2 ladt uændret", "it": "App Notes: %1 scritti, %2 lasciati invariati", "fr": "App Notes : %1 écrits, %2 laissés inchangés"},
     "Notes app:": {"de": "Notes-App:", "da": "Notes-app:", "it": "App Notes:", "fr": "App Notes :"},
-    "Also copy the text to the Notes app (two-way)": {"de": "Text zusätzlich in die Notes-App kopieren (in beide Richtungen)", "da": "Kopiér også teksten til Notes-appen (tovejs)", "it": "Copia il testo anche nell'app Notes (bidirezionale)", "fr": "Copier aussi le texte dans l'app Notes (dans les deux sens)"},
+    "Sync the text with the Notes app": {"de": "Text mit der Notes-App abgleichen", "da": "Synkronisér teksten med Notes-appen", "it": "Sincronizza il testo con l'app Notes", "fr": "Synchroniser le texte avec l'app Notes"},
     "Notes app folder:": {"de": "Ordner der Notes-App:", "da": "Notes-appens mappe:", "it": "Cartella dell'app Notes:", "fr": "Dossier de l'app Notes :"},
     "Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.": {"de": "Schreibt den Text der abgeglichenen Notizen als .md-Dateien in den Unterordner „FreeStickyNotes“ des Notes-App-Ordners und übernimmt dort vorgenommene Textänderungen an diesen Dateien zurück in die Haftnotizen. Vorhandene Notizen der Notes-App werden nie angefasst, neue Notizen der Notes-App werden nicht importiert. Farbe, Größe und Bilder werden nicht übertragen.", "da": "Skriver teksten i de synkroniserede noter som .md-filer i undermappen “FreeStickyNotes” i Notes-appens mappe og overfører tekstændringer, der er foretaget i disse filer dér, tilbage til sedlerne. Eksisterende noter i Notes-appen røres aldrig, og nye noter i Notes-appen importeres ikke. Farve, størrelse og billeder overføres ikke.", "it": "Scrive il testo delle note sincronizzate come file .md nella sottocartella «FreeStickyNotes» della cartella dell'app Notes e riporta nelle note adesive le modifiche al testo fatte lì a questi file. Le note esistenti dell'app Notes non vengono mai toccate e le nuove note dell'app Notes non vengono importate. Colore, dimensione e immagini non vengono trasferiti.", "fr": "Écrit le texte des notes synchronisées sous forme de fichiers .md dans le sous-dossier « FreeStickyNotes » du dossier de l'app Notes et reporte dans les notes autocollantes les modifications de texte faites à cet endroit sur ces fichiers. Les notes existantes de l'app Notes ne sont jamais touchées, et les nouvelles notes de l'app Notes ne sont pas importées. La couleur, la taille et les images ne sont pas transférées."},
     "Sync": {"de": "Synchronisation", "da": "Synk", "it": "Sincronizzazione", "fr": "Synchronisation"},
@@ -201,9 +201,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.0",
+        f"# Free Sticky Notes {lang} translation, version 1.37.1",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.0\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.1\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -253,7 +253,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.0\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.1\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

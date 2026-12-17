@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.33.7
+ * Version 1.34.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.33.7"
+    readonly property string appVersion: "1.34.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -112,6 +112,8 @@ PlasmoidItem {
             var out = String(data["stdout"] || "").trim();
             if (source.indexOf("FSN-ICONS") !== -1)
                 root.applyIcons(out);
+            else if (source.indexOf("FSN-SYNC-PROBE") !== -1)
+                root.applyProbe(out);
             else if (source.indexOf("FSN-SYNC") !== -1)
                 root.applySync(out);
             else if (source.indexOf("FSN-RESTORESET") !== -1)
@@ -193,6 +195,31 @@ PlasmoidItem {
         syncWatchdog.restart();
     }
 
+    // Schnellabfrage: fragt nur den Ordner-ETag auf dem Server ab; hat sich dort etwas geändert, folgt gleich ein Abgleich.
+    // So erscheinen Änderungen vom anderen Rechner nach wenigen Sekunden, ohne ständig alles abzugleichen.
+    property bool probeBusy: false
+    function probeNow() {
+        if (!loaded || !syncOn || syncBusy || probeBusy)
+            return;
+        probeBusy = true;
+        probeWatchdog.restart();
+        var payload = { probe: true, cfg: { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
+                                            password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder } };
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
+            + "\" --data-dir \"$HOME/.local/share/freenotes\" # FSN-SYNC-PROBE " + execCounter);
+    }
+
+    function applyProbe(out) {
+        probeWatchdog.stop();
+        probeBusy = false;
+        var res = null;
+        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }
+        if (res && res.ok && res.changed && !syncBusy)
+            syncNow(false);
+    }
+
     function applySync(out) {
         syncWatchdog.stop();
         syncBusy = false;
@@ -272,6 +299,13 @@ PlasmoidItem {
         triggeredOnStart: false
         onTriggered: root.syncNow(false)
     }
+    Timer {                                  // Schnellabfrage auf Änderungen vom anderen Rechner (nur wenn ein Intervall eingestellt ist)
+        interval: 20000
+        running: root.syncOn && root.loaded && Plasmoid.configuration.syncInterval > 0
+        repeat: true
+        onTriggered: root.probeNow()
+    }
+    Timer { id: probeWatchdog; interval: 60000; onTriggered: root.probeBusy = false }
     Timer {                                  // erster Abgleich kurz nach dem Start
         interval: 20000
         running: root.syncOn && root.loaded

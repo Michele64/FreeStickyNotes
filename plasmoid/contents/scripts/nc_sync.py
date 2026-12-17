@@ -82,6 +82,18 @@ class Dav:
         # 405 = existiert schon
         self.request("MKCOL", rel, ok=(201, 405))
 
+    def folder_etag(self, rel):
+        """ETag des Ordners (ändert sich bei Nextcloud, sobald sich darin etwas ändert); "" wenn nicht ermittelbar."""
+        body = b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>'
+        st, _, data = self.request("PROPFIND", rel, data=body, headers={"Depth": "0", "Content-Type": "application/xml"}, ok=(207, 404))
+        if st == 404:
+            return ""
+        try:
+            e = ET.fromstring(data).find(DAV + "response/" + DAV + "propstat/" + DAV + "prop/" + DAV + "getetag")
+        except ET.ParseError:
+            return ""
+        return (e.text or "") if e is not None else ""
+
     def listing(self, rel):
         """{Dateiname: etag} eines Ordners; leer, wenn der Ordner fehlt."""
         body = (b'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:getetag/><d:resourcetype/></d:prop></d:propfind>')
@@ -182,7 +194,7 @@ def save_state(path, state):
 
 def sync(payload, data_dir, img_dir):
     """Führt den Abgleich aus. Gibt das Ergebnis als dict zurück (nie eine Ausnahme)."""
-    res = {"ok": False, "error": "", "detail": "", "updated": [], "added": [], "removed": [],
+    res = {"ok": False, "error": "", "detail": "", "probe": bool(payload.get("probe")), "changed": False, "updated": [], "added": [], "removed": [],
            "stats": {"up": 0, "down": 0, "removed": 0, "conflicts": 0}}
     state = None
     state_file = None
@@ -194,6 +206,12 @@ def sync(payload, data_dir, img_dir):
         img_dir = Path(img_dir)
         state_file = data_dir / "sync-state.json"
         state = load_state(state_file, key)
+        if payload.get("probe"):                        # Schnellabfrage: hat sich auf dem Server etwas geändert? (nichts schreiben)
+            tree = dav.folder_etag("notes")
+            res["changed"] = bool(tree) and tree != state.get("tree")
+            res["ok"] = True
+            state = None
+            return res
         img_prefix = img_dir.as_uri() + "/"
         local = {n["id"]: n for n in payload.get("notes", []) if n.get("id")}
         S = state["notes"]
@@ -202,6 +220,7 @@ def sync(payload, data_dir, img_dir):
         dav.mkcol("")
         dav.mkcol("notes")
         dav.mkcol("images")
+        tree = dav.folder_etag("notes")                 # vor dem Auflisten merken: Änderungen währenddessen werden beim nächsten Mal erkannt
         remote = {k[:-5]: v for k, v in dav.listing("notes").items() if k.endswith(".json")}
         remote_imgs = set(dav.listing("images").keys())
 
@@ -237,6 +256,7 @@ def sync(payload, data_dir, img_dir):
                             raise
             return {"id": nid, "text": c["text"], "html": localize(c["html"], img_prefix), "color": c["color"], "fs": c["fs"]}
 
+        retry = False
         skip = set(payload.get("skip") or [])           # lokale Notizen ohne Abgleich: nichts hoch- oder herunterladen, Stand vergessen
         for nid in skip:
             S.pop(nid, None)
@@ -301,8 +321,12 @@ def sync(payload, data_dir, img_dir):
                     S.pop(nid, None)
             except SyncError as e:
                 if e.code == "precondition":                    # Notiz wurde währenddessen auf dem Server geändert: nächste Runde
+                    retry = True
                     continue
                 raise
+        if st["up"] or st["removed"]:                   # eigene Änderungen auf dem Server: nicht als fremde Änderung melden
+            tree = dav.folder_etag("notes")
+        state["tree"] = "" if retry else tree           # leer: die nächste Schnellabfrage löst gleich wieder einen Abgleich aus
         res["ok"] = True
     except SyncError as e:
         res["error"], res["detail"] = e.code, e.detail

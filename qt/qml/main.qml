@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.33.7
+ * Version 1.34.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -104,6 +104,8 @@ Item {
             var out = String(data["stdout"] || "").trim();
             if (source.indexOf("FSN-ICONS") !== -1)
                 root.applyIcons(out);
+            else if (source.indexOf("FSN-SYNC-PROBE") !== -1)
+                root.applyProbe(out);
             else if (source.indexOf("FSN-SYNC") !== -1)
                 root.applySync(out);
             else if (source.indexOf("FSN-RESTORESET") !== -1)
@@ -185,6 +187,31 @@ Item {
         syncWatchdog.restart();
     }
 
+    // Schnellabfrage: fragt nur den Ordner-ETag auf dem Server ab; hat sich dort etwas geändert, folgt gleich ein Abgleich.
+    // So erscheinen Änderungen vom anderen Rechner nach wenigen Sekunden, ohne ständig alles abzugleichen.
+    property bool probeBusy: false
+    function probeNow() {
+        if (!loaded || !syncOn || syncBusy || probeBusy)
+            return;
+        probeBusy = true;
+        probeWatchdog.restart();
+        var payload = { probe: true, cfg: { url: cfg.syncUrl, user: cfg.syncUser,
+                                            password: cfg.syncPassword, folder: cfg.syncFolder } };
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
+            + "\" --data-dir \"$HOME/.local/share/freenotes-qt\" # FSN-SYNC-PROBE " + execCounter);
+    }
+
+    function applyProbe(out) {
+        probeWatchdog.stop();
+        probeBusy = false;
+        var res = null;
+        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }
+        if (res && res.ok && res.changed && !syncBusy)
+            syncNow(false);
+    }
+
     function applySync(out) {
         syncWatchdog.stop();
         syncBusy = false;
@@ -264,6 +291,13 @@ Item {
         triggeredOnStart: false
         onTriggered: root.syncNow(false)
     }
+    Timer {                                  // Schnellabfrage auf Änderungen vom anderen Rechner (nur wenn ein Intervall eingestellt ist)
+        interval: 20000
+        running: root.syncOn && root.loaded && cfg.syncInterval > 0
+        repeat: true
+        onTriggered: root.probeNow()
+    }
+    Timer { id: probeWatchdog; interval: 60000; onTriggered: root.probeBusy = false }
     Timer {                                  // erster Abgleich kurz nach dem Start
         interval: 20000
         running: root.syncOn && root.loaded

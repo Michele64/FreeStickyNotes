@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.33.7
+**Version:** 1.34.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.33.7.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.34.0.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.
@@ -134,7 +134,7 @@ Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgle
 * **Pro Notiz:** Abgeglichen werden nur Notizen, die im Notiz-Menü (Rechtsklick) mit „✓ Diese Notiz synchronisieren“ markiert sind (neue Notizen: aus; vom Server geladene: an; Notizen aus älteren Versionen: an, wenn der Abgleich schon aktiv war). Das Abwählen lässt die Notiz auf dem Server und auf anderen Rechnern unverändert stehen.
 * **Was abgeglichen wird:** Text, Formatierung, Farbe, Schriftgröße und Bilder. Position, Größe, Pin und Transparenz bleiben pro Rechner.
 * **Zusammenführung pro Notiz:** Wurde nur eine Seite geändert, wird sie übernommen. Wurden beide geändert, werden die Texte in derselben Notiz zusammengeführt: erst die Serverfassung, dann eine Trennlinie (`---`), dann die lokale Fassung; es entsteht keine zweite Notiz und nichts geht verloren. Unterscheiden sich nur Formatierung oder Farbe, gewinnt die Serverfassung. Löschungen werden an die anderen Rechner weitergegeben. Leere neue Notizen werden erst hochgeladen, wenn etwas drinsteht.
-* **Wann:** 20 s nach dem Start, nach Änderungen (gesammelt nach 45 s), in einstellbaren Abständen (Standard 10 Minuten, 0 = nur nach Änderungen und von Hand) und per „Jetzt synchronisieren“ (Rechtsklick auf das Plasmoid, im Menü der Notiz, im Tray-Menü der Qt-App und in den Einstellungen).
+* **Wann:** 20 s nach dem Start, nach Änderungen (gesammelt nach 45 s), in einstellbaren Abständen (Standard 10 Minuten, 0 = nur nach Änderungen und von Hand) und mit einer **Schnellabfrage alle 20 s** (nur solange ein Intervall > 0 eingestellt ist): sie fragt nur den Ordner-ETag auf dem Server ab; hat sich dort etwas geändert, folgt sofort ein Abgleich. Echtes Push gibt es bei WebDAV ohne Zusatz-App auf dem Server nicht, so erscheinen Änderungen vom anderen Rechner nach etwa 20 Sekunden und per „Jetzt synchronisieren“ (Rechtsklick auf das Plasmoid, im Menü der Notiz, im Tray-Menü der Qt-App und in den Einstellungen).
 * **Technik:** `plasmoid/contents/scripts/nc_sync.py` (nur Python-Standardbibliothek, `python3` nötig); die Qt-App ruft denselben Code direkt auf (auch unter Windows/macOS ohne Shell). Stand des Abgleichs: `~/.local/share/freenotes[-qt]/sync-state.json`. Das App-Passwort liegt in der Plasma-Konfiguration bzw. in `config.json` (nur für den Benutzer lesbar) und wird beim Abgleich kurz als Programmargument übergeben; einen App-Passwort-Eintrag in Nextcloud kann man jederzeit widerrufen.
 
 ## Qt-Version für Xfce, GNOME & Co.

@@ -255,6 +255,9 @@ def md_from_text(text, img_rel):
     Bild-Platzhalter werden als relativer Link geschrieben."""
     md = IMGREF_RE.sub(lambda m: "](" + img_rel + urllib.parse.quote(m.group(1)) + ")", text or "")
     md = md.replace("\r\n", "\n").strip("\n")
+    md = re.sub(r"(?m)^☐ ", "- [ ] ", md)                  # Checkboxen und Listen der Haftnotiz -> Markdown
+    md = re.sub(r"(?m)^☑ ", "- [x] ", md)
+    md = re.sub(r"(?m)^• ", "- ", md)
     md = re.sub(r"\n+", lambda m: "\n" * (2 * len(m.group(0))), md)
     return md + "\n"
 
@@ -266,7 +269,21 @@ def text_from_md(md):
     md = re.sub(r"\\([\\`*_#\[\]<>~|])", r"\1", md)   # LibreOffice maskiert Sonderzeichen (\#, \*, \_ ...)
     md = RELIMG_RE.sub(lambda m: "](img:" + urllib.parse.unquote(m.group(1)) + ")", md)
     md = re.sub(r"\n{2,}", lambda m: "\n" * (len(m.group(0)) // 2), md)
+    md = re.sub(r"(?m)^(\s*)[-*+] \[[xX]\] ?", "☑ ", md)         # Markdown-Checkboxen und -Listen -> Zeichen der Haftnotiz
+    md = re.sub(r"(?m)^(\s*)[-*+] \[ \] ?", "☐ ", md)
+    md = re.sub(r"(?m)^(\s*)[-*+] (?=\S)", "• ", md)
     return md.strip("\n")
+
+
+def md_ok(body):
+    """Hat die Datei das Standardformat (Absätze durch Leerzeilen, keine harten Umbrüche mit Leerzeichen)? Listenpunkte dürfen direkt aufeinander folgen."""
+    L = (body or "").replace("\r\n", "\n").split("\n")
+    for i, l in enumerate(L):
+        if l.strip() and l.endswith("  "):
+            return False
+        if i and l.strip() and L[i - 1].strip() and not re.match(r"\s*(?:[-*+]|\d+[.)])\s", l):
+            return False
+    return True
 
 
 def _inline_html(line):
@@ -281,11 +298,18 @@ def _inline_html(line):
     return h
 
 
-def text_to_html(text):
-    """Notiztext -> HTML-Fassung der Notiz (Bilder in der Platzhalter-Form wie auf dem Server)."""
+def text_to_html(text, fs=15):
+    """Notiztext -> HTML-Fassung der Notiz (Bilder in der Platzhalter-Form wie auf dem Server; # Überschriften wie in der Haftnotiz)."""
     paras = []
     for line in (text or "").split("\n"):
-        paras.append("<p>" + _inline_html(line) + "</p>" if line.strip() else '<p><br /></p>')
+        hm = re.match(r"(#{1,6})\s+(.*\S)\s*$", line)
+        if hm:
+            sc = (1.5, 1.3, 1.15, 1.15, 1.15, 1.15)[len(hm.group(1)) - 1]
+            paras.append('<p><span style=" font-size:%dpx; font-weight:700;">%s</span></p>' % (round(int(fs) * sc), _inline_html(hm.group(2))))
+        elif line.strip():
+            paras.append("<p>" + _inline_html(line) + "</p>")
+        else:
+            paras.append('<p><br /></p>')
     return ('<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">'
             '<html><head><meta name="qrichtext" content="1" /><style type="text/css">p, li { white-space: pre-wrap; }</style></head>'
             "<body>" + "".join(paras) + "</body></html>")
@@ -377,19 +401,19 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
         cur = n.get("text") or ""
         m_new = dict(m, file=f, etag=etag, fid=fid or m.get("fid") or "")
         if squash(ext) == squash(cur):                           # nur Umbenennung/Berührung, Text gleich
-            if body.replace("\r\n", "\n") != md_from_text(cur, img_rel):    # Datei (z. B. von LibreOffice) anders formatiert: danach im Standardformat neu schreiben
+            if not md_ok(body):    # Datei (z. B. von LibreOffice) anders formatiert: danach im Standardformat neu schreiben
                 m_new["h"] = ""
             R[nid] = m_new
             touched.add(nid)
             continue
         lc = content_of(n)
-        rc = {"text": ext, "html": text_to_html(ext), "color": lc["color"], "fs": lc["fs"]}
+        rc = {"text": ext, "html": text_to_html(ext, lc["fs"]), "color": lc["color"], "fs": lc["fs"]}
         canon = md_from_text(ext, img_rel)
         relinks = [x.group(0) for x in RELIMG_RE.finditer(body)]
         bad_links = any(("](" + img_rel + urllib.parse.quote(urllib.parse.unquote(x[2:-1].rsplit("images/", 1)[1])) + ")") != x for x in relinks)
         if not m.get("th2") or thash(cur) == m.get("th2"):           # Haftnotiz seit der Kopie unverändert: Text aus der Notes-App übernehmen
             nc = rc
-            m_new["h"] = "" if (bad_links or body.replace("\r\n", "\n") != canon) else hashlib.sha1(canon.encode("utf-8")).hexdigest()      # abweichende Bild-Links: Datei danach sauber neu schreiben
+            m_new["h"] = "" if (bad_links or not md_ok(body)) else hashlib.sha1(canon.encode("utf-8")).hexdigest()      # abweichende Bild-Links: Datei danach sauber neu schreiben
             m_new["th2"] = thash(ext)
         else:                                                      # beides geändert: zusammenführen, Datei wird danach damit ersetzt
             se, sc = squash(ext), squash(cur)

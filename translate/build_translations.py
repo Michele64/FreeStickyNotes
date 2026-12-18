@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.28
+Version 1.37.29
 """
 import os
 import struct
@@ -32,7 +32,7 @@ SINGULAR = {
     "Paste": {"de": "Einfügen", "da": "Sæt ind", "it": "Incolla", "fr": "Coller"},
     "Select all": {"de": "Alles auswählen", "da": "Markér alt", "it": "Seleziona tutto", "fr": "Tout sélectionner"},
     "Transparency:": {"de": "Transparenz:", "da": "Gennemsigtighed:", "it": "Trasparenza:", "fr": "Transparence :"},
-    "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Police"},
+    "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Écriture"},
     "Sync with Nextcloud": {"de": "Mit Nextcloud synchronisieren", "da": "Synkroniser med Nextcloud", "it": "Sincronizza con Nextcloud", "fr": "Synchroniser avec Nextcloud"},
     "Sync notes with Nextcloud (WebDAV)": {"de": "Notizen mit Nextcloud abgleichen (WebDAV)", "da": "Synkroniser noter med Nextcloud (WebDAV)", "it": "Sincronizza le note con Nextcloud (WebDAV)", "fr": "Synchroniser les notes avec Nextcloud (WebDAV)"},
     "Server address:": {"de": "Serveradresse:", "da": "Serveradresse:", "it": "Indirizzo del server:", "fr": "Adresse du serveur :"},
@@ -57,7 +57,7 @@ SINGULAR = {
     "Sync script did not answer (python3 installed?).": {"de": "Das Abgleich-Skript hat nicht geantwortet (python3 installiert?).", "da": "Synkroniseringsscriptet svarede ikke (er python3 installeret?).", "it": "Lo script di sincronizzazione non ha risposto (python3 installato?).", "fr": "Le script de synchronisation n’a pas répondu (python3 installé ?)."},
     "Sync took too long.": {"de": "Der Abgleich hat zu lange gedauert.", "da": "Synkroniseringen tog for lang tid.", "it": "La sincronizzazione ha richiesto troppo tempo.", "fr": "La synchronisation a pris trop de temps."},
     "Sync failed: %1": {"de": "Abgleich fehlgeschlagen: %1", "da": "Synkronisering mislykkedes: %1", "it": "Sincronizzazione non riuscita: %1", "fr": "Échec de la synchronisation : %1"},
-    "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."},
+    "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.": {"de": "Verwende ein App-Passwort (Nextcloud: Einstellungen → Sicherheit). Abgeglichen wird nur der Inhalt der Notizen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.", "da": "Brug en app-adgangskode (Nextcloud: Indstillinger → Sikkerhed). Kun noternes indhold synkroniseres (tekst, formatering, farve, skriftstørrelse, billeder); position, størrelse og nål forbliver pr. computer.", "it": "Usa una password per app (Nextcloud: Impostazioni → Sicurezza). Viene sincronizzato solo il contenuto delle note (testo, formattazione, colore, dimensione del carattere, immagini); posizione, dimensioni e puntina restano per ogni computer.", "fr": "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille d’écriture, images) ; position, taille et épingle restent propres à chaque ordinateur."},
     "Click Apply to start.": {"de": "Auf „Übernehmen“ klicken, um zu starten.", "da": "Klik på Anvend for at starte.", "it": "Fai clic su Applica per avviare.", "fr": "Cliquez sur Appliquer pour démarrer."},
     "Sync note": {"de": "Notiz synchronisieren", "da": "Synkroniser note", "it": "Sincronizza nota", "fr": "Synchroniser la note"},
     "Notes app: not active": {"de": "Notes-App: nicht aktiv", "da": "Notes-app: ikke aktiv", "it": "App Notes: non attiva", "fr": "App Notes : inactive"},
@@ -209,9 +209,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.28",
+        f"# Free Sticky Notes {lang} translation, version 1.37.29",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.28\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.29\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -261,7 +261,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.28\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.29\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

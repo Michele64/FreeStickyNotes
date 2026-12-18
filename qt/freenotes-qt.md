@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.28
+**Version:** 1.37.29
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.29** – Notes-App-Spiegel: Checkboxen (`- [ ]`/`- [x]` ↔ ☐/☑), Listen (`- ` ↔ •) und Überschriften (`#`/`##`/`###` aus Notes-App/LibreOffice werden in der Haftnotiz als Überschrift dargestellt) werden beim Einlesen umgesetzt; Dateien mit Listen/Überschriften werden nicht mehr nur wegen ihrer Formatierung neu geschrieben. Hinweis: in der Haftnotiz erzeugte Überschriften landen als `**fett**` in der Datei. Qt-App: gleiche Änderung.
+- **1.37.29** – Französisch: „Schrift“ jetzt „Écriture“ statt „Police“. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.28** – Sync-Wolke pulsiert deutlicher (stärkeres Ausblenden und leichtes Mitwachsen); Klick löst „Jetzt synchronisieren“ aus (statt Einstellungen zu öffnen); Tooltip „Neue Notiz“ am „+“. Qt-App: gleiche Änderungen.
 - **1.37.27** – Notes-App-Spiegel: Dateien, die in der Notes-App oder in LibreOffice anders formatiert gespeichert wurden (einfache Umbrüche, zwei Leerzeichen am Zeilenende), werden nach dem Einlesen im Standardformat (eine Zeile = ein Absatz) neu geschrieben; vorher blieb das alte Format dauerhaft bestehen. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.26** – Notes-App-Spiegel: von LibreOffice maskierte Sonderzeichen (`\#`, `\*`, `\_` …) werden beim Einlesen wieder entmaskiert. Qt-App: nur Versionsnummer angeglichen.

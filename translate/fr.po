@@ -1,7 +1,7 @@
-# Free Sticky Notes fr translation, version 1.37.28
+# Free Sticky Notes fr translation, version 1.37.29
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.28\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.29\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -42,7 +42,7 @@ msgid "Transparency:"
 msgstr "Transparence :"
 
 msgid "Font"
-msgstr "Police"
+msgstr "Écriture"
 
 msgid "Sync with Nextcloud"
 msgstr "Synchroniser avec Nextcloud"
@@ -117,7 +117,7 @@ msgid "Sync failed: %1"
 msgstr "Échec de la synchronisation : %1"
 
 msgid "Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer."
-msgstr "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille de police, images) ; position, taille et épingle restent propres à chaque ordinateur."
+msgstr "Utilisez un mot de passe d’application (Nextcloud : Paramètres → Sécurité). Seul le contenu des notes est synchronisé (texte, mise en forme, couleur, taille d’écriture, images) ; position, taille et épingle restent propres à chaque ordinateur."
 
 msgid "Click Apply to start."
 msgstr "Cliquez sur Appliquer pour démarrer."

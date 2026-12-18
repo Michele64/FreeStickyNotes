@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.39.2
+**Version:** 1.39.4
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.39.4** – „Notiz löschen“ bei synchronisierten Notizen mit Warn-Tooltip: Die Notiz verschwindet dann auf allen Geräten und in der Notes-App. Qt-App: gleiche Änderung.
+- **1.39.3** – Musik-Player: Tooltip mit dem vollen Dateipfad (bei einem Abspielfehler zusätzlich mit der Fehlermeldung), damit man sieht, warum eine synchronisierte Notiz auf einem anderen Rechner nicht spielt. Qt-App: gleiche Änderung.
 - **1.39.2** – Menüeintrag „Tabellen als Text bearbeiten“ entfernt (Tabellen lassen sich direkt in der Textfassung in der Notes-App bearbeiten). Qt-App: gleiche Änderung.
 - **1.39.1** – Die Kopien für die Notes-App werden immer als `.txt` gespeichert (die Notes-App sperrt `.txt`-Dateien nicht). Bestehende `.md`-Kopien werden beim nächsten Abgleich automatisch in `.txt` umbenannt, sofern sie in der Notes-App nicht gerade geändert wurden; Import weiterhin für `.md` und `.txt`. Qt-App: gleiche Änderung.
 - **1.39.0** – Notes-App-Abgleich pro Notiz: Im Notizmenü gibt es bei synchronisierten Notizen (und aktivem Notes-App-Abgleich in den Einstellungen) den Haken „Mit Notes-App abgleichen“ (Standard: an, auch für bestehende Notizen). Ohne Haken wird die Notiz nicht als `.md` gespiegelt (vorhandene Datei wird entfernt), bleibt aber normal mit Nextcloud synchronisiert. Das Bildverbot gilt nur noch für Notizen mit gesetztem Haken. Die Einstellung gilt pro Gerät. Qt-App: gleiche Änderung.

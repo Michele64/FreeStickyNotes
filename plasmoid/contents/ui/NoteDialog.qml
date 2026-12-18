@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.4)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -2008,6 +2008,7 @@ PlasmaCore.Dialog {
                 a.push({
                     text: dlg.confirmDelete ? i18n("Click again to delete") : i18n("Delete note"),
                     danger: true,
+                    tip: dlg.syncFlag && dlg.controller.syncOn ? i18n("This note is synced: deleting it removes it on all devices and in the Notes app.") : "",
                     keepOpen: !dlg.confirmDelete,
                     run: function () {
                         if (dlg.confirmDelete) {
@@ -2062,6 +2063,9 @@ PlasmaCore.Dialog {
                             anchors.fill: parent
                             hoverEnabled: true
                             enabled: modelData.enabled !== false
+                            QQC2.ToolTip.visible: containsMouse && !!modelData.tip
+                            QQC2.ToolTip.delay: 300
+                            QQC2.ToolTip.text: modelData.tip || ""
                             onClicked: {
                                 var keep = !!modelData.keepOpen;
                                 modelData.run();

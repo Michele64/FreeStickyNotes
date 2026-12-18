@@ -603,7 +603,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         for nid in sorted(contents):
             title = mirror_title(contents[nid])
             cur = M.get(nid, {}).get("file")
-            ext = ".txt" if cur and cur.lower().endswith(".txt") else ".md"      # in der Notes-App als .txt angelegt: Endung beibehalten
+            ext = ".txt"                                                     # immer als .txt: die Notes-App sperrt .txt-Dateien nicht (anders als .md im Markdown-Editor)
             cands = [title + ext, "%s (%s)%s" % (title, nid[:6], ext)]
             name = cur if cur in cands and cur not in taken else next((c for c in cands if c not in taken), cands[1])
             taken.add(name)
@@ -687,7 +687,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                     M[nid] = {"file": name, "h": h, "etag": same, "th2": thash(contents[nid]), "fid": full[name][1]}
                     touched.add(nid)
                     continue
-                name = "%s (%s).md" % (name[:-3], nid[:6])             # sonst fremde Datei: nie anfassen
+                name = "%s (%s)%s" % (name[:-4], nid[:6], name[-4:])     # sonst fremde Datei: nie anfassen
                 if name in listing and not (m and old == name):
                     same = same_content(name, md)
                     if same:

@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.39.0
+**Version:** 1.39.1
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.39.1** – Die Kopien für die Notes-App werden immer als `.txt` gespeichert (die Notes-App sperrt `.txt`-Dateien nicht). Bestehende `.md`-Kopien werden beim nächsten Abgleich automatisch in `.txt` umbenannt, sofern sie in der Notes-App nicht gerade geändert wurden; Import weiterhin für `.md` und `.txt`. Qt-App: gleiche Änderung.
 - **1.39.0** – Notes-App-Abgleich pro Notiz: Im Notizmenü gibt es bei synchronisierten Notizen (und aktivem Notes-App-Abgleich in den Einstellungen) den Haken „Mit Notes-App abgleichen“ (Standard: an, auch für bestehende Notizen). Ohne Haken wird die Notiz nicht als `.md` gespiegelt (vorhandene Datei wird entfernt), bleibt aber normal mit Nextcloud synchronisiert. Das Bildverbot gilt nur noch für Notizen mit gesetztem Haken. Die Einstellung gilt pro Gerät. Qt-App: gleiche Änderung.
 - **1.38.5** – Fehler behoben: Beim Ziehen eines Bildes aus einer Notiz in eine synchronisierte Notiz (bei aktivem Notes-App-Abgleich) wurde die Bilddatei gelöscht, das Bild fehlte dann auch in der Quellnotiz. Jetzt bleibt das Bild in der Quellnotiz, die Zielnotiz zeigt nur den Hinweis. Qt-App: gleiche Änderung.
 - **1.38.4** – Qt-Einstellungen: die Schnellauswahl-Farbpunkte unter der Textfarbe entfernt (dafür gibt es den Farbwähler). Plasmoid: nur Versionsnummer angeglichen.

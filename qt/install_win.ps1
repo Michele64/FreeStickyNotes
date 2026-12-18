@@ -1,4 +1,4 @@
-﻿# Free Sticky Notes (Qt) 1.39.0 - Installation fuer Windows (ohne Administratorrechte)
+﻿# Free Sticky Notes (Qt) 1.39.1 - Installation fuer Windows (ohne Administratorrechte)
 # Aufruf (PowerShell):  .\install_win.ps1               installieren/aktualisieren
 #                       .\install_win.ps1 -Autostart    zusaetzlich beim Anmelden starten
 #                       .\install_win.ps1 -Remove       deinstallieren (Notizen in %USERPROFILE%\.local\share\freenotes-qt bleiben erhalten)

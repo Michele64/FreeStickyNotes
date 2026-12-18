@@ -377,6 +377,8 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
         cur = n.get("text") or ""
         m_new = dict(m, file=f, etag=etag, fid=fid or m.get("fid") or "")
         if squash(ext) == squash(cur):                           # nur Umbenennung/Berührung, Text gleich
+            if body.replace("\r\n", "\n") != md_from_text(cur, img_rel):    # Datei (z. B. von LibreOffice) anders formatiert: danach im Standardformat neu schreiben
+                m_new["h"] = ""
             R[nid] = m_new
             touched.add(nid)
             continue
@@ -387,7 +389,7 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
         bad_links = any(("](" + img_rel + urllib.parse.quote(urllib.parse.unquote(x[2:-1].rsplit("images/", 1)[1])) + ")") != x for x in relinks)
         if not m.get("th2") or thash(cur) == m.get("th2"):           # Haftnotiz seit der Kopie unverändert: Text aus der Notes-App übernehmen
             nc = rc
-            m_new["h"] = "" if bad_links else hashlib.sha1(canon.encode("utf-8")).hexdigest()      # abweichende Bild-Links: Datei danach sauber neu schreiben
+            m_new["h"] = "" if (bad_links or body.replace("\r\n", "\n") != canon) else hashlib.sha1(canon.encode("utf-8")).hexdigest()      # abweichende Bild-Links: Datei danach sauber neu schreiben
             m_new["th2"] = thash(ext)
         else:                                                      # beides geändert: zusammenführen, Datei wird danach damit ersetzt
             se, sc = squash(ext), squash(cur)

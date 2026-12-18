@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.36
+**Version:** 1.38.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,15 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.38.2** – Bei aktivem Notes-App-Abgleich nehmen synchronisierte Notizen keine neuen Bilder mehr an (Einfügen, Ziehen, Zwischenablage); stattdessen erscheint ein Hinweis. Ohne Notes-App-Abgleich und bei Notizen ohne Sync bleiben Bilder möglich. Qt-App: gleiche Änderung.
+- **1.38.1** – Bild doppelt nach dem Entsperren: Der Alt-Text von Bildern (`![name](…)` gegenüber `![](…)`) zählt beim Abgleich nicht mehr als Unterschied, daher kein Konflikt-Block mit doppeltem Bild. Qt-App: gleiche Änderung.
+- **1.38.0** – Neue Notizen aus der Notes-App: Neue `.md`- oder `.txt`-Dateien im Ordner `FreeStickyNotes` (Kategorie in der Notes-App) erscheinen als neue Haftnotizen (mit Abgleich). Bilder, die die Notes-App selbst einfügt (`.attachments.<ID>/Name`), werden mitgeholt. `.txt`-Notizen behalten ihre Endung. Qt-App: gleiche Änderung.
+- **1.37.42** – Konflikte: nur die abweichenden Stellen werden untereinander geschrieben – erst die lokale Fassung, dann eine Zeile `------ Notes App -------` (bzw. `------ Anderes Gerät -------`), dann die Fassung der anderen Seite; gleiche Zeilen und reine Formatunterschiede (fett, leere Tabellenzellen) bleiben einfach. Qt-App: gleiche Änderung.
+- **1.37.41** – Konflikte (beide Seiten gleichzeitig geändert): ähnliche Fassungen werden jetzt zeilenweise vereinigt (gemeinsame Zeilen einmal; bei abweichenden Zeilen gewinnt die Serverfassung, nur lokal vorhandene Zeilen bleiben erhalten) statt die ganze Notiz unter einer Trennlinie `---` zu verdoppeln. Nur stark abweichende Fassungen werden weiterhin untereinander gestellt. Qt-App: gleiche Änderung.
+- **1.37.40** – Tabellen bearbeiten: Kontextmenü „Tabellen als Text bearbeiten“ zeigt Tabellen als `|a|b|`-Zeilen (Zeilen/Spalten ergänzen oder löschen); beim Verlassen der Notiz oder nach einer Leerzeile werden sie wieder zur Tabelle. Qt-App: gleiche Änderung.
+- **1.37.39** – Tabellen in lokalen Notizen: Zeilen der Form `|a|b|` (zwei oder mehr hintereinander, eine `|---|`-Trennzeile ist optional) werden beim Verlassen der Notiz oder nach einer Leerzeile darunter in eine Tabelle umgewandelt (erste Zeile = Kopf). Qt-App: gleiche Änderung.
+- **1.37.38** – Tabellen: von LibreOffice geschriebene Trennzeilen (`| - | - |`) werden erkannt und nicht mehr als Zeile angezeigt. Bilder: Der Link in der `.md` ist jetzt der kürzeste relative Weg zum Bilderordner (liegt der Sync-Ordner im Notes-Ordner, einfach `images/NAME`), damit auch die Notes-App (Android/Web) das Bild findet. Qt-App: gleiche Änderung.
+- **1.37.37** – Tabellen: Zeilen der Form `|1|2|3|` brauchen keine Trennzeile mehr; die App ergänzt sie beim Schreiben der `.md` (damit LibreOffice/Notes-App eine Tabelle zeigen) und entfernt sie beim Einlesen wieder. Aus der Datei eingelesene Tabellen erscheinen in der Haftnotiz als Tabelle. Qt-App: gleiche Änderung.
 - **1.37.36** – Markdown-Tabellen (`| a | b |` mit `|---|---|`) aus der Notes-App/LibreOffice werden in der Haftnotiz als Tabelle dargestellt (erste Zeile = Kopf) und beim Speichern wieder als Markdown-Tabelle geschrieben; Tabellenzeilen bleiben in der Datei zusammen. Qt-App: gleiche Änderung.
 - **1.37.35** – Gesperrte Datei im Notes-App-Spiegel wird nach ca. 20 s automatisch erneut versucht (statt erst beim nächsten Vollabgleich). Qt-App: gleiche Änderung.
 - **1.37.34** – Notes-App-Spiegel: Von Nextcloud gesperrte Dateien (HTTP 423, z. B. in LibreOffice geöffnet oder hängende Sperre) werden übersprungen und beim nächsten Abgleich erneut versucht; der Notizabgleich selbst bleibt davon unberührt. Qt-App: gleiche Änderung.

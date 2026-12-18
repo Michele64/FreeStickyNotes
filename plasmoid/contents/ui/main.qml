@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.37.36
+ * Version 1.38.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,11 +15,12 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.37.36"
+    readonly property string appVersion: "1.38.2"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
     readonly property real colorIntensity: Plasmoid.configuration.colorIntensity / 100
+    readonly property bool notesAppOn: Plasmoid.configuration.syncEnabled && Plasmoid.configuration.syncNotesApp
     readonly property real paperTransparency: Plasmoid.configuration.paperTransparency / 100
     // Modifikatortaste für "immer im Vordergrund" (Klick auf die Nadel): 0 Strg, 1 Alt, 2 Umschalt, 3 Meta
     readonly property int topModifier: [Qt.ControlModifier, Qt.AltModifier, Qt.ShiftModifier, Qt.MetaModifier][Math.max(0, Math.min(3, Plasmoid.configuration.topModifier))]

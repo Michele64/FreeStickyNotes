@@ -23,6 +23,7 @@ import base64
 import difflib
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -195,8 +196,35 @@ def is_empty(c):
     return c["text"].strip() == "" and "<img" not in c["html"]
 
 
-def merge_content(rc, lc):
-    """Konflikt: Serverfassung, darunter eine Trennlinie und die lokale Fassung (Farbe und Schrift vom Server)."""
+def lk(line):
+    """Vergleichsschlüssel einer Zeile: ohne Leerraum, Markdown-Zeichen und leere Tabellenzellen am Ende."""
+    return re.sub(r"\|+$", "|", re.sub(r"[*_~`\\]", "", squash(line)))
+
+
+def merge_content(rc, lc, label="Anderes Gerät"):
+    """Konflikt (beide Seiten geändert). Sind die Fassungen einander ähnlich, bleiben gleiche Zeilen einmal stehen; nur abweichende
+    Stellen werden untereinander geschrieben: erst die lokale Fassung, dann eine Zeile \"------ <label> -------\" und die Fassung
+    der anderen Seite. Zeilen, die nur auf einer Seite vorkommen, bleiben einfach erhalten; reine Formatunterschiede (fett, leere
+    Tabellenzellen) übernimmt die andere Seite. Sind die Fassungen sehr verschieden: Serverfassung, Trennlinie, lokale Fassung."""
+    A = (rc["text"] or "").split("\n")
+    B = (lc["text"] or "").split("\n")
+    sm = difflib.SequenceMatcher(None, [squash(x) for x in A], [squash(x) for x in B], autojunk=False)
+    if sm.ratio() >= 0.4:
+        out = []
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag in ("equal", "delete"):
+                out.extend(A[i1:i2])
+            elif tag == "insert":
+                out.extend(B[j1:j2])
+            else:                                                        # replace: beide Seiten haben hier etwas anderes
+                if [lk(x) for x in A[i1:i2]] == [lk(x) for x in B[j1:j2]]:
+                    out.extend(A[i1:i2])                                 # nur Formatierung anders
+                else:
+                    out.extend(B[j1:j2])
+                    out.append("------ %s -------" % label)
+                    out.extend(A[i1:i2])
+        text = "\n".join(out)
+        return {"text": text, "html": text_to_html(text, rc["fs"]), "color": rc["color"], "fs": rc["fs"]}
     text = rc["text"].rstrip() + "\n\n---\n\n" + lc["text"].lstrip()
     m = re.search(r"<body[^>]*>(.*)</body>", lc["html"] or "", re.S)
     lbody = m.group(1) if m else (lc["html"] or "")
@@ -210,6 +238,15 @@ MIRROR_SUB = "FreeStickyNotes"
 IMGREF_RE = re.compile(r"\]\(img:([^)\s]+)\)")
 IMGMD_RE = re.compile(r"!\[[^\]\n]*\]\([^)\n]*\)")                   # Markdown-Bild
 RELIMG_RE = re.compile(r"\]\((?:[^)\s]*?/)?images/([^)\s/]+)\)")      # auch ohne Pfadanfang (LibreOffice u. a. kürzen den Link)      # relativer Link auf das Bild im Sync-Ordner
+
+
+def _b36(n):
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"
+    s = ""
+    while n:
+        n, r = divmod(n, 36)
+        s = d[r] + s
+    return s or "0"
 
 
 def mirror_title(text):
@@ -231,7 +268,11 @@ def mirror_paths(cfg):
     target = "/".join(base_folder + [MIRROR_SUB])
     sync_parts = [p for p in re.split(r"[\\/]+", cfg.get("folder") or "FreeStickyNotes") if p] or ["FreeStickyNotes"]
     # Bilder: relativer Link von <Notes-Ordner>/FreeStickyNotes/ zum Bilderordner im Sync-Ordner (liegt im selben Nextcloud-Dateibaum)
-    img_rel = "../" * (len(base_folder) + 1) + "/".join(urllib.parse.quote(p) for p in sync_parts) + "/images/"
+    tparts = target.split("/")
+    c = 0
+    while c < len(tparts) and c < len(sync_parts) and tparts[c] == sync_parts[c]:
+        c += 1
+    img_rel = "../" * (len(tparts) - c) + "".join(urllib.parse.quote(p) + "/" for p in sync_parts[c:]) + "images/"      # kürzester relativer Weg von der .md zum Bilderordner
     return base_folder, target, img_rel
 
 
@@ -244,11 +285,15 @@ def norm_md(s):
 
 def squash(text):
     """Nur zum Vergleichen: ohne jede Art von Leerraum, damit Umformatierungen (Leerzeilen, Zeilenenden) nie als Änderung zählen."""
-    return re.sub(r"\s+", "", text or "")
+    return re.sub(r"\s+", "", re.sub(r"!\[[^\]]*\]\(", "![](", text or ""))     # Alt-Text von Bildern zählt nicht
 
 
 def thash(text):
     return hashlib.sha1(squash(text).encode("utf-8")).hexdigest()
+
+
+_TROW = re.compile(r"^\s*\|.*\|\s*$")
+_TSEP = re.compile(r"^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
 
 
 def md_from_text(text, img_rel):
@@ -262,7 +307,13 @@ def md_from_text(text, img_rel):
     md = re.sub(r"(?m)^([ \t]*)• ", r"\1- ", md)
     md = re.sub(r"\n+", lambda m: "\n" * (2 * len(m.group(0))), md)
     md = re.sub(r"(?m)^([ \t]*\|.*\|[ \t]*)\n\n(?=[ \t]*\|.*\|[ \t]*$)", r"\1\n", md)     # Tabellenzeilen bleiben zusammen
-    return md + "\n"
+    out, L = [], md.split("\n")
+    for k, l in enumerate(L):
+        out.append(l)
+        if (_TROW.match(l) and (k == 0 or not _TROW.match(L[k - 1])) and k + 1 < len(L) and _TROW.match(L[k + 1])
+                and not (_TSEP.match(L[k + 1]) and "|" in L[k + 1])):
+            out.append("| " + " | ".join(["---"] * len(_cells(l))) + " |")          # Markdown braucht eine Trennzeile unter dem Tabellenkopf
+    return "\n".join(out) + "\n"
 
 
 def text_from_md(md):
@@ -275,6 +326,8 @@ def text_from_md(md):
     md = re.sub(r"(?m)^([ \t]*)[-*+] \[[xX]\] ?", r"\1☑ ", md)         # Markdown-Checkboxen und -Listen -> Zeichen der Haftnotiz
     md = re.sub(r"(?m)^([ \t]*)[-*+] \[ \] ?", r"\1☐ ", md)
     md = re.sub(r"(?m)^([ \t]*)[-*+] (?=\S)", r"\1• ", md)
+    LL = md.split("\n")
+    md = "\n".join(l for k, l in enumerate(LL) if not (k and _TSEP.match(l) and "|" in l and _TROW.match(LL[k - 1]) and not (_TSEP.match(LL[k - 1]) and "|" in LL[k - 1])))   # Tabellen-Trennzeile (z. B. | - | - |) gehört nicht zum Notiztext
     return md.strip("\n")
 
 
@@ -306,10 +359,6 @@ def _inline_html(line):
     return re.sub("\x01(\\d+)\x02", lambda m: codes[int(m.group(1))], h)
 
 
-_TROW = re.compile(r"^\s*\|.*\|\s*$")
-_TSEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
-
-
 def _cells(line):
     s = line.strip()
     if s.startswith("|"):
@@ -326,12 +375,13 @@ def text_to_html(text, fs=15):
     i = 0
     while i < len(lines):
         line = lines[i]
-        if _TROW.match(line) and i + 1 < len(lines) and _TSEP.match(lines[i + 1]) and "|" in lines[i + 1]:
+        if _TROW.match(line) and i + 1 < len(lines) and _TROW.match(lines[i + 1]):
             head = _cells(line)
-            j = i + 2
+            j = i + 1
             body = []
             while j < len(lines) and _TROW.match(lines[j]):
-                body.append(_cells(lines[j]))
+                if not (_TSEP.match(lines[j]) and "|" in lines[j]):          # Trennzeile (---) ist keine Zeile
+                    body.append(_cells(lines[j]))
                 j += 1
             rows = ["<tr>" + "".join("<th>" + _inline_html(c) + "</th>" for c in head) + "</tr>"]
             for r in body:
@@ -389,7 +439,28 @@ def man_store(dav, target, M, etag, touched):
         store(etag2)
 
 
-def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
+ATT_RE = re.compile(r"\]\((?:\./)?\.attachments\.(\d+)/([^)\s]+)\)")      # Bilder, die die Notes-App selbst einfügt (.attachments.<Datei-ID>/<Name>)
+
+
+def pull_attachments(body, d, img_dir):
+    """Bilder aus den Anhangsordnern der Notes-App in den lokalen Bilderordner holen; die Links zeigen danach auf images/<Name>."""
+    def one(m):
+        name = "att%s-%s" % (m.group(1), urllib.parse.unquote(m.group(2)))
+        if img_dir is not None:
+            f = Path(img_dir) / name
+            if not f.exists():
+                try:
+                    Path(img_dir).mkdir(parents=True, exist_ok=True)
+                    f.write_bytes(d.get(".attachments.%s/%s" % (m.group(1), m.group(2) if "%" in m.group(2) else urllib.parse.quote(m.group(2)))))
+                except SyncError as e:
+                    if e.code in ("auth", "network"):
+                        raise
+                    return m.group(0)
+        return "](images/%s)" % urllib.parse.quote(name)
+    return ATT_RE.sub(one, body)
+
+
+def mirror_import(cfg, dav, local, skip, state, img_prefix, res, img_dir=None):
     """Änderungen aus der Notes-App zurück in die Haftnotizen. Ändert `local` an Ort und Stelle (wie eine lokale Bearbeitung, der normale
     Abgleich lädt sie hoch bzw. führt sie bei Konflikten zusammen). Gibt {id: Inhalt} der übernommenen Notizen zurück."""
     out = {}
@@ -435,7 +506,7 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
                 m["fid"] = fid
                 touched.add(nid)
             continue
-        body = d.get(urllib.parse.quote(f)).decode("utf-8", "replace")
+        body = pull_attachments(d.get(urllib.parse.quote(f)).decode("utf-8", "replace"), d, img_dir)
         ext = text_from_md(body)
         cur = n.get("text") or ""
         m_new = dict(m, file=f, etag=etag, fid=fid or m.get("fid") or "")
@@ -459,13 +530,35 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
             if se in sc or sc in se:                           # eine Fassung enthält die andere schon: die längere nehmen, nie doppeln
                 nc = rc if len(se) >= len(sc) else lc
             else:
-                nc = merge_content(rc, lc)
+                nc = merge_content(rc, lc, "Notes App")
             m_new["h"] = ""
         R[nid] = m_new
         touched.add(nid)
         local[nid] = dict(n, text=nc["text"], html=localize(nc["html"], img_prefix))
         out[nid] = nc
         res["stats"]["mirror_in"] = res["stats"].get("mirror_in", 0) + 1
+    fids = {m.get("fid") for m in R.values() if m.get("fid")}
+    for fname, (etag, fid) in sorted(listing.items()):              # neue Dateien aus der Notes-App -> neue Haftnotizen
+        if fname in used or fname.startswith(".") or not fname.lower().endswith((".md", ".txt")) or (fid and fid in fids):
+            continue
+        try:
+            body = pull_attachments(d.get(urllib.parse.quote(fname)).decode("utf-8", "replace"), d, img_dir)
+        except SyncError as e:
+            if e.code in ("auth", "network"):
+                raise
+            continue
+        text = text_from_md(body)
+        if not text.strip():
+            continue
+        nid = _b36(int(time.time() * 1000)) + _b36(int.from_bytes(os.urandom(3), "big"))[:5]
+        nc = {"text": text, "html": text_to_html(text, 15), "color": "#FFF59D", "fs": 15}
+        local[nid] = {"id": nid, "text": nc["text"], "html": localize(nc["html"], img_prefix), "color": nc["color"], "fs": nc["fs"]}
+        res["added"].append(dict(local[nid]))
+        R[nid] = {"file": fname, "h": hashlib.sha1(md_from_text(text, img_rel).encode("utf-8")).hexdigest(), "etag": etag, "th2": thash(text), "fid": fid}
+        used.add(fname)
+        touched.add(nid)
+        out[nid] = nc
+        res["stats"]["mirror_new"] = res["stats"].get("mirror_new", 0) + 1
     if touched:
         man_store(dav, target, R, man_etag, touched)
         M.clear()
@@ -509,8 +602,9 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         taken = {m.get("file") for k, m in M.items() if k not in contents and m.get("file")}
         for nid in sorted(contents):
             title = mirror_title(contents[nid])
-            cands = [title + ".md", "%s (%s).md" % (title, nid[:6])]
             cur = M.get(nid, {}).get("file")
+            ext = ".txt" if cur and cur.lower().endswith(".txt") else ".md"      # in der Notes-App als .txt angelegt: Endung beibehalten
+            cands = [title + ext, "%s (%s)%s" % (title, nid[:6], ext)]
             name = cur if cur in cands and cur not in taken else next((c for c in cands if c not in taken), cands[1])
             taken.add(name)
             want[nid] = name
@@ -729,7 +823,7 @@ def sync(payload, data_dir, img_dir):
         imported = {}
         if cfg.get("notesApp"):                         # Änderungen aus der Notes-App zuerst übernehmen (wie eine lokale Bearbeitung)
             try:
-                imported = mirror_import(cfg, dav, local, skip, state, img_prefix, res)
+                imported = mirror_import(cfg, dav, local, skip, state, img_prefix, res, img_dir)
             except SyncError as e:
                 res["mirror_error"] = e.code
                 _mirror_log(e)

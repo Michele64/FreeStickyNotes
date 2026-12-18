@@ -188,6 +188,56 @@ function looksHtml(s) {
 }
 
 // Qt-HTML für die Speicherung: ohne fest eingebaute Schrift, ohne <meta>, Nicht-ASCII als &#…; (kodierungssicher)
+// Zeilen der Form |a|b| (zwei oder mehr hintereinander) im Editor-HTML in eine Tabelle umwandeln; null = nichts zu tun
+function tablesToHtml(html) {
+    var re = /<p\b[^>]*>([\s\S]*?)<\/p>/gi, m, blocks = [];
+    while ((m = re.exec(html)) !== null) {
+        var plain = m[1].replace(/<[^>]+>/g, "").replace(/&nbsp;|&#160;/g, " ").trim();
+        blocks.push({ start: m.index, end: m.index + m[0].length, inner: m[1], row: /^\|.*\|$/.test(plain),
+                      sep: /^[\s|:\-]+$/.test(plain) && plain.indexOf("-") >= 0 });
+    }
+    var out = "", last = 0, changed = false, i = 0;
+    while (i < blocks.length) {
+        if (!blocks[i].row) { ++i; continue; }
+        var j = i;
+        while (j + 1 < blocks.length && blocks[j + 1].row && /^\s*$/.test(html.substring(blocks[j].end, blocks[j + 1].start))) ++j;
+        if (j > i) {
+            var rows = [], first = true;
+            for (var k = i; k <= j; ++k) {
+                if (blocks[k].sep) continue;
+                var parts = blocks[k].inner.split("|");
+                parts = parts.slice(1, parts.length - 1);
+                var tag = first ? "th" : "td";
+                rows.push("<tr>" + parts.map(function (c) { return "<" + tag + ">" + c.trim() + "</" + tag + ">"; }).join("") + "</tr>");
+                first = false;
+            }
+            out += html.substring(last, blocks[i].start) + '<table border="1" cellspacing="0" cellpadding="4">' + rows.join("") + "</table>";
+            last = blocks[j].end;
+            changed = true;
+        }
+        i = j + 1;
+    }
+    return changed ? out + html.substring(last) : null;
+}
+
+// Tabellen im Editor-HTML wieder in |a|b|-Textzeilen verwandeln (zum Bearbeiten: Zeilen/Spalten ergänzen oder löschen); null = keine Tabelle
+function tablesToText(html) {
+    var changed = false;
+    var out = String(html).replace(/<table\b[\s\S]*?<\/table>/gi, function (t) {
+        var rows = t.match(/<tr\b[\s\S]*?<\/tr>/gi) || [], ps = [];
+        rows.forEach(function (r) {
+            var cells = (r.match(/<t[dh]\b[\s\S]*?<\/t[dh]>/gi) || []).map(function (c) {
+                return c.replace(/^<t[dh]\b[^>]*>/i, "").replace(/<\/t[dh]>$/i, "").replace(/<\/?p\b[^>]*>/gi, "").trim();
+            });
+            if (cells.length)
+                ps.push("<p>|" + cells.join("|") + "|</p>");
+        });
+        changed = true;
+        return ps.join("\n");
+    });
+    return changed ? out : null;
+}
+
 function cleanHtml(html) {
     var h = String(html).replace(/<body style="[^"]*">/i, "<body>").replace(/<meta\b[^>]*>/gi, "");
     return h.replace(/[^\x00-\x7f]/gu, function (c) { return "&#" + c.codePointAt(0) + ";"; });
@@ -260,7 +310,7 @@ function htmlToPlain(html, fs) {
         if (it) return "*" + t + "*";
         return t;
     });
-    h = h.replace(/<table\b[\s\S]*?<\/table>/gi, function (t) {      // Tabelle -> Markdown-Tabelle (erste Zeile = Kopf)
+    h = h.replace(/<table\b[\s\S]*?<\/table>/gi, function (t) {      // Tabelle -> Zeilen | a | b | (Trennzeile ergänzt der Abgleich beim Schreiben der .md)
         var rows = t.match(/<tr\b[\s\S]*?<\/tr>/gi) || [], lines = [];
         for (var r = 0; r < rows.length; ++r) {
             var cells = (rows[r].match(/<t[dh]\b[\s\S]*?<\/t[dh]>/gi) || []).map(function (c) {
@@ -268,7 +318,6 @@ function htmlToPlain(html, fs) {
             });
             if (cells.length === 0) continue;
             lines.push("| " + cells.join(" | ") + " |");
-            if (lines.length === 1) lines.push("| " + cells.map(function () { return "---"; }).join(" | ") + " |");
         }
         return lines.join("\n") + "\n";
     });

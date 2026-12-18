@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.36)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.38.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -205,6 +205,10 @@ Window {
         if (pos < 1)
             return;
         var prev = lineAt(pos - 1);
+        if (prev.text.trim() === "" && prev.start > 0 && lineAt(prev.start - 1).text.trim().charAt(0) === "|") {
+            dlg.convertTables();
+            return;
+        }
         var og = /^(\d+)\. (.*)$/.exec(prev.text.replace(/[​]/g, ""));
         if (og) {
             if (og[2].trim() === "")
@@ -489,6 +493,33 @@ Window {
         fitTimer.restart();
     }
 
+    // |a|b|-Zeilen in eine Tabelle umwandeln (beim Verlassen des Editors und nach einer Leerzeile unter den Zeilen)
+    function convertTables() {
+        var h = MD.tablesToHtml(editor.text);
+        if (h === null)
+            return;
+        var pos = editor.cursorPosition;
+        fmtBusy = true;
+        editor.text = MD.fixHtml(h);
+        fmtBusy = false;
+        editor.cursorPosition = Math.min(pos, editor.length);
+        syncNote();
+        fitTimer.restart();
+    }
+
+    // Tabellen als |a|b|-Zeilen zeigen, damit Zeilen/Spalten ergänzt oder gelöscht werden können (werden beim Verlassen wieder zur Tabelle)
+    function tablesAsText() {
+        var h = MD.tablesToText(editor.text);
+        if (h === null)
+            return;
+        fmtBusy = true;
+        editor.text = MD.fixHtml(h);
+        fmtBusy = false;
+        syncNote();
+        fitTimer.restart();
+        editor.forceActiveFocus();
+    }
+
     // Notiz speichern: HTML + Klartext-Spiegel (Titel, Export)
     function syncNote() {
         var html = MD.cleanHtml(editor.text);
@@ -609,6 +640,11 @@ Window {
     // Bild immer in eigener Zeile: steht es hinter Text in derselben Zeile (Absatz), lässt sich der letzte Buchstabe davor nicht mehr
     // markieren (Qt zählt ihn beim Zeilenumbruch vor dem Bild nicht mit). Daher Zeilenumbruch davor, Absatzende dahinter.
     function insertImage(name) {
+        if (syncFlag && controller.notesAppOn) {      // Notes-App-Abgleich kann keine Bilder: Bild wieder verwerfen
+            runCmd("rm -f -- " + shq(imgDirPath + "/" + name), function () {});
+            showToast(T.i18n("Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first."));
+            return;
+        }
         var pos = editor.cursorPosition;
         var prev = pos > 0 ? editor.getText(pos - 1, pos) : "\n";
         var lead = (prev === "\n" || prev === "\u2028" || prev === "\u2029") ? "" : "<br>";
@@ -1689,7 +1725,12 @@ Window {
                         }
                     }
                 }
-                onActiveFocusChanged: if (activeFocus) ctx.visible = false
+                onActiveFocusChanged: {
+                    if (activeFocus)
+                        ctx.visible = false;
+                    else if (ready)
+                        dlg.convertTables();
+                }
             }
         }
 
@@ -1952,6 +1993,8 @@ Window {
                 a.push({ text: T.i18n("Copy"), enabled: ta.selectedText.length > 0, run: function () { ta.copy(); } });
                 a.push({ text: T.i18n("Paste"), run: function () { dlg.pasteSmart(true); } });
                 a.push({ text: T.i18n("Select all"), run: function () { ta.selectAll(); } });
+                if (/<table\b/i.test(ta.text))
+                    a.push({ text: T.i18n("Edit tables as text"), run: function () { dlg.tablesAsText(); } });
                 a.push({ text: T.i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
                 a.push({ sep: true });
                 a.push({ fmt: true });

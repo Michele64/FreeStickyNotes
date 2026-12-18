@@ -1,7 +1,7 @@
-# Free Sticky Notes ja translation, version 1.37.36
+# Free Sticky Notes ja translation, version 1.38.2
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.36\n"
+"Project-Id-Version: org.chesi.freenotes 1.38.2\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -67,6 +67,12 @@ msgstr "文字を大きく"
 
 msgid "Numbered list"
 msgstr "番号付きリスト"
+
+msgid "Edit tables as text"
+msgstr "表をテキストとして編集"
+
+msgid "Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first."
+msgstr "Notes アプリと同期中は、同期されたノートに画像を入れられません。先にこのノートの同期をオフにしてください。"
 
 msgid "Font"
 msgstr "フォント"

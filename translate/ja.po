@@ -1,7 +1,7 @@
-# Free Sticky Notes ja translation, version 1.37.29
+# Free Sticky Notes ja translation, version 1.37.32
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.29\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.32\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,33 @@ msgstr "すべて選択"
 
 msgid "Transparency:"
 msgstr "透明度:"
+
+msgid "Bold"
+msgstr "太字"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "Heading"
+msgstr "見出し"
+
+msgid "Bulleted list"
+msgstr "箇条書き"
+
+msgid "Checkbox"
+msgstr "チェックボックス"
+
+msgid "Strikethrough"
+msgstr "取り消し線"
+
+msgid "Smaller font"
+msgstr "文字を小さく"
+
+msgid "Larger font"
+msgstr "文字を大きく"
+
+msgid "Numbered list"
+msgstr "番号付きリスト"
 
 msgid "Font"
 msgstr "フォント"

@@ -1,7 +1,7 @@
-# Free Sticky Notes da translation, version 1.37.29
+# Free Sticky Notes da translation, version 1.37.32
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.29\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.32\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,33 @@ msgstr "Markér alt"
 
 msgid "Transparency:"
 msgstr "Gennemsigtighed:"
+
+msgid "Bold"
+msgstr "Fed"
+
+msgid "Italic"
+msgstr "Kursiv"
+
+msgid "Heading"
+msgstr "Overskrift"
+
+msgid "Bulleted list"
+msgstr "Punktliste"
+
+msgid "Checkbox"
+msgstr "Afkrydsningsfelt"
+
+msgid "Strikethrough"
+msgstr "Gennemstreget"
+
+msgid "Smaller font"
+msgstr "Mindre skrift"
+
+msgid "Larger font"
+msgstr "Større skrift"
+
+msgid "Numbered list"
+msgstr "Nummereret liste"
 
 msgid "Font"
 msgstr "Skrift"

@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.29)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.32)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -200,6 +200,14 @@ PlasmaCore.Dialog {
         if (pos < 1)
             return;
         var prev = lineAt(pos - 1);
+        var og = /^(\d+)\. (.*)$/.exec(prev.text.replace(/[​]/g, ""));
+        if (og) {
+            if (og[2].trim() === "")
+                replaceRange(prev.start, prev.end, "");       // leere Nummernzeile beendet die Liste
+            else
+                insertHtml(pos, (parseInt(og[1]) + 1) + ". ");
+            return;
+        }
         var g = /^([•☐☑]) ?/.exec(prev.text);
         if (g) {
             if (prev.text.replace(/[​]/g, "").trim() === g[1]) {
@@ -231,13 +239,14 @@ PlasmaCore.Dialog {
             showToast(i18n("Select text only (no images)."));
             return;
         }
-        var bold = marker === "**";
-        var on = hasFmt(bold ? /font-weight:\s*(600|700)/ : /font-style:\s*italic/);
-        var tag = bold ? "b" : "i";
+        var bold = marker === "**", strike = marker === "~~";
+        var on = hasFmt(strike ? /line-through/ : (bold ? /font-weight:\s*(600|700)/ : /font-style:\s*italic/));
+        var tag = strike ? "s" : (bold ? "b" : "i");
         var inner = MD.escHtml(sel);
         var html;
         if (on) {
-            html = bold ? '<span style="font-weight:400">' + inner + "</span>" : '<span style="font-style:normal">' + inner + "</span>";
+            html = strike ? '<span style="text-decoration:none">' + inner + "</span>"
+                          : (bold ? '<span style="font-weight:400">' + inner + "</span>" : '<span style="font-style:normal">' + inner + "</span>");
         } else {
             html = "<" + tag + ">" + inner + "</" + tag + ">";
         }
@@ -251,7 +260,22 @@ PlasmaCore.Dialog {
         var ln = lineAt(pos);
         var t = ln.text.replace(/​/g, "");
         var glyph = /^[•☐☑] /.exec(t);
-        if (kind === "ul" || kind === "chk") {
+        if (kind === "ol") {
+            var num = /^\d+\. /.exec(t);
+            if (num) {
+                replaceRange(ln.start, ln.start + num[0].length, "");
+            } else {
+                var n = 1;
+                if (ln.start > 0) {
+                    var pv = lineAt(ln.start - 1), pm = /^(\d+)\. /.exec(pv.text.replace(/​/g, ""));
+                    if (pm) n = parseInt(pm[1]) + 1;
+                }
+                if (glyph)
+                    replaceRange(ln.start, ln.start + 2, n + ". ");
+                else
+                    insertHtml(ln.start, n + ". ");
+            }
+        } else if (kind === "ul" || kind === "chk") {
             var want = kind === "ul" ? "• " : "☐ ";
             if (glyph) {
                 var cur = glyph[0];
@@ -463,7 +487,7 @@ PlasmaCore.Dialog {
     // Notiz speichern: HTML + Klartext-Spiegel (Titel, Export)
     function syncNote() {
         var html = MD.cleanHtml(editor.text);
-        var plain = MD.htmlToPlain(html);
+        var plain = MD.htmlToPlain(html, dlg.fontSize);
         dlg.titleLine = MD.titleLine(plain);
         dlg.updateImgRefs(plain);
         if (editor.ready)
@@ -2028,6 +2052,9 @@ PlasmaCore.Dialog {
                                         id: szArea
                                         anchors.fill: parent
                                         hoverEnabled: true
+                                        QQC2.ToolTip.visible: containsMouse
+                                        QQC2.ToolTip.delay: 400
+                                        QQC2.ToolTip.text: parent.parent.modelData < 0 ? i18n("Smaller font") : i18n("Larger font")
                                         onClicked: {
                                             var d = parent.parent.modelData;
                                             dlg.controller.updateNote(dlg.noteIndex, { fontSize: Math.max(8, Math.min(48, dlg.fontSize + d)) });
@@ -2045,7 +2072,7 @@ PlasmaCore.Dialog {
                         }
                     }
 
-                    // Formatierung: Fett, Kursiv, Überschrift, Liste, Checkbox, Bild aus Zwischenablage
+                    // Formatierung: Fett, Kursiv, Überschrift, Liste, Checkbox, Durchgestrichen
                     Row {
                         visible: !!modelData.fmt
                         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
@@ -2056,12 +2083,13 @@ PlasmaCore.Dialog {
                                 { label: "I", tip: "italic" },
                                 { label: "H", tip: "head" },
                                 { label: "•", tip: "ul" },
+                                { label: "1.", tip: "ol" },
                                 { label: "☐", tip: "chk" },
-                                { label: "🖼", tip: "img" }
+                                { label: "S", tip: "strike" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
-                                width: 26
+                                width: 23
                                 height: 22
                                 radius: 3
                                 color: fmtArea.containsMouse ? "#DCEBFA" : "#EFEFEF"
@@ -2073,20 +2101,27 @@ PlasmaCore.Dialog {
                                     font.pixelSize: 13
                                     font.bold: modelData.tip === "bold"
                                     font.italic: modelData.tip === "italic"
+                                    font.strikeout: modelData.tip === "strike"
                                     color: dlg.textColor
                                 }
                                 MouseArea {
                                     id: fmtArea
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    QQC2.ToolTip.visible: containsMouse
+                                    QQC2.ToolTip.delay: 400
+                                    QQC2.ToolTip.text: modelData.tip === "bold" ? i18n("Bold") : modelData.tip === "italic" ? i18n("Italic")
+                                        : modelData.tip === "head" ? i18n("Heading") : modelData.tip === "ul" ? i18n("Bulleted list") : modelData.tip === "ol" ? i18n("Numbered list")
+                                        : modelData.tip === "chk" ? i18n("Checkbox") : i18n("Strikethrough")
                                     onClicked: {
                                         ctx.visible = false;
                                         if (modelData.tip === "bold") dlg.fmtWrap("**");
                                         else if (modelData.tip === "italic") dlg.fmtWrap("*");
                                         else if (modelData.tip === "head") dlg.fmtLine("h");
                                         else if (modelData.tip === "ul") dlg.fmtLine("ul");
+                                        else if (modelData.tip === "ol") dlg.fmtLine("ol");
                                         else if (modelData.tip === "chk") dlg.fmtLine("chk");
-                                        else dlg.pasteSmart(false);
+                                        else dlg.fmtWrap("~~");
                                     }
                                 }
                             }

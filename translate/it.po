@@ -1,7 +1,7 @@
-# Free Sticky Notes it translation, version 1.37.29
+# Free Sticky Notes it translation, version 1.37.32
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.29\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.32\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,33 @@ msgstr "Seleziona tutto"
 
 msgid "Transparency:"
 msgstr "Trasparenza:"
+
+msgid "Bold"
+msgstr "Grassetto"
+
+msgid "Italic"
+msgstr "Corsivo"
+
+msgid "Heading"
+msgstr "Titolo"
+
+msgid "Bulleted list"
+msgstr "Elenco puntato"
+
+msgid "Checkbox"
+msgstr "Casella di controllo"
+
+msgid "Strikethrough"
+msgstr "Barrato"
+
+msgid "Smaller font"
+msgstr "Carattere più piccolo"
+
+msgid "Larger font"
+msgstr "Carattere più grande"
+
+msgid "Numbered list"
+msgstr "Elenco numerato"
 
 msgid "Font"
 msgstr "Carattere"

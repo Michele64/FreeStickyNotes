@@ -229,7 +229,8 @@ function fixHtml(html) {
 }
 
 // Qt-HTML (aus dem Editor) -> Klartext-Spiegel: Zeilen, **fett**, *kursiv*, [Text](URL), ![](img:NAME)
-function htmlToPlain(html) {
+function htmlToPlain(html, fs) {
+    fs = fs || 0;
     var h = String(html);
     var b = h.indexOf("<body");
     if (b >= 0) h = h.substring(h.indexOf(">", b) + 1);
@@ -243,9 +244,17 @@ function htmlToPlain(html) {
     h = h.replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, function (m, href, inner) {
         return "[" + inner.replace(/<[^>]+>/g, "") + "](" + href + ")";
     });
-    h = h.replace(/<span style="([^"]*)">([^<]*)<\/span>/gi, function (m, st, t) {
+    h = h.replace(/<span style="([^"]*)">([^<]*)<\/span>/gi, function (m, st, t, off, whole) {
         if (t === "") return "";
-        var bold = /font-weight:\s*(600|700)/.test(st), it = /font-style:\s*italic/.test(st);
+        var bold = /font-weight:\s*(600|700|bold)/.test(st), it = /font-style:\s*italic/.test(st);
+        var strike = /text-decoration:[^;]*line-through/.test(st), code = /font-family:[^;]*(monospace|courier|mono)/i.test(st);
+        var px = /font-size:\s*(\d+)px/.exec(st);
+        if (bold && px && fs > 0 && parseInt(px[1]) >= fs * 1.1 && /<(p|div|h\d)\b[^>]*>\s*$/i.test(whole.substring(0, off))) {
+            var r = parseInt(px[1]) / fs;                    // Überschrift (ganze Zeile fett und größer) -> # / ## / ###
+            return (r >= 1.4 ? "# " : (r >= 1.22 ? "## " : "### ")) + t;
+        }
+        if (code) t = "`" + t + "`";
+        if (strike) t = "~~" + t + "~~";
         if (bold && it) return "***" + t + "***";
         if (bold) return "**" + t + "**";
         if (it) return "*" + t + "*";

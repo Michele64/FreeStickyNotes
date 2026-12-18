@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.37.29
+# Free Sticky Notes nl translation, version 1.37.32
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.29\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.32\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,33 @@ msgstr "Alles selecteren"
 
 msgid "Transparency:"
 msgstr "Transparantie:"
+
+msgid "Bold"
+msgstr "Vet"
+
+msgid "Italic"
+msgstr "Cursief"
+
+msgid "Heading"
+msgstr "Kop"
+
+msgid "Bulleted list"
+msgstr "Opsommingslijst"
+
+msgid "Checkbox"
+msgstr "Selectievakje"
+
+msgid "Strikethrough"
+msgstr "Doorgehaald"
+
+msgid "Smaller font"
+msgstr "Kleiner lettertype"
+
+msgid "Larger font"
+msgstr "Groter lettertype"
+
+msgid "Numbered list"
+msgstr "Genummerde lijst"
 
 msgid "Font"
 msgstr "Lettertype"

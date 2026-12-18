@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.29
+**Version:** 1.37.32
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,9 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.32** – Menü: Schaltfläche „Nummerierte Liste“ (1. 2. 3.; Enter setzt die Nummerierung fort, leere Zeile beendet sie). Qt-App: gleiche Änderung.
+- **1.37.31** – Menü: Tooltips für die Formatierungs-Schaltflächen (Fett, Kursiv, Überschrift, Aufzählung, Checkbox, Durchgestrichen) und die Schriftgrößen-Schaltflächen; die Bild-Schaltfläche (Einfügen weiter über „Einfügen“ bzw. Strg+V) ist durch „Durchgestrichen“ (`~~`) ersetzt. Qt-App: gleiche Änderung.
+- **1.37.30** – Markdown-Formatierungen vollständig abgeglichen (Notes-App/LibreOffice ↔ Haftnotiz): `**fett**`, `*kursiv*`, `~~durchgestrichen~~`, `` `Code` ``, `__fett__`/`_kursiv_`, Überschriften `#`/`##`/`###` (jetzt auch in der Gegenrichtung: in der Haftnotiz erzeugte Überschriften stehen in der Datei als `#`), Listen und Checkboxen mit Einrückung, Links, Bilder. Zitate (`>`), Trennlinien, Tabellen und Codeblöcke bleiben als Text unverändert erhalten. Qt-App: gleiche Änderung.
 - **1.37.29** – Notes-App-Spiegel: Checkboxen (`- [ ]`/`- [x]` ↔ ☐/☑), Listen (`- ` ↔ •) und Überschriften (`#`/`##`/`###` aus Notes-App/LibreOffice werden in der Haftnotiz als Überschrift dargestellt) werden beim Einlesen umgesetzt; Dateien mit Listen/Überschriften werden nicht mehr nur wegen ihrer Formatierung neu geschrieben. Hinweis: in der Haftnotiz erzeugte Überschriften landen als `**fett**` in der Datei. Qt-App: gleiche Änderung.
 - **1.37.29** – Französisch: „Schrift“ jetzt „Écriture“ statt „Police“. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.28** – Sync-Wolke pulsiert deutlicher (stärkeres Ausblenden und leichtes Mitwachsen); Klick löst „Jetzt synchronisieren“ aus (statt Einstellungen zu öffnen); Tooltip „Neue Notiz“ am „+“. Qt-App: gleiche Änderungen.

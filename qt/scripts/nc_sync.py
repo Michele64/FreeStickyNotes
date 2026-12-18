@@ -255,9 +255,9 @@ def md_from_text(text, img_rel):
     Bild-Platzhalter werden als relativer Link geschrieben."""
     md = IMGREF_RE.sub(lambda m: "](" + img_rel + urllib.parse.quote(m.group(1)) + ")", text or "")
     md = md.replace("\r\n", "\n").strip("\n")
-    md = re.sub(r"(?m)^☐ ", "- [ ] ", md)                  # Checkboxen und Listen der Haftnotiz -> Markdown
-    md = re.sub(r"(?m)^☑ ", "- [x] ", md)
-    md = re.sub(r"(?m)^• ", "- ", md)
+    md = re.sub(r"(?m)^([ \t]*)☐ ", r"\1- [ ] ", md)                  # Checkboxen und Listen der Haftnotiz -> Markdown
+    md = re.sub(r"(?m)^([ \t]*)☑ ", r"\1- [x] ", md)
+    md = re.sub(r"(?m)^([ \t]*)• ", r"\1- ", md)
     md = re.sub(r"\n+", lambda m: "\n" * (2 * len(m.group(0))), md)
     return md + "\n"
 
@@ -269,9 +269,9 @@ def text_from_md(md):
     md = re.sub(r"\\([\\`*_#\[\]<>~|])", r"\1", md)   # LibreOffice maskiert Sonderzeichen (\#, \*, \_ ...)
     md = RELIMG_RE.sub(lambda m: "](img:" + urllib.parse.unquote(m.group(1)) + ")", md)
     md = re.sub(r"\n{2,}", lambda m: "\n" * (len(m.group(0)) // 2), md)
-    md = re.sub(r"(?m)^(\s*)[-*+] \[[xX]\] ?", "☑ ", md)         # Markdown-Checkboxen und -Listen -> Zeichen der Haftnotiz
-    md = re.sub(r"(?m)^(\s*)[-*+] \[ \] ?", "☐ ", md)
-    md = re.sub(r"(?m)^(\s*)[-*+] (?=\S)", "• ", md)
+    md = re.sub(r"(?m)^([ \t]*)[-*+] \[[xX]\] ?", r"\1☑ ", md)         # Markdown-Checkboxen und -Listen -> Zeichen der Haftnotiz
+    md = re.sub(r"(?m)^([ \t]*)[-*+] \[ \] ?", r"\1☐ ", md)
+    md = re.sub(r"(?m)^([ \t]*)[-*+] (?=\S)", r"\1• ", md)
     return md.strip("\n")
 
 
@@ -292,10 +292,15 @@ def _inline_html(line):
     h = re.sub(r"!\[[^\]\n]*\]\(img:([^)\s]+)\)", lambda m: '<img src="' + TOKEN + m.group(1).replace('"', "%22") + '" />', h)
     h = re.sub(r"!\[[^\]\n]*\]\(([^)\s]+)\)", lambda m: '<img src="' + m.group(1).replace('"', "%22") + '" />', h)
     h = re.sub(r"\[([^\]\n]+)\]\(([^)\s]+)\)", lambda m: '<a href="' + m.group(2).replace('"', "%22") + '">' + m.group(1) + "</a>", h)
+    codes = []
+    h = re.sub(r"`([^`\n]+)`", lambda m: (codes.append('<span style=" font-family:monospace;">' + m.group(1) + "</span>") or "\x01%d\x02" % (len(codes) - 1)), h)
+    h = re.sub(r"~~(\S(?:[^~]*\S)?)~~", r'<span style=" text-decoration: line-through;">\1</span>', h)
+    h = re.sub(r"(?<![\w_])__(\S(?:[^_]*\S)?)__(?![\w_])", r"**\1**", h)
+    h = re.sub(r"(?<![\w_])_(\S(?:[^_]*\S)?)_(?![\w_])", r"*\1*", h)
     h = re.sub(r"\*\*\*(\S(?:[^*]*\S)?)\*\*\*", r'<span style=" font-weight:700; font-style:italic;">\1</span>', h)
     h = re.sub(r"\*\*(\S(?:[^*]*\S)?)\*\*", r'<span style=" font-weight:700;">\1</span>', h)
     h = re.sub(r"(?<![*\w])\*(\S(?:[^*]*\S)?)\*(?![*\w])", r'<span style=" font-style:italic;">\1</span>', h)
-    return h
+    return re.sub("\x01(\\d+)\x02", lambda m: codes[int(m.group(1))], h)
 
 
 def text_to_html(text, fs=15):

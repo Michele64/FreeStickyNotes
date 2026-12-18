@@ -261,6 +261,7 @@ def md_from_text(text, img_rel):
     md = re.sub(r"(?m)^([ \t]*)☑ ", r"\1- [x] ", md)
     md = re.sub(r"(?m)^([ \t]*)• ", r"\1- ", md)
     md = re.sub(r"\n+", lambda m: "\n" * (2 * len(m.group(0))), md)
+    md = re.sub(r"(?m)^([ \t]*\|.*\|[ \t]*)\n\n(?=[ \t]*\|.*\|[ \t]*$)", r"\1\n", md)     # Tabellenzeilen bleiben zusammen
     return md + "\n"
 
 
@@ -268,7 +269,7 @@ def text_from_md(md):
     """Inhalt der .md-Datei -> Notiztext (Umkehrung von md_from_text; einfache Umbrueche aus aelteren Dateien bleiben erhalten)."""
     md = (md or "").replace("\r\n", "\n").replace("\r", "\n")
     md = "\n".join(l.rstrip() for l in md.split("\n"))
-    md = re.sub(r"\\([\\`*_#\[\]<>~|])", r"\1", md)   # LibreOffice maskiert Sonderzeichen (\#, \*, \_ ...)
+    md = re.sub(r"\\([\\`*_#\[\]<>~])", r"\1", md)   # LibreOffice maskiert Sonderzeichen (\#, \*, \_ ...)
     md = RELIMG_RE.sub(lambda m: "](img:" + urllib.parse.unquote(m.group(1)) + ")", md)
     md = re.sub(r"\n{2,}", lambda m: "\n" * (len(m.group(0)) // 2), md)
     md = re.sub(r"(?m)^([ \t]*)[-*+] \[[xX]\] ?", r"\1☑ ", md)         # Markdown-Checkboxen und -Listen -> Zeichen der Haftnotiz
@@ -283,7 +284,7 @@ def md_ok(body):
     for i, l in enumerate(L):
         if l.strip() and l.endswith("  "):
             return False
-        if i and l.strip() and L[i - 1].strip() and not re.match(r"\s*(?:[-*+]|\d+[.)])\s", l):
+        if i and l.strip() and L[i - 1].strip() and not re.match(r"\s*(?:[-*+]|\d+[.)])\s|\s*\|", l):
             return False
     return True
 
@@ -305,10 +306,41 @@ def _inline_html(line):
     return re.sub("\x01(\\d+)\x02", lambda m: codes[int(m.group(1))], h)
 
 
+_TROW = re.compile(r"^\s*\|.*\|\s*$")
+_TSEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
+
+
+def _cells(line):
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"):
+        s = s[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", s)]
+
+
 def text_to_html(text, fs=15):
-    """Notiztext -> HTML-Fassung der Notiz (Bilder in der Platzhalter-Form wie auf dem Server; # Überschriften wie in der Haftnotiz)."""
+    """Notiztext -> HTML-Fassung der Notiz (Bilder in der Platzhalter-Form wie auf dem Server; # Überschriften und | Tabellen wie in der Haftnotiz)."""
     paras = []
-    for line in (text or "").split("\n"):
+    lines = (text or "").split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if _TROW.match(line) and i + 1 < len(lines) and _TSEP.match(lines[i + 1]) and "|" in lines[i + 1]:
+            head = _cells(line)
+            j = i + 2
+            body = []
+            while j < len(lines) and _TROW.match(lines[j]):
+                body.append(_cells(lines[j]))
+                j += 1
+            rows = ["<tr>" + "".join("<th>" + _inline_html(c) + "</th>" for c in head) + "</tr>"]
+            for r in body:
+                r = (r + [""] * len(head))[:len(head)]
+                rows.append("<tr>" + "".join("<td>" + _inline_html(c) + "</td>" for c in r) + "</tr>")
+            paras.append('<table border="1" cellspacing="0" cellpadding="4">' + "".join(rows) + "</table>")
+            i = j
+            continue
+        i += 1
         hm = re.match(r"(#{1,6})\s+(.*\S)\s*$", line)
         if hm:
             sc = (1.5, 1.3, 1.15, 1.15, 1.15, 1.15)[len(hm.group(1)) - 1]

@@ -1,7 +1,7 @@
-# Free Sticky Notes es translation, version 1.37.35
+# Free Sticky Notes es translation, version 1.37.36
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.35\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.36\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

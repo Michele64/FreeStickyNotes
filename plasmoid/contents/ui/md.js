@@ -260,6 +260,18 @@ function htmlToPlain(html, fs) {
         if (it) return "*" + t + "*";
         return t;
     });
+    h = h.replace(/<table\b[\s\S]*?<\/table>/gi, function (t) {      // Tabelle -> Markdown-Tabelle (erste Zeile = Kopf)
+        var rows = t.match(/<tr\b[\s\S]*?<\/tr>/gi) || [], lines = [];
+        for (var r = 0; r < rows.length; ++r) {
+            var cells = (rows[r].match(/<t[dh]\b[\s\S]*?<\/t[dh]>/gi) || []).map(function (c) {
+                return c.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().replace(/\|/g, "\\|");
+            });
+            if (cells.length === 0) continue;
+            lines.push("| " + cells.join(" | ") + " |");
+            if (lines.length === 1) lines.push("| " + cells.map(function () { return "---"; }).join(" | ") + " |");
+        }
+        return lines.join("\n") + "\n";
+    });
     h = h.replace(/<\/(p|div|h\d|li)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "");
     h = h.replace(/&#(\d+);/g, function (m, n) { return String.fromCodePoint(parseInt(n)); });
     h = h.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");

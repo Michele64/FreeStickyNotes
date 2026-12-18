@@ -76,6 +76,8 @@ class Dav:
                 return e.code, e.headers, body
             if e.code == 401:
                 raise SyncError("auth")
+            if e.code == 423:
+                raise SyncError("locked", "HTTP 423 bei %s %s" % (method, urllib.parse.unquote(rel or "/")))
             if e.code == 403:
                 raise SyncError("server", "HTTP 403 bei %s %s" % (method, urllib.parse.unquote(rel or "/")))
             raise SyncError("http", "HTTP %d bei %s %s" % (e.code, method, urllib.parse.unquote(rel or "/"))) if e.code != 412 else SyncError("precondition")
@@ -529,13 +531,20 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         M.clear()
         M.update(R)
         want, ops = plan(M)
+        locked = 0
         for op, nid in ops:
             m = M.get(nid)
             old = m.get("file") if m else None
             untouched = ours(m, old)                                    # Datei noch so, wie wir sie geschrieben haben
             if op == "del":
                 if untouched:
-                    d.delete(urllib.parse.quote(old))
+                    try:
+                        d.delete(urllib.parse.quote(old))
+                    except SyncError as e:
+                        if e.code != "locked":
+                            raise
+                        locked += 1
+                        continue
                 M.pop(nid, None)
                 touched.add(nid)
                 continue
@@ -559,9 +568,16 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                         M[nid] = {"file": name, "h": h, "etag": same, "th2": thash(contents[nid]), "fid": full[name][1]}
                         touched.add(nid)
                     continue
-            etag = d.put(urllib.parse.quote(name), md.encode("utf-8"), listing[name] if (m and old == name and name in listing) else None)
-            if untouched and old != name:
-                d.delete(urllib.parse.quote(old))                       # umbenannt (Titel geändert)
+            try:
+                etag = d.put(urllib.parse.quote(name), md.encode("utf-8"), listing[name] if (m and old == name and name in listing) else None)
+                if untouched and old != name:
+                    d.delete(urllib.parse.quote(old))                   # umbenannt (Titel geändert)
+            except SyncError as e:
+                if e.code != "locked":
+                    raise
+                locked += 1                                             # Datei gesperrt (z. B. in LibreOffice offen): übergehen, beim nächsten Abgleich erneut
+                _mirror_log(e)
+                continue
             M[nid] = {"file": name, "h": h, "etag": etag, "th2": thash(contents[nid]), "fid": (m or {}).get("fid", "") if old == name else ""}
             touched.add(nid)
             res["stats"]["mirror"] = res["stats"].get("mirror", 0) + 1
@@ -573,6 +589,9 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
                     m["fid"] = full2[f][1]
                     touched.add(nid)
         man_store(dav, target, M, man_etag, touched)
+        if locked:
+            res["mirror_error"] = "locked"
+            res["stats"]["mirror_locked"] = locked
         state["mirror_shared"] = 1                    # gemeinsamer Stand ist angelegt (einmaliger Abgleich mit dem Server, danach nur bei Änderungen)
     except SyncError as e:
         res["mirror_error"] = e.code
@@ -767,7 +786,9 @@ def sync(payload, data_dir, img_dir):
             res["stats"]["mirror_on"] = 1
             alive = (set(remote) | {k for k in local if k not in skip}) - set(res["removed"]) - deleted_local
             mirror_notes(cfg, dav, cur, alive, state, res)
-            if state.get("mirror_dir"):
+            if res.get("mirror_error") == "locked":
+                state["mtree"] = ""                       # gesperrte Datei: beim nächsten Probe-Durchgang (~20 s) erneut versuchen
+            elif state.get("mirror_dir"):
                 try:
                     state["mtree"] = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), state["mirror_dir"]).folder_etag("")
                 except SyncError:

@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.37.33
+**Version:** 1.37.35
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.37.35** – Gesperrte Datei im Notes-App-Spiegel wird nach ca. 20 s automatisch erneut versucht (statt erst beim nächsten Vollabgleich). Qt-App: gleiche Änderung.
+- **1.37.34** – Notes-App-Spiegel: Von Nextcloud gesperrte Dateien (HTTP 423, z. B. in LibreOffice geöffnet oder hängende Sperre) werden übersprungen und beim nächsten Abgleich erneut versucht; der Notizabgleich selbst bleibt davon unberührt. Qt-App: gleiche Änderung.
 - **1.37.33** – Fehlersuche: HTTP-Fehler nennen jetzt Methode und Pfad; Fehler des Notes-App-Abgleichs werden zusätzlich in `mirror-error.log` im Datenordner protokolliert. Qt-App: gleiche Änderung.
 - **1.37.32** – Menü: Schaltfläche „Nummerierte Liste“ (1. 2. 3.; Enter setzt die Nummerierung fort, leere Zeile beendet sie). Qt-App: gleiche Änderung.
 - **1.37.31** – Menü: Tooltips für die Formatierungs-Schaltflächen (Fett, Kursiv, Überschrift, Aufzählung, Checkbox, Durchgestrichen) und die Schriftgrößen-Schaltflächen; die Bild-Schaltfläche (Einfügen weiter über „Einfügen“ bzw. Strg+V) ist durch „Durchgestrichen“ (`~~`) ersetzt. Qt-App: gleiche Änderung.

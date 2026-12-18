@@ -40,6 +40,8 @@ SINGULAR = {
     "(0 = only after changes and manually)": ("(0 = solo tras cambios y manualmente)", "(0 = apenas após alterações e manualmente)", "(0 = alleen na wijzigingen en handmatig)", "(0 = tylko po zmianach i ręcznie)", "(0 = 変更後と手動のみ)", "（0 = 仅在更改后和手动）"),
     "minutes": ("minutos", "minutos", "minuten", "minut", "分", "分钟"),
     "Sync now": ("Sincronizar ahora", "Sincronizar agora", "Nu synchroniseren", "Synchronizuj teraz", "今すぐ同期", "立即同步"),
+    "Sync failed – click to retry": ("Error de sincronización – clic para reintentar", "Falha na sincronização – clique para tentar novamente", "Synchronisatie mislukt – klik om opnieuw te proberen", "Synchronizacja nie powiodła się – kliknij, aby ponowić", "同期に失敗しました – クリックで再試行", "同步失败 – 点击重试"),
+    "Sync active – click to sync now": ("Sincronización activa – clic para sincronizar ahora", "Sincronização ativa – clique para sincronizar agora", "Synchronisatie actief – klik om nu te synchroniseren", "Synchronizacja aktywna – kliknij, aby zsynchronizować teraz", "同期は有効です – クリックで今すぐ同期", "同步已启用 – 点击立即同步"),
     "Sync active": ("Sincronización activa", "Sincronização ativa", "Synchronisatie actief", "Synchronizacja aktywna", "同期は有効です", "同步已启用"),
     "Sync failed – see settings": ("Error de sincronización – ver ajustes", "Falha na sincronização – veja as configurações", "Synchronisatie mislukt – zie instellingen", "Synchronizacja nie powiodła się – zobacz ustawienia", "同期に失敗しました – 設定を確認してください", "同步失败 – 请查看设置"),
     "Syncing …": ("Sincronizando …", "A sincronizar …", "Bezig met synchroniseren …", "Synchronizowanie …", "同期中 …", "正在同步 …"),

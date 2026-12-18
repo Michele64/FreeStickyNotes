@@ -1,5 +1,5 @@
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.27)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.28)
  *
  * Plasma positioniert Dialoge selbst (auch unter Wayland), daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1403,13 +1403,14 @@ PlasmaCore.Dialog {
                     SequentialAnimation on pulse {
                         running: syncInd.visible && syncInd.st === "busy"
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.25; duration: 500 }
-                        NumberAnimation { to: 1.0; duration: 500 }
+                        NumberAnimation { to: 0.1; duration: 450; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1.0; duration: 450; easing.type: Easing.InOutSine }
                     }
                     Item {
                         anchors.centerIn: parent
                         width: 17; height: 12
                         opacity: syncInd.st === "busy" ? syncInd.pulse : (syncInd.st === "error" ? 1.0 : 0.9)
+                        scale: syncInd.st === "busy" ? 1.0 + 0.3 * syncInd.pulse : 1.0
                         // SVG statt Shape: wird von Qt selbst geglättet gerendert (unabhängig von Multisampling/Grafiktreiber), Farbe per Data-URL
                         Image {
                             anchors.fill: parent
@@ -1435,11 +1436,11 @@ PlasmaCore.Dialog {
                         id: syncArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: dlg.controller.openSettings()
+                        onClicked: dlg.controller.syncNow(true)
                     }
                     QQC2.ToolTip.visible: syncArea.containsMouse
                     QQC2.ToolTip.delay: 500
-                    QQC2.ToolTip.text: st === "busy" ? i18n("Syncing …") : (st === "error" ? i18n("Sync failed – see settings") : i18n("Sync active"))
+                    QQC2.ToolTip.text: st === "busy" ? i18n("Syncing …") : (st === "error" ? i18n("Sync failed – click to retry") : i18n("Sync active – click to sync now"))
                 }
 
                 Repeater {
@@ -1480,6 +1481,10 @@ PlasmaCore.Dialog {
                                     dlg.openMenu(bg.width - 200, header.height);
                             }
                         }
+                        QQC2.ToolTip.visible: btnArea.containsMouse
+                        QQC2.ToolTip.delay: 500
+                        QQC2.ToolTip.text: modelData.tip === "new" ? i18n("New note") : ""
+                        
                     }
                 }
             }

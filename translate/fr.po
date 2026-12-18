@@ -1,7 +1,7 @@
-# Free Sticky Notes fr translation, version 1.37.27
+# Free Sticky Notes fr translation, version 1.37.28
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.27\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.28\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -79,6 +79,12 @@ msgstr "minutes"
 
 msgid "Sync now"
 msgstr "Synchroniser maintenant"
+
+msgid "Sync failed – click to retry"
+msgstr "Échec de la synchronisation – cliquez pour réessayer"
+
+msgid "Sync active – click to sync now"
+msgstr "Synchronisation active – cliquez pour synchroniser maintenant"
 
 msgid "Sync active"
 msgstr "Synchronisation active"

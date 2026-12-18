@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.27)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.37.28)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1413,13 +1413,14 @@ Window {
                     SequentialAnimation on pulse {
                         running: syncInd.visible && syncInd.st === "busy"
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.25; duration: 500 }
-                        NumberAnimation { to: 1.0; duration: 500 }
+                        NumberAnimation { to: 0.1; duration: 450; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1.0; duration: 450; easing.type: Easing.InOutSine }
                     }
                     Item {
                         anchors.centerIn: parent
                         width: 17; height: 12
                         opacity: syncInd.st === "busy" ? syncInd.pulse : (syncInd.st === "error" ? 1.0 : 0.9)
+                        scale: syncInd.st === "busy" ? 1.0 + 0.3 * syncInd.pulse : 1.0
                         // SVG statt Shape: wird von Qt selbst geglättet gerendert (unabhängig von Multisampling/Grafiktreiber), Farbe per Data-URL
                         Image {
                             anchors.fill: parent
@@ -1445,11 +1446,11 @@ Window {
                         id: syncArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: dlg.controller.openSettings()
+                        onClicked: dlg.controller.syncNow(true)
                     }
                     QQC2.ToolTip.visible: syncArea.containsMouse
                     QQC2.ToolTip.delay: 500
-                    QQC2.ToolTip.text: st === "busy" ? T.i18n("Syncing …") : (st === "error" ? T.i18n("Sync failed – see settings") : T.i18n("Sync active"))
+                    QQC2.ToolTip.text: st === "busy" ? T.i18n("Syncing …") : (st === "error" ? T.i18n("Sync failed – click to retry") : T.i18n("Sync active – click to sync now"))
                 }
 
                 Repeater {
@@ -1490,6 +1491,10 @@ Window {
                                     dlg.openMenu(bg.width - 200, header.height);
                             }
                         }
+                        QQC2.ToolTip.visible: btnArea.containsMouse
+                        QQC2.ToolTip.delay: 500
+                        QQC2.ToolTip.text: modelData.tip === "new" ? T.i18n("New note") : ""
+                        
                     }
                 }
             }

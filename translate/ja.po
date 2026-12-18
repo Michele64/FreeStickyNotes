@@ -1,7 +1,7 @@
-# Free Sticky Notes ja translation, version 1.37.27
+# Free Sticky Notes ja translation, version 1.37.28
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.27\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.28\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -79,6 +79,12 @@ msgstr "分"
 
 msgid "Sync now"
 msgstr "今すぐ同期"
+
+msgid "Sync failed – click to retry"
+msgstr "同期に失敗しました – クリックで再試行"
+
+msgid "Sync active – click to sync now"
+msgstr "同期は有効です – クリックで今すぐ同期"
 
 msgid "Sync active"
 msgstr "同期は有効です"

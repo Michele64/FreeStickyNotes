@@ -1,7 +1,7 @@
-# Free Sticky Notes zh_CN translation, version 1.37.27
+# Free Sticky Notes zh_CN translation, version 1.37.28
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.37.27\n"
+"Project-Id-Version: org.chesi.freenotes 1.37.28\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -79,6 +79,12 @@ msgstr "分钟"
 
 msgid "Sync now"
 msgstr "立即同步"
+
+msgid "Sync failed – click to retry"
+msgstr "同步失败 – 点击重试"
+
+msgid "Sync active – click to sync now"
+msgstr "同步已启用 – 点击立即同步"
 
 msgid "Sync active"
 msgstr "同步已启用"

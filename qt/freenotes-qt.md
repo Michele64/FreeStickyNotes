@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.37.27
+**Version:** 1.37.28
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.37.28** – Sync-Wolke pulsiert deutlicher (stärkeres Ausblenden und leichtes Mitwachsen); Klick löst „Jetzt synchronisieren“ aus (statt Einstellungen zu öffnen); Tooltip „Neue Notiz“ am „+“. Qt-App: gleiche Änderungen.
 - **1.37.27** – Notes-App-Spiegel: Dateien, die in der Notes-App oder in LibreOffice anders formatiert gespeichert wurden (einfache Umbrüche, zwei Leerzeichen am Zeilenende), werden nach dem Einlesen im Standardformat (eine Zeile = ein Absatz) neu geschrieben; vorher blieb das alte Format dauerhaft bestehen. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.26** – Notes-App-Spiegel: von LibreOffice maskierte Sonderzeichen (`\#`, `\*`, `\_` …) werden beim Einlesen wieder entmaskiert. Qt-App: nur Versionsnummer angeglichen.
 - **1.37.25** – Notes-App-Spiegel: Jede Zeile der Notiz wird in der `.md`-Datei ein eigener Absatz (Leerzeile dazwischen), weil LibreOffice einfache Zeilenumbrüche sonst zu einem Absatz zusammenzieht. Beim Einlesen wird zurückgewandelt; ältere Dateien mit einfachen Umbrüchen bleiben lesbar. Qt-App: nur Versionsnummer angeglichen.

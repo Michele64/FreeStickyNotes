@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.37.27
+Version 1.37.28
 """
 import os
 import struct
@@ -45,6 +45,8 @@ SINGULAR = {
     "(0 = only after changes and manually)": {"de": "(0 = nur nach Änderungen und von Hand)", "da": "(0 = kun efter ændringer og manuelt)", "it": "(0 = solo dopo le modifiche e manualmente)", "fr": "(0 = seulement après des modifications et manuellement)"},
     "minutes": {"de": "Minuten", "da": "minutter", "it": "minuti", "fr": "minutes"},
     "Sync now": {"de": "Jetzt synchronisieren", "da": "Synkroniser nu", "it": "Sincronizza ora", "fr": "Synchroniser maintenant"},
+    "Sync failed – click to retry": {"de": "Synchronisierung fehlgeschlagen – Klick zum Wiederholen", "da": "Synkronisering mislykkedes – klik for at prøve igen", "it": "Sincronizzazione non riuscita – clic per riprovare", "fr": "Échec de la synchronisation – cliquez pour réessayer"},
+    "Sync active – click to sync now": {"de": "Synchronisierung aktiv – Klick für „Jetzt synchronisieren“", "da": "Synkronisering aktiv – klik for at synkronisere nu", "it": "Sincronizzazione attiva – clic per sincronizzare ora", "fr": "Synchronisation active – cliquez pour synchroniser maintenant"},
     "Sync active": {"de": "Synchronisierung aktiv", "da": "Synkronisering aktiv", "it": "Sincronizzazione attiva", "fr": "Synchronisation active"},
     "Sync failed – see settings": {"de": "Synchronisierung fehlgeschlagen – siehe Einstellungen", "da": "Synkronisering mislykkedes – se indstillinger", "it": "Sincronizzazione non riuscita – vedi impostazioni", "fr": "Échec de la synchronisation – voir les paramètres"},
     "Syncing …": {"de": "Synchronisiere …", "da": "Synkroniserer …", "it": "Sincronizzazione …", "fr": "Synchronisation …"},
@@ -207,9 +209,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.37.27",
+        f"# Free Sticky Notes {lang} translation, version 1.37.28",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.37.27\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.37.28\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -259,7 +261,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.27\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.37.28\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

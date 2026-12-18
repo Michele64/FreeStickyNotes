@@ -77,8 +77,8 @@ class Dav:
             if e.code == 401:
                 raise SyncError("auth")
             if e.code == 403:
-                raise SyncError("server", "HTTP 403")
-            raise SyncError("http", "HTTP %d" % e.code) if e.code != 412 else SyncError("precondition")
+                raise SyncError("server", "HTTP 403 bei %s %s" % (method, urllib.parse.unquote(rel or "/")))
+            raise SyncError("http", "HTTP %d bei %s %s" % (e.code, method, urllib.parse.unquote(rel or "/"))) if e.code != 412 else SyncError("precondition")
         except urllib.error.URLError as e:
             raise SyncError("network", str(getattr(e, "reason", e)))
         except (OSError, ValueError) as e:
@@ -440,6 +440,19 @@ def mirror_import(cfg, dav, local, skip, state, img_prefix, res):
     return out
 
 
+_DATA = [None]
+
+
+def _mirror_log(e):
+    """Fehler des Notes-App-Abgleichs mit Ort in <Datenordner>/mirror-error.log festhalten (zur Fehlersuche)."""
+    try:
+        if _DATA[0]:
+            with open(str(_DATA[0] / "mirror-error.log"), "a", encoding="utf-8") as f:
+                f.write("%s  %s  %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), e.code, e.detail))
+    except Exception:
+        pass
+
+
 def mirror_notes(cfg, dav, contents, alive, state, res):
     """Spiegelt {id: text} als .md-Dateien in <Notes-Ordner>/FreeStickyNotes. Fehler landen in res["mirror_error"], der Abgleich bleibt ok.
 
@@ -563,6 +576,7 @@ def mirror_notes(cfg, dav, contents, alive, state, res):
         state["mirror_shared"] = 1                    # gemeinsamer Stand ist angelegt (einmaliger Abgleich mit dem Server, danach nur bei Änderungen)
     except SyncError as e:
         res["mirror_error"] = e.code
+        _mirror_log(e)
 
 def load_state(path, key):
     try:
@@ -586,6 +600,7 @@ def sync(payload, data_dir, img_dir):
            "stats": {"up": 0, "down": 0, "removed": 0, "conflicts": 0}}
     state = None
     state_file = None
+    _DATA[0] = Path(data_dir)
     try:
         cfg = payload.get("cfg") or {}
         dav = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), cfg.get("folder"))
@@ -666,6 +681,7 @@ def sync(payload, data_dir, img_dir):
                 imported = mirror_import(cfg, dav, local, skip, state, img_prefix, res)
             except SyncError as e:
                 res["mirror_error"] = e.code
+                _mirror_log(e)
         for nid in sorted((set(local) | set(remote) | set(S)) - skip):
             L = local.get(nid)
             retag = remote.get(nid)

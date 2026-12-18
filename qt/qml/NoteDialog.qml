@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.1)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.2)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1997,8 +1997,6 @@ Window {
                 a.push({ text: T.i18n("New note"), run: function () { dlg.controller.addNote(dlg.noteIndex); } });
                 a.push({ sep: true });
                 a.push({ edit: true });
-                if (/<table\b/i.test(ta.text))
-                    a.push({ text: T.i18n("Edit tables as text"), run: function () { dlg.tablesAsText(); } });
                 a.push({ sep: true });
                 a.push({ fmt: true });
                 a.push({ sep: true });

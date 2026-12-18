@@ -43,7 +43,6 @@ QQC2.ApplicationWindow {
         selectedColor: cfg.textColor
         onAccepted: win.setv("textColor", selectedColor.toString().substring(0, 7).toLowerCase())
     }
-    readonly property var presets: ["#070304", "#212121", "#3E2723", "#1A237E", "#1B5E20", "#B71C1C", "#FFFFFF"]
 
     function setv(k, v) { cfg[k] = v; }
     // Letzter Stand des Abgleichs ("code|detail|zeit")
@@ -162,20 +161,6 @@ QQC2.ApplicationWindow {
                 }
                 QQC2.Button { text: T.i18n("Choose…"); onClicked: colorDlg.open() }
                 QQC2.Button { text: T.i18n("Reset"); onClicked: win.setv("textColor", "#070304") }
-            }
-            Item { width: 1; height: 1 }
-            Row {
-                spacing: 5
-                Repeater {
-                    model: win.presets
-                    delegate: Rectangle {
-                        required property string modelData
-                        width: 22; height: 22; radius: 11; color: modelData
-                        border.width: Qt.colorEqual(modelData, cfg.textColor) ? 2 : 1
-                        border.color: Qt.colorEqual(modelData, cfg.textColor) ? sysPal.highlight : "#888888"
-                        MouseArea { anchors.fill: parent; onClicked: win.setv("textColor", modelData) }
-                    }
-                }
             }
 
             QQC2.Label { text: T.i18n("Shadow:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }

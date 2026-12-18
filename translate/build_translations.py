@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.38.2
+Version 1.39.0
 """
 import os
 import struct
@@ -42,7 +42,8 @@ SINGULAR = {
     'Larger font': {"de": 'Schrift größer', "da": 'Større skrift', "it": 'Carattere più grande', "fr": 'Police plus grande'},
     'Numbered list': {"de": 'Nummerierte Liste', "da": 'Nummereret liste', "it": 'Elenco numerato', "fr": 'Liste numérotée'},
     'Edit tables as text': {"de": 'Tabellen als Text bearbeiten', "da": 'Rediger tabeller som tekst', "it": 'Modifica tabelle come testo', "fr": 'Modifier les tableaux en texte'},
-    "Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first.": {"de": "Synchronisierte Notizen können beim Abgleich mit der Notes-App keine Bilder enthalten. Schalte zuerst den Abgleich dieser Notiz aus.", "da": "Synkroniserede noter kan ikke indeholde billeder, mens der synkroniseres med Notes-appen. Slå først synkronisering fra for denne note.", "it": "Le note sincronizzate non possono contenere immagini mentre si sincronizza con l'app Notes. Disattiva prima la sincronizzazione di questa nota.", "fr": "Les notes synchronisées ne peuvent pas contenir d'images tant que la synchronisation avec l'application Notes est active. Désactivez d'abord la synchronisation de cette note."},
+    "Sync with Notes app": {"de": "Mit Notes-App abgleichen", "da": "Synkroniser med Notes-appen", "it": "Sincronizza con l'app Notes", "fr": "Synchroniser avec l'application Notes"},
+    "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first.": {"de": "Mit der Notes-App abgeglichene Notizen können keine Bilder enthalten. Schalte zuerst den Notes-App-Abgleich dieser Notiz aus.", "da": "Noter, der synkroniseres med Notes-appen, kan ikke indeholde billeder. Slå først Notes-app-synkroniseringen fra for denne note.", "it": "Le note sincronizzate con l'app Notes non possono contenere immagini. Disattiva prima la sincronizzazione con Notes per questa nota.", "fr": "Les notes synchronisées avec l'application Notes ne peuvent pas contenir d'images. Désactivez d'abord la synchronisation avec Notes pour cette note."},
     "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Écriture"},
     "Sync with Nextcloud": {"de": "Mit Nextcloud synchronisieren", "da": "Synkroniser med Nextcloud", "it": "Sincronizza con Nextcloud", "fr": "Synchroniser avec Nextcloud"},
     "Sync notes with Nextcloud (WebDAV)": {"de": "Notizen mit Nextcloud abgleichen (WebDAV)", "da": "Synkroniser noter med Nextcloud (WebDAV)", "it": "Sincronizza le note con Nextcloud (WebDAV)", "fr": "Synchroniser les notes avec Nextcloud (WebDAV)"},
@@ -220,9 +221,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.38.2",
+        f"# Free Sticky Notes {lang} translation, version 1.39.0",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.38.2\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.39.0\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -272,7 +273,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.38.2\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.39.0\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

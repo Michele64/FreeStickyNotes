@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.38.2
+ * Version 1.39.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -176,7 +176,7 @@ Item {
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
             if (o.sync === true)
-                arr.push({ id: o.noteId, text: o.text, html: o.html, color: o.noteColor, fs: o.fontSize });
+                arr.push({ id: o.noteId, text: o.text, html: o.html, color: o.noteColor, fs: o.fontSize, na: o.notesFlag !== false });
             else
                 skip.push(o.noteId);                       // nicht zum Abgleich vorgesehen: bleibt unberührt
             snap[o.noteId] = noteKey(o);
@@ -253,7 +253,7 @@ Item {
             notesModel.append({
                 noteId: a.id, text: a.text, html: a.html, noteColor: a.color || noteColors[0],
                 nx: pos, ny: pos, nw: cfg.defaultWidth, nh: cfg.defaultHeight,
-                fontSize: a.fs || 15, pinned: false, alwaysTop: false, sync: true
+                fontSize: a.fs || 15, pinned: false, alwaysTop: false, sync: true, notesFlag: true
             });
             changed = true;
         }
@@ -334,7 +334,7 @@ Item {
         notesModel.append({
             noteId: newId(), text: "", html: "", noteColor: col,
             nx: nx, ny: ny, nw: cfg.defaultWidth, nh: cfg.defaultHeight, fontSize: 15,
-            pinned: cfg.pinNew, alwaysTop: false, sync: false
+            pinned: cfg.pinNew, alwaysTop: false, sync: false, notesFlag: true
         });
         root.notesVisible = true;
         saveTimer.restart();
@@ -502,7 +502,7 @@ Item {
             var o = notesModel.get(i);
             arr.push({
                 id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
-                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true, sn: o.notesFlag !== false
             });
         }
         return JSON.stringify(arr);
@@ -600,7 +600,8 @@ Item {
                 fontSize: o.fs || 15,
                 pinned: o.pin === true,
                 alwaysTop: o.top === true,
-                sync: o.sy === undefined ? cfg.syncEnabled : o.sy === true      // ältere Notizen: synchronisiert, wenn der Abgleich schon an war
+                sync: o.sy === undefined ? cfg.syncEnabled : o.sy === true,      // ältere Notizen: synchronisiert, wenn der Abgleich schon an war
+                notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
             });
         }
     }
@@ -676,6 +677,7 @@ Item {
             pinned: model.pinned
             alwaysTop: model.alwaysTop
             syncFlag: model.sync
+            notesFlag: model.notesFlag !== false
             noteW: model.nw
             noteH: model.nh
             startText: model.text

@@ -1,7 +1,7 @@
-# Free Sticky Notes de translation, version 1.38.2
+# Free Sticky Notes de translation, version 1.39.0
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.38.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.39.0\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -71,8 +71,11 @@ msgstr "Nummerierte Liste"
 msgid "Edit tables as text"
 msgstr "Tabellen als Text bearbeiten"
 
-msgid "Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first."
-msgstr "Synchronisierte Notizen können beim Abgleich mit der Notes-App keine Bilder enthalten. Schalte zuerst den Abgleich dieser Notiz aus."
+msgid "Sync with Notes app"
+msgstr "Mit Notes-App abgleichen"
+
+msgid "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."
+msgstr "Mit der Notes-App abgeglichene Notizen können keine Bilder enthalten. Schalte zuerst den Notes-App-Abgleich dieser Notiz aus."
 
 msgid "Font"
 msgstr "Schrift"

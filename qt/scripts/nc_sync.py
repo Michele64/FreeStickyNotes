@@ -768,6 +768,7 @@ def sync(payload, data_dir, img_dir):
             return res
         img_prefix = img_dir.as_uri() + "/"
         local = {n["id"]: n for n in payload.get("notes", []) if n.get("id")}
+        optout = {k for k, n in local.items() if n.get("na") is False}      # Notizen, die nicht mit der Notes-App abgeglichen werden sollen
         S = state["notes"]
         st = res["stats"]
 
@@ -823,7 +824,7 @@ def sync(payload, data_dir, img_dir):
         imported = {}
         if cfg.get("notesApp"):                         # Änderungen aus der Notes-App zuerst übernehmen (wie eine lokale Bearbeitung)
             try:
-                imported = mirror_import(cfg, dav, local, skip, state, img_prefix, res, img_dir)
+                imported = mirror_import(cfg, dav, local, skip | optout, state, img_prefix, res, img_dir)
             except SyncError as e:
                 res["mirror_error"] = e.code
                 _mirror_log(e)
@@ -903,14 +904,14 @@ def sync(payload, data_dir, img_dir):
             if nid not in have:
                 res["updated"].append(to_local(nid, c))
         if cfg.get("notesApp"):                         # Spiegelung in die Notes-App (nur Notizen mit Abgleich)
-            cur = {k: (n.get("text") or "") for k, n in local.items() if k not in skip}
+            cur = {k: (n.get("text") or "") for k, n in local.items() if k not in skip and k not in optout}
             for k in res["removed"]:
                 cur.pop(k, None)
             for n in res["updated"] + res["added"]:
                 cur[n["id"]] = n.get("text") or ""
             cur = {k: v for k, v in cur.items() if v.strip()}
             res["stats"]["mirror_on"] = 1
-            alive = (set(remote) | {k for k in local if k not in skip}) - set(res["removed"]) - deleted_local
+            alive = (set(remote) | {k for k in local if k not in skip}) - set(res["removed"]) - deleted_local - optout
             mirror_notes(cfg, dav, cur, alive, state, res)
             if res.get("mirror_error") == "locked":
                 state["mtree"] = ""                       # gesperrte Datei: beim nächsten Probe-Durchgang (~20 s) erneut versuchen

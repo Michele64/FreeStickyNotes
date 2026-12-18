@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.38.2
+**Version:** 1.39.0
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,10 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.39.0** – Notes-App-Abgleich pro Notiz: Im Notizmenü gibt es bei synchronisierten Notizen (und aktivem Notes-App-Abgleich in den Einstellungen) den Haken „Mit Notes-App abgleichen“ (Standard: an, auch für bestehende Notizen). Ohne Haken wird die Notiz nicht als `.md` gespiegelt (vorhandene Datei wird entfernt), bleibt aber normal mit Nextcloud synchronisiert. Das Bildverbot gilt nur noch für Notizen mit gesetztem Haken. Die Einstellung gilt pro Gerät. Qt-App: gleiche Änderung.
+- **1.38.5** – Fehler behoben: Beim Ziehen eines Bildes aus einer Notiz in eine synchronisierte Notiz (bei aktivem Notes-App-Abgleich) wurde die Bilddatei gelöscht, das Bild fehlte dann auch in der Quellnotiz. Jetzt bleibt das Bild in der Quellnotiz, die Zielnotiz zeigt nur den Hinweis. Qt-App: gleiche Änderung.
+- **1.38.4** – Qt-Einstellungen: die Schnellauswahl-Farbpunkte unter der Textfarbe entfernt (dafür gibt es den Farbwähler). Plasmoid: nur Versionsnummer angeglichen.
+- **1.38.3** – Notizmenü aufgeräumt: Rückgängig/Ausschneiden/Kopieren/Einfügen/Alles auswählen als Symbolleiste in einer Zeile (mit Tooltips); „Positionen speichern“ und „Alle Notizen ausblenden“ nur noch im Hauptmenü; „Notiz leeren“ steht direkt vor „Notiz löschen“. Qt-App: gleiche Änderung.
 - **1.38.2** – Bei aktivem Notes-App-Abgleich nehmen synchronisierte Notizen keine neuen Bilder mehr an (Einfügen, Ziehen, Zwischenablage); stattdessen erscheint ein Hinweis. Ohne Notes-App-Abgleich und bei Notizen ohne Sync bleiben Bilder möglich. Qt-App: gleiche Änderung.
 - **1.38.1** – Bild doppelt nach dem Entsperren: Der Alt-Text von Bildern (`![name](…)` gegenüber `![](…)`) zählt beim Abgleich nicht mehr als Unterschied, daher kein Konflikt-Block mit doppeltem Bild. Qt-App: gleiche Änderung.
 - **1.38.0** – Neue Notizen aus der Notes-App: Neue `.md`- oder `.txt`-Dateien im Ordner `FreeStickyNotes` (Kategorie in der Notes-App) erscheinen als neue Haftnotizen (mit Abgleich). Bilder, die die Notes-App selbst einfügt (`.attachments.<ID>/Name`), werden mitgeholt. `.txt`-Notizen behalten ihre Endung. Qt-App: gleiche Änderung.

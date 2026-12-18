@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.38.2)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.0)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -41,6 +41,8 @@ Window {
     property int fontSize: 15
     property bool pinned: false
     property bool syncFlag: false            // Notiz wird mit Nextcloud abgeglichen
+    property bool notesFlag: true            // ... und zusätzlich mit der Notes-App (nur wirksam bei aktivem Notes-App-Abgleich)
+    readonly property bool notesMirrored: syncFlag && notesFlag && controller.notesAppOn
     property bool alwaysTop: false           // immer im Vordergrund (dritter Zustand der Nadel)
     property int noteW: 280
     property int noteH: 260
@@ -442,6 +444,10 @@ Window {
     // Abgelegtes Element an der Einfügemarke einsetzen; liefert true bei Verschieben innerhalb derselben Notiz
     function dropElement(pl) {
         var same = pl.src === noteId;
+        if (pl.kind === "img" && !same && notesMirrored) {      // Bild bleibt in der Quellnotiz
+            showToast(T.i18n("Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."));
+            return true;
+        }
         var pos = editor.cursorPosition;
         if (same) {
             if (pos >= pl.start && pos <= pl.end)
@@ -452,7 +458,7 @@ Window {
             editor.cursorPosition = pos;
         }
         if (pl.kind === "img") {
-            insertImage(pl.url);
+            insertImage(pl.url, "same");
         } else if (pl.kind === "link") {
             insertHtml(pos, '<a href="' + MD.escHtml(pl.url) + '">' + (pl.icon ? iconTag(pl.icon) : "") + MD.escHtml(pl.text || pl.url) + "</a>\u200b ");
             syncNote();
@@ -639,10 +645,12 @@ Window {
 
     // Bild immer in eigener Zeile: steht es hinter Text in derselben Zeile (Absatz), lässt sich der letzte Buchstabe davor nicht mehr
     // markieren (Qt zählt ihn beim Zeilenumbruch vor dem Bild nicht mit). Daher Zeilenumbruch davor, Absatzende dahinter.
-    function insertImage(name) {
-        if (syncFlag && controller.notesAppOn) {      // Notes-App-Abgleich kann keine Bilder: Bild wieder verwerfen
-            runCmd("rm -f -- " + shq(imgDirPath + "/" + name), function () {});
-            showToast(T.i18n("Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first."));
+    // mode: "new" = frisch eingefügt/kopierte Datei, "move" = Bild aus einer anderen Notiz gezogen (Datei gehört dort weiter dazu), "same" = in derselben Notiz verschoben
+    function insertImage(name, mode) {
+        if (mode !== "same" && notesMirrored) {      // Notes-App-Abgleich kann keine Bilder
+            if (mode !== "move")
+                runCmd("rm -f -- " + shq(imgDirPath + "/" + name), function () {});     // nur die neu angelegte Datei verwerfen
+            showToast(T.i18n("Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."));
             return;
         }
         var pos = editor.cursorPosition;
@@ -1988,14 +1996,9 @@ Window {
                 var a = [];
                 a.push({ text: T.i18n("New note"), run: function () { dlg.controller.addNote(dlg.noteIndex); } });
                 a.push({ sep: true });
-                a.push({ text: T.i18n("Undo"), enabled: ta.canUndo, run: function () { ta.undo(); } });
-                a.push({ text: T.i18n("Cut"), enabled: ta.selectedText.length > 0, run: function () { ta.cut(); } });
-                a.push({ text: T.i18n("Copy"), enabled: ta.selectedText.length > 0, run: function () { ta.copy(); } });
-                a.push({ text: T.i18n("Paste"), run: function () { dlg.pasteSmart(true); } });
-                a.push({ text: T.i18n("Select all"), run: function () { ta.selectAll(); } });
+                a.push({ edit: true });
                 if (/<table\b/i.test(ta.text))
                     a.push({ text: T.i18n("Edit tables as text"), run: function () { dlg.tablesAsText(); } });
-                a.push({ text: T.i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
                 a.push({ sep: true });
                 a.push({ fmt: true });
                 a.push({ sep: true });
@@ -2005,11 +2008,15 @@ Window {
                 if (dlg.controller.syncOn) {
                     a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + T.i18n("Sync note"), keepOpen: true,
                              run: function () { dlg.controller.updateNote(dlg.noteIndex, { sync: !dlg.syncFlag }); ctx.buildActions(); } });
+                    if (dlg.controller.notesAppOn && dlg.syncFlag)
+                        a.push({ text: (dlg.notesFlag ? "\u2713 " : "\u2003 ") + T.i18n("Sync with Notes app"), keepOpen: true,
+                                 run: function () { dlg.controller.updateNote(dlg.noteIndex, { notesFlag: !dlg.notesFlag }); ctx.buildActions(); } });
                     a.push({ text: dlg.controller.syncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
                              run: function () { dlg.controller.syncNow(true); } });
                 }
-                a.push({ text: T.i18n("Save positions"), run: function () { dlg.controller.readPositions(); } });
-                a.push({ text: T.i18n("Hide all notes"), run: function () { dlg.controller.setAllVisible(false); } });
+                if (dlg.controller.syncOn)
+                    a.push({ sep: true });
+                a.push({ text: T.i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
                 a.push({
                     text: dlg.confirmDelete ? T.i18n("Click again to delete") : T.i18n("Delete note"),
                     danger: true,
@@ -2025,7 +2032,7 @@ Window {
                 });
                 var h = 0;
                 for (var k = 0; k < a.length; ++k)
-                    h += a[k].sep ? 7 : ((a[k].colors || a[k].fmt || a[k].size) ? 28 : 24);
+                    h += a[k].sep ? 7 : ((a[k].colors || a[k].fmt || a[k].size || a[k].edit) ? 28 : 24);
                 contentH = h;
                 actions = a;
             }
@@ -2040,7 +2047,7 @@ Window {
                 delegate: Item {
                     required property var modelData
                     width: list.width
-                    height: modelData.sep ? 7 : ((modelData.colors || modelData.fmt || modelData.size) ? 28 : 24)
+                    height: modelData.sep ? 7 : ((modelData.colors || modelData.fmt || modelData.size || modelData.edit) ? 28 : 24)
 
                     // Trennlinie
                     Rectangle {
@@ -2052,7 +2059,7 @@ Window {
 
                     // Menüeintrag
                     Rectangle {
-                        visible: !modelData.sep && !modelData.colors && !modelData.fmt && !modelData.size
+                        visible: !modelData.sep && !modelData.colors && !modelData.fmt && !modelData.size && !modelData.edit
                         anchors.fill: parent
                         radius: 3
                         color: itemArea.containsMouse && itemArea.enabled ? "#DCEBFA" : "transparent"
@@ -2120,6 +2127,49 @@ Window {
                                     text: T.i18n("Font") + " " + dlg.fontSize
                                     font.pixelSize: 13
                                     color: dlg.textColor
+                                }
+                            }
+                        }
+                    }
+
+                    // Bearbeiten: Rückgängig, Ausschneiden, Kopieren, Einfügen, Alles auswählen (eine Zeile)
+                    Row {
+                        visible: !!modelData.edit
+                        anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
+                        spacing: 4
+                        Repeater {
+                            model: ["undo", "cut", "copy", "paste", "all"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                readonly property bool on: modelData === "undo" ? editor.canUndo : (modelData === "cut" || modelData === "copy") ? editor.selectedText.length > 0 : true
+                                width: Math.floor((list.width - 12 - 16) / 5)
+                                height: 22
+                                radius: 3
+                                color: edArea.containsMouse && on ? "#DCEBFA" : "#EFEFEF"
+                                border.width: 1
+                                border.color: "#C8C8C8"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData === "undo" ? "\u21B6" : modelData === "cut" ? "\u2702" : modelData === "copy" ? "\u29C9" : modelData === "paste" ? "\u2398" : "\u25A6"
+                                    font.pixelSize: 14
+                                    color: parent.on ? dlg.textColor : "#B0B0B0"
+                                }
+                                MouseArea {
+                                    id: edArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    enabled: parent.on
+                                    QQC2.ToolTip.visible: containsMouse
+                                    QQC2.ToolTip.delay: 400
+                                    QQC2.ToolTip.text: modelData === "undo" ? T.i18n("Undo") : modelData === "cut" ? T.i18n("Cut") : modelData === "copy" ? T.i18n("Copy") : modelData === "paste" ? T.i18n("Paste") : T.i18n("Select all")
+                                    onClicked: {
+                                        ctx.visible = false;
+                                        if (modelData === "undo") editor.undo();
+                                        else if (modelData === "cut") editor.cut();
+                                        else if (modelData === "copy") editor.copy();
+                                        else if (modelData === "paste") dlg.pasteSmart(true);
+                                        else editor.selectAll();
+                                    }
                                 }
                             }
                         }

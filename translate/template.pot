@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.38.2\n"
+"Project-Id-Version: org.chesi.freenotes 1.39.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -66,7 +66,10 @@ msgstr ""
 msgid "Edit tables as text"
 msgstr ""
 
-msgid "Synced notes cannot contain images while syncing with the Notes app. Turn off sync for this note first."
+msgid "Sync with Notes app"
+msgstr ""
+
+msgid "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."
 msgstr ""
 
 msgid "Font"

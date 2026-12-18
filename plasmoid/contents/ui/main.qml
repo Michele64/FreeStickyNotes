@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.38.2
+ * Version 1.39.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -15,7 +15,7 @@ import "md.js" as MD
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.38.2"
+    readonly property string appVersion: "1.39.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -184,7 +184,7 @@ PlasmoidItem {
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
             if (o.sync === true)
-                arr.push({ id: o.noteId, text: o.text, html: o.html, color: o.noteColor, fs: o.fontSize });
+                arr.push({ id: o.noteId, text: o.text, html: o.html, color: o.noteColor, fs: o.fontSize, na: o.notesFlag !== false });
             else
                 skip.push(o.noteId);                       // nicht zum Abgleich vorgesehen: bleibt unberührt
             snap[o.noteId] = noteKey(o);
@@ -261,7 +261,7 @@ PlasmoidItem {
             notesModel.append({
                 noteId: a.id, text: a.text, html: a.html, noteColor: a.color || noteColors[0],
                 nx: pos, ny: pos, nw: Plasmoid.configuration.defaultWidth, nh: Plasmoid.configuration.defaultHeight,
-                fontSize: a.fs || 15, pinned: false, alwaysTop: false, sync: true
+                fontSize: a.fs || 15, pinned: false, alwaysTop: false, sync: true, notesFlag: true
             });
             changed = true;
         }
@@ -342,7 +342,7 @@ PlasmoidItem {
         notesModel.append({
             noteId: newId(), text: "", html: "", noteColor: col,
             nx: nx, ny: ny, nw: Plasmoid.configuration.defaultWidth, nh: Plasmoid.configuration.defaultHeight, fontSize: 15,
-            pinned: Plasmoid.configuration.pinNew, alwaysTop: false, sync: false
+            pinned: Plasmoid.configuration.pinNew, alwaysTop: false, sync: false, notesFlag: true
         });
         root.notesVisible = true;
         saveTimer.restart();
@@ -503,7 +503,7 @@ PlasmoidItem {
             var o = notesModel.get(i);
             arr.push({
                 id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
-                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true, sn: o.notesFlag !== false
             });
         }
         return JSON.stringify(arr);
@@ -600,7 +600,8 @@ PlasmoidItem {
                 fontSize: o.fs || 15,
                 pinned: o.pin === true,
                 alwaysTop: o.top === true,
-                sync: o.sy === undefined ? Plasmoid.configuration.syncEnabled : o.sy === true      // ältere Notizen: synchronisiert, wenn der Abgleich schon an war
+                sync: o.sy === undefined ? Plasmoid.configuration.syncEnabled : o.sy === true,      // ältere Notizen: synchronisiert, wenn der Abgleich schon an war
+                notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
             });
         }
     }
@@ -808,6 +809,7 @@ PlasmoidItem {
             pinned: model.pinned
             alwaysTop: model.alwaysTop
             syncFlag: model.sync
+            notesFlag: model.notesFlag !== false
             noteW: model.nw
             noteH: model.nh
             startText: model.text

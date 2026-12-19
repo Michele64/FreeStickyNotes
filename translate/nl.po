@@ -1,7 +1,7 @@
-# Free Sticky Notes nl translation, version 1.39.4
+# Free Sticky Notes nl translation, version 1.39.6
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.39.4\n"
+"Project-Id-Version: org.chesi.freenotes 1.39.6\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -77,8 +77,8 @@ msgstr "Synchroniseren met de Notes-app"
 msgid "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."
 msgstr "Notities die met de Notes-app worden gesynchroniseerd kunnen geen afbeeldingen bevatten. Schakel eerst de Notes-synchronisatie van deze notitie uit."
 
-msgid "This note is synced: deleting it removes it on all devices and in the Notes app."
-msgstr "Deze notitie wordt gesynchroniseerd: verwijderen haalt haar weg op alle apparaten en in de Notes-app."
+msgid "This note is synced: deleting it removes it on ALL devices and in the Notes app."
+msgstr "Deze notitie wordt gesynchroniseerd: verwijderen haalt haar weg op ALLE apparaten en in de Notes-app."
 
 msgid "Font"
 msgstr "Lettertype"

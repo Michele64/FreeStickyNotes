@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.39.4
+**Version:** 1.39.6
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.39.6** – Lösch-Warnung: nur das Wort „ALLEN“ in Großbuchstaben, Textfarbe wieder die des Themes (im Dunkelmodus lesbar). Qt-App: gleiche Änderung.
+- **1.39.5** – Warn-Tooltip bei „Notiz löschen“ in Großbuchstaben, fett und rot. Qt-App: gleiche Änderung.
 - **1.39.4** – „Notiz löschen“ bei synchronisierten Notizen mit Warn-Tooltip: Die Notiz verschwindet dann auf allen Geräten und in der Notes-App. Qt-App: gleiche Änderung.
 - **1.39.3** – Musik-Player: Tooltip mit dem vollen Dateipfad (bei einem Abspielfehler zusätzlich mit der Fehlermeldung), damit man sieht, warum eine synchronisierte Notiz auf einem anderen Rechner nicht spielt. Qt-App: gleiche Änderung.
 - **1.39.2** – Menüeintrag „Tabellen als Text bearbeiten“ entfernt (Tabellen lassen sich direkt in der Textfassung in der Notes-App bearbeiten). Qt-App: gleiche Änderung.

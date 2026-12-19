@@ -3,7 +3,7 @@
 
 Aufruf:  python3 build_translations.py
 Ergebnis: translate/<lang>.po  und  plasmoid/contents/locale/<lang>/LC_MESSAGES/plasma_applet_org.chesi.freenotes.mo
-Version 1.39.4
+Version 1.39.6
 """
 import os
 import struct
@@ -44,7 +44,7 @@ SINGULAR = {
     'Edit tables as text': {"de": 'Tabellen als Text bearbeiten', "da": 'Rediger tabeller som tekst', "it": 'Modifica tabelle come testo', "fr": 'Modifier les tableaux en texte'},
     "Sync with Notes app": {"de": "Mit Notes-App abgleichen", "da": "Synkroniser med Notes-appen", "it": "Sincronizza con l'app Notes", "fr": "Synchroniser avec l'application Notes"},
     "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first.": {"de": "Mit der Notes-App abgeglichene Notizen können keine Bilder enthalten. Schalte zuerst den Notes-App-Abgleich dieser Notiz aus.", "da": "Noter, der synkroniseres med Notes-appen, kan ikke indeholde billeder. Slå først Notes-app-synkroniseringen fra for denne note.", "it": "Le note sincronizzate con l'app Notes non possono contenere immagini. Disattiva prima la sincronizzazione con Notes per questa nota.", "fr": "Les notes synchronisées avec l'application Notes ne peuvent pas contenir d'images. Désactivez d'abord la synchronisation avec Notes pour cette note."},
-    "This note is synced: deleting it removes it on all devices and in the Notes app.": {"de": "Diese Notiz wird synchronisiert: Beim Löschen verschwindet sie auf allen Geräten und in der Notes-App.", "da": "Denne note synkroniseres: Når du sletter den, forsvinder den på alle enheder og i Notes-appen.", "it": "Questa nota è sincronizzata: eliminandola scompare da tutti i dispositivi e dall'app Notes.", "fr": "Cette note est synchronisée : la supprimer la retire de tous les appareils et de l'application Notes."},
+    "This note is synced: deleting it removes it on ALL devices and in the Notes app.": {"de": "Diese Notiz wird synchronisiert: Beim Löschen verschwindet sie auf ALLEN Geräten und in der Notes-App.", "da": "Denne note synkroniseres: Når du sletter den, forsvinder den på ALLE enheder og i Notes-appen.", "it": "Questa nota è sincronizzata: eliminandola scompare da TUTTI i dispositivi e dall'app Notes.", "fr": "Cette note est synchronisée : la supprimer la retire de TOUS les appareils et de l'application Notes."},
     "Font": {"de": "Schrift", "da": "Skrift", "it": "Carattere", "fr": "Écriture"},
     "Sync with Nextcloud": {"de": "Mit Nextcloud synchronisieren", "da": "Synkroniser med Nextcloud", "it": "Sincronizza con Nextcloud", "fr": "Synchroniser avec Nextcloud"},
     "Sync notes with Nextcloud (WebDAV)": {"de": "Notizen mit Nextcloud abgleichen (WebDAV)", "da": "Synkroniser noter med Nextcloud (WebDAV)", "it": "Sincronizza le note con Nextcloud (WebDAV)", "fr": "Synchroniser les notes avec Nextcloud (WebDAV)"},
@@ -222,9 +222,9 @@ def esc(s):
 
 def write_po(lang):
     lines = [
-        f"# Free Sticky Notes {lang} translation, version 1.39.4",
+        f"# Free Sticky Notes {lang} translation, version 1.39.6",
         'msgid ""', 'msgstr ""',
-        '"Project-Id-Version: org.chesi.freenotes 1.39.4\\n"',
+        '"Project-Id-Version: org.chesi.freenotes 1.39.6\\n"',
         f'"Language: {lang}\\n"',
         '"MIME-Version: 1.0\\n"',
         '"Content-Type: text/plain; charset=UTF-8\\n"',
@@ -274,7 +274,7 @@ def write_mo(lang):
 
 
 def write_pot():
-    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.39.4\\n"',
+    lines = ['msgid ""', 'msgstr ""', '"Project-Id-Version: org.chesi.freenotes 1.39.6\\n"',
              '"Content-Type: text/plain; charset=UTF-8\\n"', ""]
     for mid in SINGULAR:
         lines += [f'msgid "{esc(mid)}"', 'msgstr ""', ""]

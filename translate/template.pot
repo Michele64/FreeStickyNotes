@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: org.chesi.freenotes 1.39.4\n"
+"Project-Id-Version: org.chesi.freenotes 1.39.6\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Free Sticky Notes"
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Notes synced with the Notes app cannot contain images. Turn off the Notes app sync for this note first."
 msgstr ""
 
-msgid "This note is synced: deleting it removes it on all devices and in the Notes app."
+msgid "This note is synced: deleting it removes it on ALL devices and in the Notes app."
 msgstr ""
 
 msgid "Font"

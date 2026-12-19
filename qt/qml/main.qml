@@ -145,6 +145,12 @@ Item {
         }));
     }
 
+    function payloadCfg() {
+        // Qt: Abgleich läuft im eigenen Prozess, das Passwort kann direkt aus der Konfiguration kommen.
+        return { url: cfg.syncUrl, user: cfg.syncUser, password: cfg.syncPassword,
+                 folder: cfg.syncFolder, notesApp: cfg.syncNotesApp, notesFolder: cfg.syncNotesFolder };
+    }
+
     function noteKey(o) {
         return o.text + "\u0001" + o.html + "\u0001" + o.noteColor + "\u0001" + o.fontSize;
     }
@@ -182,9 +188,7 @@ Item {
             snap[o.noteId] = noteKey(o);
         }
         syncSnap = snap;
-        var payload = { cfg: { url: cfg.syncUrl, user: cfg.syncUser,
-                               password: cfg.syncPassword, folder: cfg.syncFolder,
-                               notesApp: cfg.syncNotesApp, notesFolder: cfg.syncNotesFolder }, notes: arr, skip: skip };
+        var payload = { cfg: payloadCfg(), notes: arr, skip: skip };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -200,8 +204,7 @@ Item {
             return;
         probeBusy = true;
         probeWatchdog.restart();
-        var payload = { probe: true, cfg: { url: cfg.syncUrl, user: cfg.syncUser,
-                                            password: cfg.syncPassword, folder: cfg.syncFolder } };
+        var payload = { probe: true, cfg: payloadCfg() };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -553,7 +556,8 @@ Item {
     function writeSettings() {
         var o = {};
         for (var i = 0; i < settingKeys.length; ++i)
-            o[settingKeys[i]] = cfg[settingKeys[i]];
+            if (settingKeys[i] !== "syncPassword")   // nicht über die Shell schreiben (Prozessliste), nc_sync.py ergänzt es lokal in settings.json
+                o[settingKeys[i]] = cfg[settingKeys[i]];
         execCounter++;
         exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && umask 077 && "
             + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "

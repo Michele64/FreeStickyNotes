@@ -16,7 +16,9 @@ angelegt, geändert oder gelöscht (Stand: mirror.json im Sync-Ordner); vorhande
 Text einer solchen Datei in der Notes-App, wird er zurück in die Haftnotiz übernommen (Umbenennen erkennt die Datei-ID von Nextcloud).
 
 Aufruf (Plasmoid):  printf %s <base64-JSON> | python3 nc_sync.py --data-dir ORDNER
-Eingabe:  {"cfg": {"url","user","password","folder"}, "notes": [{id,text,html,color,fs}, ...]}
+Eingabe:  {"cfg": {"url","user","password","folder","instanceTag"}, "notes": [{id,text,html,color,fs}, ...]}
+          "password" darf fehlen (Plasmoid): Dann wird es über "instanceTag" aus appletsrc gelesen,
+          damit es nicht in der Prozessliste auftaucht. Die Qt-App übergibt es direkt.
 Ausgabe:  Base64 von {"ok", "error", "detail", "updated", "added", "removed", "stats"}
 """
 import base64
@@ -180,6 +182,105 @@ def home_loc(s):
         return s or ""
     h = _home()
     return s.replace("file://~/", "file://" + ("" if h.startswith("/") else "/") + h + "/")
+
+
+# ---------------------------------------------------------------- Plasma-Konfiguration (Passwort)
+# Das Plasmoid übergibt das Nextcloud-Passwort nicht mehr im Payload: Der Aufruf läuft über ein Shell-
+# Kommando und stünde damit samt Passwort in der Prozessliste, für alle lokalen Benutzer lesbar. main.qml
+# vergibt stattdessen pro Widget-Instanz eine Kennung (syncInstanceTag); dieses Skript findet darüber die
+# passende Gruppe in appletsrc und liest syncPassword selbst. Die Qt-App übergibt das Passwort weiterhin
+# direkt (cfg["password"]), dort läuft der Abgleich im eigenen Prozess.
+
+
+def kcfg_unescape(v):
+    """KConfig-INI-Escapes auflösen (\\\\, \\n, \\t, \\r, \\s)."""
+    out = []
+    i = 0
+    while i < len(v):
+        if v[i] == "\\" and i + 1 < len(v):
+            n = v[i + 1]
+            out.append({"n": "\n", "t": "\t", "r": "\r", "s": " ", "\\": "\\"}.get(n, n))
+            i += 2
+        else:
+            out.append(v[i])
+            i += 1
+    return "".join(out)
+
+
+def plasma_groups(path):
+    """Liste (Gruppenname, {Schlüssel: Wert}) für alle Gruppen einer KConfig-INI-Datei."""
+    out = []
+    group = None
+    entries = {}
+    try:
+        lines = path.read_text("utf-8", "replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        if line.startswith("[") and line.endswith("]"):
+            if group is not None:
+                out.append((group, entries))
+            group, entries = line[1:-1], {}
+        elif group is not None and "=" in line and not line.startswith("#"):
+            k, v = line.split("=", 1)
+            entries[kcfg_unescape(k)] = kcfg_unescape(v)
+    if group is not None:
+        out.append((group, entries))
+    return out
+
+
+_PLASMA_CACHE = {}          # tag -> (mtime der appletsrc, Gruppenname)
+
+
+def plasma_password(tag, timeout=8.0):
+    """syncPassword der Widget-Instanz mit syncInstanceTag == tag aus appletsrc lesen.
+    Wartet kurz, falls Plasma die Konfiguration gerade erst geändert hat und noch nicht geschrieben hat.
+    Ist die Datei länger unverändert und die Kennung unbekannt, kommt sofort "" zurück."""
+    if not tag:
+        return ""
+    path = Path.home() / ".config" / "plasma-org.kde.plasma.desktop-appletsrc"
+    deadline = time.time() + timeout
+    while True:
+        try:
+            mtime = path.stat().st_mtime
+        except OSError:
+            mtime = None
+        groups = plasma_groups(path)
+        hit = _PLASMA_CACHE.get(tag)
+        if hit and hit[0] == mtime:                    # bekannte Gruppe: gezielt nachsehen
+            for g, entries in groups:
+                if g == hit[1]:
+                    return entries.get("syncPassword") or ""
+        for g, entries in groups:                      # sonst (oder nach Änderungen): alles durchsuchen
+            if entries.get("syncInstanceTag") == tag:
+                _PLASMA_CACHE[tag] = (mtime, g)
+                return entries.get("syncPassword") or ""
+        fresh = mtime is not None and time.time() - mtime < 30
+        if not fresh or time.time() >= deadline:
+            return ""
+        time.sleep(0.25)
+
+
+def settings_password(data_dir, password):
+    """Passwort in settings.json ergänzen (0600). QML schreibt die Datei ohne Passwort (Shell-Aufruf,
+    Prozessliste), dieses Skript ergänzt es lokal, damit Sicherung/Wiederherstellung weiter funktioniert."""
+    try:
+        p = Path(data_dir) / "settings.json"
+        try:
+            o = json.loads(p.read_text("utf-8"))
+        except (OSError, ValueError):
+            o = {}
+        if o.get("syncPassword") == password:
+            return
+        o["syncPassword"] = password
+        tmp = p.with_name(p.name + ".tmp")
+        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(o, ensure_ascii=False, indent=1))
+        os.replace(str(tmp), str(p))
+        os.chmod(str(p), 0o600)
+    except Exception:
+        pass
 
 
 def tokenize(html):
@@ -770,10 +871,18 @@ def sync(payload, data_dir, img_dir):
     _DATA[0] = Path(data_dir)
     try:
         cfg = payload.get("cfg") or {}
-        dav = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), cfg.get("folder"))
-        key = hashlib.sha1(("%s|%s|%s" % (dav.base, cfg.get("user"), "v1")).encode("utf-8")).hexdigest()
         data_dir = Path(data_dir)
         img_dir = Path(img_dir)
+        if not cfg.get("password"):
+            # Plasmoid: kein Passwort im Payload (Prozessliste), stattdessen über die Instanz-Kennung
+            # aus appletsrc lesen. Die Qt-App übergibt es direkt und überspringt diesen Zweig.
+            pw = plasma_password(cfg.get("instanceTag") or "")
+            if not pw:
+                raise SyncError("config", "Nextcloud-Passwort nicht gefunden (Instanz-Kennung syncInstanceTag fehlt oder Plasma-Konfiguration nicht gespeichert)")
+            cfg = dict(cfg, password=pw)
+            settings_password(data_dir, pw)
+        dav = Dav(cfg.get("url"), cfg.get("user"), cfg.get("password"), cfg.get("folder"))
+        key = hashlib.sha1(("%s|%s|%s" % (dav.base, cfg.get("user"), "v1")).encode("utf-8")).hexdigest()
         state_file = data_dir / "sync-state.json"
         state = load_state(state_file, key)
         if payload.get("probe"):                        # Schnellabfrage: hat sich auf dem Server etwas geändert? (nichts schreiben)

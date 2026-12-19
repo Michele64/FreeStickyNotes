@@ -153,6 +153,20 @@ PlasmoidItem {
         }));
     }
 
+    function payloadCfg() {
+        // Das Passwort wird hier bewusst NICHT übergeben: Der Befehl landet als Shell-Kommando in der
+        // Prozessliste und wäre dort für alle lokalen Benutzer lesbar. nc_sync.py liest es stattdessen
+        // selbst aus der Plasma-Konfiguration (appletsrc), gefunden über die Instanz-Kennung
+        // syncInstanceTag. Nur die Qt-Version reicht es direkt durch (Abgleich im eigenen Prozess,
+        // siehe tools/make_qt.py).
+        if (!Plasmoid.configuration.syncInstanceTag)
+            Plasmoid.configuration.syncInstanceTag = "fsn-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1073741824).toString(36);
+        return { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
+                 folder: Plasmoid.configuration.syncFolder, notesApp: Plasmoid.configuration.syncNotesApp,
+                 notesFolder: Plasmoid.configuration.syncNotesFolder,
+                 instanceTag: Plasmoid.configuration.syncInstanceTag };
+    }
+
     function noteKey(o) {
         return o.text + "\u0001" + o.html + "\u0001" + o.noteColor + "\u0001" + o.fontSize;
     }
@@ -190,9 +204,7 @@ PlasmoidItem {
             snap[o.noteId] = noteKey(o);
         }
         syncSnap = snap;
-        var payload = { cfg: { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
-                               password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder,
-                               notesApp: Plasmoid.configuration.syncNotesApp, notesFolder: Plasmoid.configuration.syncNotesFolder }, notes: arr, skip: skip };
+        var payload = { cfg: payloadCfg(), notes: arr, skip: skip };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -208,8 +220,7 @@ PlasmoidItem {
             return;
         probeBusy = true;
         probeWatchdog.restart();
-        var payload = { probe: true, cfg: { url: Plasmoid.configuration.syncUrl, user: Plasmoid.configuration.syncUser,
-                                            password: Plasmoid.configuration.syncPassword, folder: Plasmoid.configuration.syncFolder } };
+        var payload = { probe: true, cfg: payloadCfg() };
         var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/nc_sync.py")).replace(/^file:\/\//, ""));
         execCounter++;
         exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
@@ -553,7 +564,8 @@ PlasmoidItem {
     function writeSettings() {
         var o = {};
         for (var i = 0; i < settingKeys.length; ++i)
-            o[settingKeys[i]] = Plasmoid.configuration[settingKeys[i]];
+            if (settingKeys[i] !== "syncPassword")   // nicht über die Shell schreiben (Prozessliste), nc_sync.py ergänzt es lokal in settings.json
+                o[settingKeys[i]] = Plasmoid.configuration[settingKeys[i]];
         execCounter++;
         exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes\" && cd \"$HOME/.local/share/freenotes\" && umask 077 && "
             + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "

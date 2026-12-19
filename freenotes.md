@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.39.11
+**Version:** 1.39.12
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -76,6 +76,7 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 
 ## Änderungsprotokoll
 
+- **1.39.12** – Review-Fixes: Ungenutzte Einstellungsseite configAbout.qml entfernt (war seit 1.34.4 durch die Seite „Updates“ ersetzt); Sync akzeptiert nur noch HTTPS-Serveradressen und lehnt Adressen mit eingebetteten Zugangsdaten ab (das App-Passwort würde bei HTTP im Klartext übertragen); doppelter Kommentar im Schatten-Code bereinigt. Qt-App: gleiche Änderungen.
 - **1.39.11** – Sync: Das Nextcloud-Passwort steht nicht mehr in Shell-Kommandos und damit nicht mehr in der Prozessliste (dort für alle lokalen Benutzer lesbar). Das Plasmoid übergibt es nicht mehr im Sync-Payload; nc_sync.py liest es über die Instanz-Kennung syncInstanceTag selbst aus der Plasma-Konfiguration (appletsrc) und ergänzt es lokal in settings.json (0600). Qt-App: gleiche Änderung.
 - **1.39.10** – Datei- und Audio-Links im Home-Ordner (`file:///home/<Benutzer>/…`) sind benutzerunabhängig: Im Sync und in den Notes-App-Kopien stehen sie als `file://~/…`, jeder Rechner setzt seinen eigenen Home-Ordner ein. Pfade außerhalb des Home-Ordners und fremde Home-Pfade bleiben unverändert. Qt-App: gleiche Änderung.
 - **1.39.9** – Musik-Player: Pfad-Tooltip kommt jetzt von der Notizfläche (die über dem Player liegt und die Maus abfängt), dadurch immer sichtbar, auch vor dem ersten Abspielen und nach einem Sync. Qt-App: gleiche Änderung.

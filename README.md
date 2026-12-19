@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.39.11
+**Version:** 1.39.12
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -28,7 +28,7 @@ Beide Versionen teilen sich den Quelltext der Notizfenster: Das QML der Qt-App w
 ./install.sh --remove   # deinstalliert
 ```
 
-Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.39.11.plasmoid`
+Oder manuell: `kpackagetool6 -t Plasma/Applet -i FreeStickyNotes-1.39.12.plasmoid`
 
 **Im Systemabschnitt anzeigen:** Rechtsklick auf die Systemabschnitt-Pfeile/-Symbole → *Systemabschnitt-Einstellungen* →
 *Einträge* → bei **Freie Haftnotizen** „Immer anzeigen“ wählen.

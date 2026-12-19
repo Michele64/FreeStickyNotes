@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.6)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.7)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -2074,13 +2074,14 @@ Window {
                             hoverEnabled: true
                             enabled: modelData.enabled !== false
                             QQC2.ToolTip {
+                                id: delTip
                                 visible: itemArea.containsMouse && !!modelData.tip
                                 delay: 300
                                 contentItem: Text {
                                     width: 250
                                     text: modelData.tip || ""
                                     wrapMode: Text.WordWrap
-                                    font.pixelSize: 12
+                                    font: delTip.font                                   // Standardschrift der Tooltips (wie alle anderen)
                                     color: palette.toolTipText                          // Theme-Farbe: auch im Dunkelmodus gut lesbar
                                 }
                             }

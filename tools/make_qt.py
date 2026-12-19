@@ -162,6 +162,13 @@ def make_main():
                 notesModel.countPinned();
                 saveTimer.restart();
             }''')
+    # Passwort beim Abgleich: Im Plasmoid steht es nicht im Payload (Shell-Kommandos sind in der
+    # Prozessliste lesbar), dort liest nc_sync.py es über syncInstanceTag aus appletsrc. In der
+    # Qt-Version läuft der Abgleich im eigenen Prozess (app.py), hier darf es direkt aus der Konfiguration
+    # kommen. payloadCfg wird deshalb komplett ersetzt.
+    s = replace_function(s, "payloadCfg", '''        // Qt: Abgleich läuft im eigenen Prozess, das Passwort kann direkt aus der Konfiguration kommen.
+        return { url: cfg.syncUrl, user: cfg.syncUser, password: cfg.syncPassword,
+                 folder: cfg.syncFolder, notesApp: cfg.syncNotesApp, notesFolder: cfg.syncNotesFolder };''')
     # Aufrufe aus dem Tray-Menü (Python)
     s = s.replace("    Component.onCompleted: loadNotes()", """    function trayNew() { addNote(); }
     function trayToggle() { toggleAll(); }

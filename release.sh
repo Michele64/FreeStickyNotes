@@ -85,6 +85,12 @@ if [[ $DRY -eq 1 ]]; then
     exit 0
 fi
 
+# Archiv-Kopie ins Projektverzeichnis (Elternordner des Repos): das Gesamt-ZIP landet dort
+# neben den älteren Archiv-ZIPs (<projekt>/<projekt>-<version>.zip), nicht nur in dist/.
+if [[ "$WHAT" != "qt" && -f "$DIST/FreeStickyNotes-$PV.zip" ]]; then
+    cp -f "$DIST/FreeStickyNotes-$PV.zip" "../FreeStickyNotes-$PV.zip" && echo "Archiv abgelegt: ../FreeStickyNotes-$PV.zip"
+fi
+
 step "Commit"
 git add -A
 if git diff --cached --quiet; then echo "Keine Änderungen zu committen."; else

@@ -54,9 +54,11 @@ step "Pakete bauen nach dist/"
 rm -rf "$DIST"; mkdir -p "$DIST"
 if [[ "$WHAT" != "qt" ]]; then
     ( cd plasmoid && zip -qr "$DIST/FreeStickyNotes-$PV.plasmoid" . -x '*__pycache__*' )
-    mkdir -p "$TMP/p/FreeStickyNotes" && cp -r plasmoid icons translate tools install.sh update.sh README.md freenotes.md LICENSE "$TMP/p/FreeStickyNotes/" 2>/dev/null
-    rm -rf "$TMP/p/FreeStickyNotes/translate/build_translations.py" "$TMP/p/FreeStickyNotes/translate/extra_langs.py" "$TMP/p/FreeStickyNotes/translate/__pycache__"
-    ( cd "$TMP/p" && zip -qr "$DIST/FreeStickyNotes-$PV.zip" FreeStickyNotes -x '*__pycache__*' )
+    # Gesamtprojekt-ZIP: das komplette Projekt wie die manuellen Archive (plasmoid, qt, tools,
+    # translate, icons plus alle Root-Dateien) - ohne .git, dist, __pycache__ und Build-Artefakte.
+    mkdir -p "$TMP/p/FreeStickyNotes" && cp -r plasmoid qt icons translate tools install.sh update.sh release.sh README.md freenotes.md LICENSE .gitattributes .gitignore "$TMP/p/FreeStickyNotes/" 2>/dev/null
+    find "$TMP/p" \( -name __pycache__ -o -name venv -o -name .venv \) -prune -exec rm -rf {} +
+    ( cd "$TMP/p" && zip -qr "$DIST/FreeStickyNotes-$PV.zip" FreeStickyNotes -x '*__pycache__*' '*.pyc' )
 fi
 if [[ "$WHAT" != "plasmoid" ]]; then
     mkdir -p "$TMP/q/FreeStickyNotes-Qt" && cp -r qt icons translate LICENSE update.sh "$TMP/q/FreeStickyNotes-Qt/"

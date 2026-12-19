@@ -55,6 +55,18 @@ class Dav:
         url = (url or "").strip().rstrip("/")
         if not url or not user:
             raise SyncError("config")
+        # URL validieren: HTTPS erzwingen (Basic Auth wäre bei HTTP im Klartext),
+        # wohlgeformte URL mit Host verlangen, keine eingebetteten Credentials erlauben.
+        try:
+            parsed = urllib.parse.urlparse(url)
+        except ValueError:
+            raise SyncError("config", "Ungültige Server-Adresse")
+        if parsed.scheme != "https":
+            raise SyncError("config", "Nur HTTPS-Verbindungen sind erlaubt (Basic Auth wäre bei HTTP im Klartext lesbar)")
+        if not parsed.hostname:
+            raise SyncError("config", "Server-Adresse ohne Hostname")
+        if parsed.username or parsed.password:
+            raise SyncError("config", "Server-Adresse darf keine Zugangsdaten enthalten (bitte separat eingeben)")
         if "/remote.php/" in url or "/dav/" in url + "/":
             base = url
         else:

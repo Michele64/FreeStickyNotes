@@ -1156,7 +1156,7 @@ Window {
                 z: -1
                 ShapePath {
                     fillRule: ShapePath.OddEvenFill      // Loch in Blattform: Schatten nur außerhalb des Blatts
-                    fillColor: Qt.rgba(0, 0, 0, a * dlg.paperAlpha)   // Schatten macht die Transparenz mit   // Schatten macht die Transparenz mit
+                    fillColor: Qt.rgba(0, 0, 0, a * dlg.paperAlpha)   // Schatten macht die Transparenz mit
                     strokeColor: "transparent"
                     // gepinnt: kein Schatten an der Oberkante, an den Seiten keilförmig von oben (0) nach unten (voll)
                     startX: pin ? 0 : -e + r; startY: pin ? t0 : -e

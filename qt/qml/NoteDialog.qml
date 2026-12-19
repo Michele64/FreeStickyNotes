@@ -1,6 +1,6 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/NoteDialog.qml)
 /*
- * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.8)
+ * Ein einzelnes, frei verschiebbares Notizfenster (Version 1.39.9)
  *
  * Eigenständige Qt-Version (aus dem Plasmoid-Code generiert, tools/make_qt.py) - daher können
  * x/y hier direkt gesetzt und gespeichert werden.
@@ -1826,6 +1826,10 @@ Window {
             property bool hoverIsLink: false
             property bool overIcon: false      // über Play/Pause eines Players
             property bool overBar: false       // über dem Rest eines Players
+            property string overAudioUrl: ""   // Datei des Players unter der Maus (für den Pfad-Tooltip)
+            QQC2.ToolTip.visible: (overBar || overIcon) && !pressed && overAudioUrl !== ""
+            QQC2.ToolTip.delay: 500
+            QQC2.ToolTip.text: decodeURIComponent(String(overAudioUrl).replace(/^file:\/\//, ""))
             property rect hoverRect: Qt.rect(0, 0, 0, 0)
             property var pending: null
             function hit(x, y) {
@@ -1860,22 +1864,24 @@ Window {
                     return;
                 }
                 hoverIsLink = hit(mouse.x, mouse.y) !== null && !pressed;
-                var pe = mapToItem(editor, mouse.x, mouse.y), ic = false, br = false;
+                var pe = mapToItem(editor, mouse.x, mouse.y), ic = false, br = false, au = "";
                 for (var a = 0; a < dlg.audioItems.length; ++a) {
                     var ar = editor.positionToRectangle(dlg.audioItems[a].pos);
                     if (pe.y >= ar.y && pe.y <= ar.y + ar.height && pe.x >= editor.leftPadding) {
                         br = true;
+                        au = dlg.audioItems[a].url;
                         ic = pe.x <= editor.leftPadding + ar.height;
                     }
                 }
                 overIcon = ic;
                 overBar = br && !ic;
+                overAudioUrl = au;
                 if (dlg.debugRects) {
                     var q = mapToItem(editor, mouse.x, mouse.y);
                     hoverRect = editor.positionToRectangle(editor.positionAt(q.x, q.y));
                 }
             }
-            onExited: { hoverIsLink = false; overIcon = false; overBar = false; }
+            onExited: { hoverIsLink = false; overIcon = false; overBar = false; overAudioUrl = ""; }
             onPressed: mouse => {
                 if (mouse.button === Qt.RightButton) {
                     var q = mapToItem(bg, mouse.x, mouse.y);

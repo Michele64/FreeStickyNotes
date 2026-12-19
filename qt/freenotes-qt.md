@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.39.7
+**Version:** 1.39.8
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -37,6 +37,7 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 
 ## Änderungsprotokoll
 
+- **1.39.8** – Musik-Player: Pfad-Tooltip über das Hover der Player-Fläche (MouseArea) statt HoverHandler; war nicht sichtbar. Qt-App: gleiche Änderung.
 - **1.39.7** – Lösch-Warnung: Tooltip nutzt wieder die Standardschrift (war in Plasma zu klein). Qt-App: gleiche Änderung.
 - **1.39.6** – Lösch-Warnung: nur das Wort „ALLEN“ in Großbuchstaben, Textfarbe wieder die des Themes (im Dunkelmodus lesbar). Qt-App: gleiche Änderung.
 - **1.39.5** – Warn-Tooltip bei „Notiz löschen“ in Großbuchstaben, fett und rot. Qt-App: gleiche Änderung.

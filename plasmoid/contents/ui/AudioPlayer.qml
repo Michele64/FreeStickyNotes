@@ -137,6 +137,11 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        hoverEnabled: true
+        // Tooltip: voller Dateipfad (zeigt z. B., dass die Datei auf diesem Rechner nicht liegt), bei Fehler mit Meldung
+        QQC2.ToolTip.visible: containsMouse && !pressed
+        QQC2.ToolTip.delay: 500
+        QQC2.ToolTip.text: decodeURIComponent(String(p.source).replace(/^file:\/\//, "")) + (player.error !== MediaPlayer.NoError && player.errorString !== "" ? "\n" + player.errorString : "")
         function seek(x) {
             if (player.duration > 0)
                 player.position = Math.max(0, Math.min(1, x / p.width)) * player.duration;
@@ -169,13 +174,6 @@ Item {
             if (mouse.x >= p.height)
                 seek(mouse.x);
         }
-    }
-    // Tooltip: voller Dateipfad (zeigt z. B., dass die Datei auf diesem Rechner nicht liegt), bei Fehler mit Meldung
-    HoverHandler { id: hov }
-    QQC2.ToolTip {
-        visible: hov.hovered
-        delay: 500
-        text: decodeURIComponent(String(p.source).replace(/^file:\/\//, "")) + (player.error !== MediaPlayer.NoError && player.errorString !== "" ? "\n" + player.errorString : "")
     }
     Component.onDestruction: player.stop()
 }

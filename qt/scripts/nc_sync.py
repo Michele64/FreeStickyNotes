@@ -160,6 +160,28 @@ class Dav:
 
 
 # ---------------------------------------------------------------- Notizen
+def _home():
+    return Path.home().as_posix().rstrip("/")
+
+
+def home_tok(s):
+    """Datei-Adressen im eigenen Home-Ordner (file:///home/<Benutzer>/…) durch file://~/… ersetzen: gleicher Inhalt auf jedem Rechner/Benutzer."""
+    if not s or "file://" not in s:
+        return s or ""
+    h = _home()
+    for v in {h, urllib.parse.quote(h)}:
+        s = s.replace("file://" + ("" if v.startswith("/") else "/") + v + "/", "file://~/")
+    return s
+
+
+def home_loc(s):
+    """Umkehrung von home_tok: ~ durch den Home-Ordner dieses Rechners ersetzen."""
+    if not s or "file://~/" not in s:
+        return s or ""
+    h = _home()
+    return s.replace("file://~/", "file://" + ("" if h.startswith("/") else "/") + h + "/")
+
+
 def tokenize(html):
     """Lokale Bild-URLs (…/images/NAME) durch den Platzhalter ersetzen."""
     return IMG_RE.sub(lambda m: m.group(1) + TOKEN + m.group(3) + m.group(4), html or "")
@@ -174,7 +196,7 @@ def image_names(html):
 
 
 def content_of(n):
-    return {"text": n.get("text") or "", "html": tokenize(n.get("html") or ""),
+    return {"text": home_tok(n.get("text") or ""), "html": home_tok(tokenize(n.get("html") or "")),
             "color": n.get("color") or "", "fs": int(n.get("fs") or 15)}
 
 
@@ -767,7 +789,7 @@ def sync(payload, data_dir, img_dir):
             state = None
             return res
         img_prefix = img_dir.as_uri() + "/"
-        local = {n["id"]: n for n in payload.get("notes", []) if n.get("id")}
+        local = {n["id"]: dict(n, text=home_tok(n.get("text") or ""), html=home_tok(n.get("html") or "")) for n in payload.get("notes", []) if n.get("id")}    # intern mit ~ statt Home-Pfad
         optout = {k for k, n in local.items() if n.get("na") is False}      # Notizen, die nicht mit der Notes-App abgeglichen werden sollen
         S = state["notes"]
         st = res["stats"]
@@ -923,6 +945,9 @@ def sync(payload, data_dir, img_dir):
         if st["up"] or st["removed"]:                   # eigene Änderungen auf dem Server: nicht als fremde Änderung melden
             tree = dav.folder_etag("notes")
         state["tree"] = "" if retry else tree           # leer: die nächste Schnellabfrage löst gleich wieder einen Abgleich aus
+        for n in res["updated"] + res["added"]:         # zurück an diesen Rechner anpassen: ~ -> eigener Home-Ordner
+            n["text"] = home_loc(n.get("text") or "")
+            n["html"] = home_loc(n.get("html") or "")
         res["ok"] = True
     except SyncError as e:
         res["error"], res["detail"] = e.code, e.detail

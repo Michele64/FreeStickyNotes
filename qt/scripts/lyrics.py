@@ -198,8 +198,9 @@ def sidecar_lyrics(path):
 def online_lyrics(artist, title, album, length_ms):
     """Online-Suche bei lrclib.net (kein API-Key nötig).
 
-    Übertragen werden Interpret, Titel, Album und Dauer. Gibt (text, synced) zurück
-    wie embedded_lyrics; (None, None) bei keinem Treffer oder Fehler (z. B. offline).
+    Übertragen werden Interpret, Titel, Album und Dauer. Gibt (text, synced, hit_artist, hit_title)
+    zurück wie embedded_lyrics plus Künstler/Titel des lrclib-Treffers (für die Plausibilitätsprüfung
+    beim Einbetten); (None, None, "", "") bei keinem Treffer oder Fehler (z. B. offline).
     """
     def get(url):
         req = urllib.request.Request(url, headers={"User-Agent": "freenotes-qt/1.41"})
@@ -225,11 +226,11 @@ def online_lyrics(artist, title, album, length_ms):
         except Exception:
             data = None
     if not data:
-        return None, None
+        return None, None, "", ""
     raw = data.get("syncedLyrics") or data.get("plainLyrics") or ""
     if not raw.strip():
-        return None, None
-    return raw, parse_lrc(raw)
+        return None, None, "", ""
+    return raw, parse_lrc(raw), data.get("artistName") or "", data.get("trackName") or ""
 
 
 def embed_lyrics(path, text, overwrite=False):
@@ -282,24 +283,49 @@ def _norm_lyric_lines(text):
     return out
 
 
-def same_lyrics_content(a, b):
+def same_lyrics_content(a, b, threshold=0.75):
     """Inhaltsabgleich zweier Liedtexte: stimmen sie überein (Zeitstempel/Formatierung egal)?"""
     la, lb = _norm_lyric_lines(a), _norm_lyric_lines(b)
     if not la or not lb:
         return False
-    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= 0.75
+    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
 
 
-def upgrade_embedded_lyrics(path, new_text):
+def _norm_title(s):
+    """Normalform für Künstler/Titel-Vergleich: klein, ohne Klammerzusätze, Feature-Angaben, Satzzeichen."""
+    s = re.sub(r"[\(\[].*?[\)\]]", " ", (s or "").lower())
+    s = re.sub(r"\b(feat|featuring|ft)\b\.?.*$", " ", s)
+    s = re.sub(r"[^\w ]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def titles_plausible(meta_artist, meta_title, hit_artist, hit_title):
+    """True, wenn Künstler UND Titel des Online-Treffers plausibel zum Track passen
+    (normalisiert gleich oder Ähnlichkeit >= 0.8 je Feld)."""
+    if not hit_artist or not hit_title:
+        return False
+
+    def sim(a, b):
+        a, b = _norm_title(a), _norm_title(b)
+        if not a or not b:
+            return 0.0
+        return 1.0 if a == b else difflib.SequenceMatcher(None, a, b).ratio()
+
+    return sim(meta_artist, hit_artist) >= 0.8 and sim(meta_title, hit_title) >= 0.8
+
+
+def upgrade_embedded_lyrics(path, new_text, relaxed=False):
     """Ersetzt vorhandene ungetimte Embedded-Lyrics durch getimte, wenn der Inhaltsabgleich
     übereinstimmt (gleiche Lyrics, nur mit Zeitstempeln); bei abweichendem Inhalt bleibt die
-    Datei unverändert. Gibt True zurück, wenn die Datei geändert wurde."""
+    Datei unverändert. Bei relaxed=True (Künstler/Titel des Online-Treffers plausibel gleich)
+    gilt die gesenkte Schwelle 0.30 statt 0.75 – dann reichen auch abweichende Transkriptionen
+    desselben Songs. Gibt True zurück, wenn die Datei geändert wurde."""
     old_text, old_synced = embedded_lyrics(path)
     if not old_text:
         return embed_lyrics(path, new_text)          # keine vorhandenen: normal einbetten
     if old_synced:
         return False                                 # schon getimt: nichts zu verbessern
-    if not same_lyrics_content(old_text, new_text):
+    if not same_lyrics_content(old_text, new_text, 0.30 if relaxed else 0.75):
         return False                                 # anderer Inhalt: nicht überschreiben
     return embed_lyrics(path, new_text, overwrite=True)
 
@@ -321,12 +347,12 @@ class _Fetcher(QObject):
 
     def _work(self, key, meta):
         try:
-            text, synced = online_lyrics(meta["artist"], meta["title"],
-                                         meta["album"], meta["length_ms"])
+            text, synced, ha, ht = online_lyrics(meta["artist"], meta["title"],
+                                                 meta["album"], meta["length_ms"])
         except Exception:
-            text, synced = None, None
+            text, synced, ha, ht = None, None, "", ""
         self._inflight.discard(key)
-        self.result.emit((key, text, synced))
+        self.result.emit((key, text, synced, ha, ht))
 
 
 # ---------------------------------------------------------------- Controller für die Notiz-Anzeige
@@ -457,8 +483,8 @@ class LyricsController(QObject):
             self.cleared.emit(noteId)
 
     def _on_online(self, payload):
-        key, text, synced = payload
-        self._online_cache[key] = (text, synced)
+        key, text, synced, ha, ht = payload
+        self._online_cache[key] = (text, synced, ha, ht)
         if self.active_id:
             self._last_key = None     # Ergebnis neu anzeigen
             self._tick()
@@ -477,7 +503,8 @@ class LyricsController(QObject):
         if embed and self._opt("lyricsEmbed", False):
             path, text = embed[0], embed[1]
             mode = embed[2] if len(embed) > 2 else "new"
-            ok = upgrade_embedded_lyrics(path, text) if mode == "upgrade" else embed_lyrics(path, text)
+            relaxed = embed[3] if len(embed) > 3 else False
+            ok = upgrade_embedded_lyrics(path, text, relaxed) if mode == "upgrade" else embed_lyrics(path, text)
             if ok:
                 self._last_key = None   # nächster Tick findet die Lyrics lokal ("embedded")
 
@@ -565,14 +592,16 @@ class LyricsController(QObject):
         if online and (not text or local_untimed):
             cached = self._online_cache.get(tkey)
             if cached is not None:
-                otext, osynced = cached
+                otext, osynced, oha, oht = cached
                 if otext and (not text or osynced):
                     text, synced = otext, osynced
                     suffix = " · " + self.tr("online")
                     if path:
                         # "new": Datei hat keine eigenen Lyrics; "upgrade": vorhandene ungetimte
-                        # werden nach Inhaltsabgleich durch die getimten ersetzt
-                        embed = (path, text, "new" if not file_lyrics else "upgrade")
+                        # werden nach Inhaltsabgleich durch die getimten ersetzt. Passen Künstler/
+                        # Titel des Treffers plausibel zum Track, gilt die gesenkte Schwelle (0.30).
+                        relaxed = titles_plausible(meta["artist"], meta["title"], oha, oht)
+                        embed = (path, text, "new" if not file_lyrics else "upgrade", relaxed)
                 elif not text:
                     suffix = " · " + self.tr("no lyrics")
             elif not text:

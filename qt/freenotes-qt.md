@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.42.1
+**Version:** 1.42.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -38,6 +38,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 * Liedtext-Engine: Python-Controller (`scripts/lyrics.py`, Context-Property `lyrics`) statt QML/JS-Engine (`ui/lyrics.js` + markierter Block in main.qml, MPRIS per gdbus-Exec, Tags per `scripts/lyrics_tags.py`, Online per curl). Die Notiz-Dialog-UI und die AudioPlayer-Meldung (`hub.lyricsInternalPlayer`) sind gemeinsam; die Qt-App leitet die Spieler-Meldung an den Python-Controller weiter, das Plasmoid verarbeitet sie in der QML/JS-Engine.
 
 ## Änderungsprotokoll
+
+- **1.42.2** – Einbett-Regel verfeinert (Python-Controller): `online_lyrics()` führt Künstler/Titel des lrclib-Treffers mit (Cache jetzt 4-Tupel); neu `titles_plausible()` (normalisierte Übereinstimmung ≥ 0,8 je Feld, Feature-/Klammerzusätze ignoriert); `upgrade_embedded_lyrics(path, text, relaxed)` nutzt bei plausiblem Treffer die Schwelle 0,30 statt 0,75. `_build` berechnet das Flag aus Treffer- und Track-Metadaten und reicht es im Embed-Tupel durch, `_tick` wendet es an. Plasmoid-Pendant: Embed-Kommando mit optionalem base64-JSON (ha/ht/ma/mt) an `lyrics_tags.py`.
 
 - **1.42.1** – Fix (Python-Controller `scripts/lyrics.py`, Plasmoid-Pendant siehe freenotes.md): Verarbeitet wird nur noch **eindeutiges Audio** (`is_audio()`: Content-Type „audio/…“ oder bekannte Audio-Endung) – Videos und unbekannte Quellen werden bei der Quellen-Wahl übersprungen, auch beim notiz-internen Player. Lief nichts Eindeutiges, erscheint „No audio player found“ (neue msgids in allen .po-Dateien, .mo mit po2mo.py kompiliert).
 

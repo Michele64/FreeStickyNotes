@@ -126,24 +126,53 @@ def _norm_lyric_lines(text):
     return out
 
 
-def same_lyrics_content(a, b):
+def same_lyrics_content(a, b, threshold=0.75):
     """Inhaltsabgleich zweier Liedtexte: stimmen sie ueberein (Zeitstempel/Format egal)?"""
     import difflib
     la, lb = _norm_lyric_lines(a), _norm_lyric_lines(b)
     if not la or not lb:
         return False
-    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= 0.75
+    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
 
 
-def upgrade_embedded_lyrics(path, new_text):
+def _norm_title(s):
+    """Normalform fuer Künstler/Titel-Vergleich: klein, ohne Klammerzusaetze, Feature-Angaben, Satzzeichen."""
+    s = re.sub(r"[\(\[].*?[\)\]]", " ", (s or "").lower())
+    s = re.sub(r"\b(feat|featuring|ft)\b\.?.*$", " ", s)
+    s = re.sub(r"[^\w ]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def titles_plausible(meta_artist, meta_title, hit_artist, hit_title):
+    """True, wenn Künstler UND Titel des Online-Treffers plausibel zum Track passen
+    (normalisiert gleich oder Aehnlichkeit >= 0.8 je Feld)."""
+    if not hit_artist or not hit_title:
+        return False
+    import difflib
+
+    def sim(a, b):
+        a, b = _norm_title(a), _norm_title(b)
+        if not a or not b:
+            return 0.0
+        return 1.0 if a == b else difflib.SequenceMatcher(None, a, b).ratio()
+
+    return sim(meta_artist, hit_artist) >= 0.8 and sim(meta_title, hit_title) >= 0.8
+
+
+def upgrade_embedded_lyrics(path, new_text, info=None):
     """Ersetzt vorhandene ungetimte Embedded-Lyrics durch getimte, wenn der Inhaltsabgleich
-    uebereinstimmt; bei abweichendem Inhalt bleibt die Datei unveraendert."""
+    uebereinstimmt; bei abweichendem Inhalt bleibt die Datei unveraendert. info = Dict mit
+    "ha"/"ht" (Künstler/Titel des Online-Treffers) und "ma"/"mt" (des Tracks): passen sie
+    plausibel zusammen, gilt die gesenkte Schwelle 0.30 statt 0.75 – dann reichen auch
+    abweichende Transkriptionen desselben Songs."""
     old_text, old_synced = embedded_lyrics(path)
     if not old_text:
         return embed_lyrics(path, new_text)
     if old_synced:
         return False                                 # schon getimt: nichts zu verbessern
-    if not same_lyrics_content(old_text, new_text):
+    relaxed = bool(info) and titles_plausible(info.get("ma", ""), info.get("mt", ""),
+                                             info.get("ha", ""), info.get("ht", ""))
+    if not same_lyrics_content(old_text, new_text, 0.30 if relaxed else 0.75):
         return False                                 # anderer Inhalt: nicht ueberschreiben
     return embed_lyrics(path, new_text, overwrite=True)
 
@@ -158,7 +187,7 @@ def _b64d(s):
 
 def main(argv):
     if len(argv) < 3:
-        print("usage: lyrics_tags.py read <path> | write <path> <b64> | upgrade <path> <b64>",
+        print("usage: lyrics_tags.py read <path> | write <path> <b64> | upgrade <path> <b64> [<b64info>]",
               file=sys.stderr)
         return 2
     cmd, path = argv[1], argv[2]
@@ -173,7 +202,13 @@ def main(argv):
         if cmd == "write":
             ok = embed_lyrics(path, text)
         else:
-            ok = upgrade_embedded_lyrics(path, text)
+            info = None
+            if len(argv) >= 5:                    # optional: {"ha","ht","ma","mt"} als base64(JSON)
+                try:
+                    info = json.loads(_b64d(argv[4]))
+                except Exception:
+                    info = None
+            ok = upgrade_embedded_lyrics(path, text, info)
         print("ok" if ok else "skip")
         return 0
     print("unbekannter Aufruf", file=sys.stderr)

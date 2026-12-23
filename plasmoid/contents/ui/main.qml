@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.42.1
+ * Version 1.42.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.42.1"
+    readonly property string appVersion: "1.42.2"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -285,9 +285,11 @@ PlasmoidItem {
         return "curl -s --max-time 8 -A 'freenotes/1.42' 'https://lrclib.net/api/search?" + p + "'";
     }
 
-    function lyricsEmbedCmd(mode, path, text) {
-        return "python3 " + lyricsShellQuote(lyricsTagsScript()) + " " + mode + " " + lyricsShellQuote(path) +
-               " '" + utf8Base64(text) + "' 2>/dev/null";
+    function lyricsEmbedCmd(mode, path, text, info) {
+        var cmd = "python3 " + lyricsShellQuote(lyricsTagsScript()) + " " + mode + " " + lyricsShellQuote(path) +
+               " '" + utf8Base64(text) + "'";
+        if (info) cmd += " '" + utf8Base64(JSON.stringify(info)) + "'";
+        return cmd + " 2>/dev/null";
     }
 
     // ---- Async-Kette: NAMES -> META -> (LOCAL) -> (ONLINE/SEARCH) -> Anzeige ----
@@ -405,7 +407,7 @@ PlasmoidItem {
     function lyricsApplyOnline(out, isSearch) {
         var c = lyricsChain;
         if (!c) { lyricsBusy = false; return; }
-        var text = null, synced = null;
+        var text = null, synced = null, ha = "", ht = "";
         try {
             var data = JSON.parse(out);
             if (isSearch && Array.isArray(data)) {
@@ -417,6 +419,7 @@ PlasmoidItem {
             if (data) {
                 var raw = data.syncedLyrics || data.plainLyrics || "";
                 if (raw.trim()) { text = raw; synced = Lyrics.parseLrc(raw); }
+                ha = data.artistName || ""; ht = data.trackName || "";   // Treffer-Künstler/Titel fuer Plausibilitaet
             }
         } catch (e) {}
         if (!text && !isSearch) {
@@ -424,7 +427,7 @@ PlasmoidItem {
             exec.connectSource(lyricsSearchCmd(c.meta) + " # FSN-LYRICS-SEARCH " + lyricsReq);
             return;
         }
-        lyricsOnlineCache[c.tkey] = { text: text, synced: synced };
+        lyricsOnlineCache[c.tkey] = { text: text, synced: synced, ha: ha, ht: ht };
         lyricsChainDecision();   // jetzt mit Cache-Eintrag erneut entscheiden
     }
 
@@ -451,7 +454,9 @@ PlasmoidItem {
             if (cached.text && (!text || cached.synced)) {
                 text = cached.text; synced = cached.synced;
                 suffix = " · " + i18n("online");
-                if (c.path) embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new" };
+                if (c.path) embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new",
+                                      ha: cached.ha || "", ht: cached.ht || "",
+                                      ma: c.meta.artist || "", mt: c.meta.title || "" };
             } else if (!text) {
                 suffix = " · " + i18n("no lyrics");
             }
@@ -487,7 +492,8 @@ PlasmoidItem {
             applyLyricsUpdate(lyricsNoteId, disp.html, disp.plain, disp.offset);
         }
         if (embed && Plasmoid.configuration.lyricsEmbed) {
-            exec.connectSource(lyricsEmbedCmd(embed.mode, embed.path, embed.text) +
+            var info = embed.mode === "upgrade" ? { ha: embed.ha, ht: embed.ht, ma: embed.ma, mt: embed.mt } : null;
+            exec.connectSource(lyricsEmbedCmd(embed.mode, embed.path, embed.text, info) +
                                " # FSN-LYRICS-EMBED " + lyricsReq + " " + utf8Base64(embed.path));
         }
         lyricsBusy = false;

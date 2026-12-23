@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.42.1
+**Version:** 1.42.2
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -75,6 +75,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 ```
 
 ## Änderungsprotokoll
+
+- **1.42.2** – Einbett-Regel verfeinert: Beim Upgrade ungetimper eingebetteter Lyrics durch getimte Online-Treffer gilt jetzt eine gesenkte Ähnlichkeitsschwelle (0,30 statt 0,75) – aber nur, wenn Künstler und Titel des Online-Treffers plausibel zum laufenden Track passen (normalisiert gleich oder ≥ 0,8 Ähnlichkeit je Feld; Feature-/Klammerzusätze werden ignoriert). So werden abweichende Transkriptionen desselben Songs übernommen (z. B. „feelin'“ statt „feeling“), während Treffer zu anderen Songs weiterhin abgelehnt werden. Betrifft beide Engines (Qt: `titles_plausible()` + `relaxed`-Flag im Embed-Tupel; Plasmoid: optionales base64-JSON mit Treffer-/Track-Angaben im Embed-Kommando an `scripts/lyrics_tags.py`). Das Einbetten in Dateien ohne bisherige Lyrics („new“) bleibt unverändert ohne Inhaltsprüfung.
 
 - **1.42.1** – Fix: Die Liedtext-Funktion sprang auch bei Videos an. Jetzt wird nur noch **eindeutiges Audio** verarbeitet (`isAudio`: MPRIS-Content-Type „audio/…“ oder bekannte Audio-Endung wie mp3, flac, ogg, opus, wav, m4a u. a.) – das gilt für externe Player (MPRIS) wie für den notiz-internen Player. Videos **und unbekannte Quellen** (Streams ohne Endung/Content-Type) werden ignoriert; lief nichts Eindeutiges, zeigt die Notiz „Kein Audio-Player gefunden“ (neue Texte in allen 10 Übersetzungen).
 

@@ -25,6 +25,10 @@ import re
 import sys
 from pathlib import Path
 
+# _norm_title/titles_plausible liegen zentral in lyrics_online.py (gemeinsam mit Qt-App);
+# beim Aufruf als Skript liegt das eigene Verzeichnis automatisch auf sys.path.
+from lyrics_online import titles_plausible  # noqa: F401  (re-export, wie bisher lt.titles_plausible)
+
 LRC_RE = re.compile(r"^((?:\[\d+:\d+(?:[.:]\d+)?\])+)(.*)$")
 
 
@@ -74,6 +78,38 @@ def embedded_lyrics(path):
         except Exception:
             continue
     return None, None
+
+
+def file_tags(path):
+    """Künstler/Titel/Album/Dauer direkt aus der Audiodatei lesen (Fallback, wenn ein
+    Player per MPRIS keine oder leere Metadaten meldet). Leere Werte = nicht vorhanden."""
+    out = {"artist": "", "title": "", "album": "", "length_ms": 0}
+    try:
+        from mutagen import File as MutagenFile
+        audio = MutagenFile(path, easy=True)
+        if audio is None:
+            return out
+        tags = audio.tags
+        if tags is not None:
+            def g(*keys):
+                for k in keys:
+                    try:
+                        v = tags.get(k)
+                    except Exception:
+                        v = None
+                    if v:
+                        return str(v[0] if isinstance(v, (list, tuple)) else v)
+                return ""
+            # Easy-Keys zuerst, dann Format-spezifische (ID3/MP4/Vorbis)
+            out["artist"] = g("artist", "ARTIST", "TPE1", "\xa9ART")
+            out["title"] = g("title", "TITLE", "TIT2", "\xa9nam")
+            out["album"] = g("album", "ALBUM", "TALB", "\xa9alb")
+        info = getattr(audio, "info", None)
+        if info is not None and getattr(info, "length", 0):
+            out["length_ms"] = int(round(info.length * 1000))
+    except Exception:
+        pass
+    return out
 
 
 def embed_lyrics(path, text, overwrite=False):
@@ -135,30 +171,6 @@ def same_lyrics_content(a, b, threshold=0.75):
     return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
 
 
-def _norm_title(s):
-    """Normalform fuer Künstler/Titel-Vergleich: klein, ohne Klammerzusaetze, Feature-Angaben, Satzzeichen."""
-    s = re.sub(r"[\(\[].*?[\)\]]", " ", (s or "").lower())
-    s = re.sub(r"\b(feat|featuring|ft)\b\.?.*$", " ", s)
-    s = re.sub(r"[^\w ]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def titles_plausible(meta_artist, meta_title, hit_artist, hit_title):
-    """True, wenn Künstler UND Titel des Online-Treffers plausibel zum Track passen
-    (normalisiert gleich oder Aehnlichkeit >= 0.8 je Feld)."""
-    if not hit_artist or not hit_title:
-        return False
-    import difflib
-
-    def sim(a, b):
-        a, b = _norm_title(a), _norm_title(b)
-        if not a or not b:
-            return 0.0
-        return 1.0 if a == b else difflib.SequenceMatcher(None, a, b).ratio()
-
-    return sim(meta_artist, hit_artist) >= 0.8 and sim(meta_title, hit_title) >= 0.8
-
-
 def upgrade_embedded_lyrics(path, new_text, info=None):
     """Ersetzt vorhandene ungetimte Embedded-Lyrics durch getimte, wenn der Inhaltsabgleich
     uebereinstimmt; bei abweichendem Inhalt bleibt die Datei unveraendert. info = Dict mit
@@ -187,7 +199,7 @@ def _b64d(s):
 
 def main(argv):
     if len(argv) < 3:
-        print("usage: lyrics_tags.py read <path> | write <path> <b64> | upgrade <path> <b64> [<b64info>]",
+        print("usage: lyrics_tags.py read <path> | tags <path> | write <path> <b64> | upgrade <path> <b64> [<b64info>]",
               file=sys.stderr)
         return 2
     cmd, path = argv[1], argv[2]
@@ -196,6 +208,10 @@ def main(argv):
         # Sidecar pruefen, damit "file" korrekt gesetzt ist (nur eigene Tags zaehlen)
         payload = {"text": text, "synced": synced, "file": bool(text)}
         print("TAGS " + _b64e(json.dumps(payload, ensure_ascii=False)))
+        return 0
+    if cmd == "tags":
+        # Künstler/Titel/Album/Dauer aus der Datei (Fallback für Player ohne MPRIS-Metadaten)
+        print("FTAGS " + _b64e(json.dumps(file_tags(path), ensure_ascii=False)))
         return 0
     if cmd in ("write", "upgrade") and len(argv) >= 4:
         text = _b64d(argv[3])

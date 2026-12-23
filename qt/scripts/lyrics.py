@@ -30,12 +30,14 @@ import re
 import subprocess
 import sys
 import threading
-import urllib.parse
-import urllib.request
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
+
+# Online-Suche und Plausibilitätsprüfung liegen zentral in lyrics_online.py
+# (dieses Verzeichnis liegt bei allen Import-Kontexten auf sys.path).
+from lyrics_online import online_lyrics, titles_plausible  # noqa: F401
 
 POLL_MS = 2000  # Abfrageintervall, nur während eine Notiz aktiv ist
 
@@ -139,6 +141,56 @@ def parse_lrc(text):
     return sorted(stamps) if stamps else None
 
 
+_file_tags_cache = {}
+
+
+def file_tags(path):
+    """Künstler/Titel/Album/Dauer direkt aus der Audiodatei lesen (Fallback, wenn ein
+    Player per MPRIS keine oder leere Metadaten meldet). Leere Werte = nicht vorhanden.
+    Ergebnisse werden pro Pfad gecacht (Neutaggen erfordert einen App-Neustart)."""
+    if path in _file_tags_cache:
+        return _file_tags_cache[path]
+    out = {"artist": "", "title": "", "album": "", "length_ms": None}
+    try:
+        from mutagen import File as MutagenFile
+        audio = MutagenFile(path, easy=True)
+        if audio is not None:
+            tags = audio.tags
+            if tags is not None:
+                def g(*keys):
+                    for k in keys:
+                        try:
+                            v = tags.get(k)
+                        except Exception:
+                            v = None
+                        if v:
+                            return str(v[0] if isinstance(v, (list, tuple)) else v)
+                    return ""
+                # Easy-Keys zuerst, dann Format-spezifische (ID3/MP4/Vorbis)
+                out["artist"] = g("artist", "ARTIST", "TPE1", "\xa9ART")
+                out["title"] = g("title", "TITLE", "TIT2", "\xa9nam")
+                out["album"] = g("album", "ALBUM", "TALB", "\xa9alb")
+            info = getattr(audio, "info", None)
+            if info is not None and getattr(info, "length", 0):
+                out["length_ms"] = int(round(info.length * 1000))
+    except Exception:
+        pass
+    _file_tags_cache[path] = out
+    return out
+
+
+def _with_file_tags(meta, path):
+    """Ergänzt leere MPRIS-Felder aus den Datei-Tags; vorhandene Angaben bleiben maßgeblich."""
+    ft = file_tags(path)
+    out = dict(meta)
+    for k in ("artist", "title", "album"):
+        if not out.get(k) and ft.get(k):
+            out[k] = ft[k]
+    if not out.get("length_ms") and ft.get("length_ms"):
+        out["length_ms"] = ft["length_ms"]
+    return out
+
+
 def embedded_lyrics(path):
     """Liest eingebettete Lyrics aus der Audiodatei.
 
@@ -193,44 +245,6 @@ def sidecar_lyrics(path):
             if text.strip():
                 return text, parse_lrc(text)
     return None, None
-
-
-def online_lyrics(artist, title, album, length_ms):
-    """Online-Suche bei lrclib.net (kein API-Key nötig).
-
-    Übertragen werden Interpret, Titel, Album und Dauer. Gibt (text, synced, hit_artist, hit_title)
-    zurück wie embedded_lyrics plus Künstler/Titel des lrclib-Treffers (für die Plausibilitätsprüfung
-    beim Einbetten); (None, None, "", "") bei keinem Treffer oder Fehler (z. B. offline).
-    """
-    def get(url):
-        req = urllib.request.Request(url, headers={"User-Agent": "freenotes-qt/1.41"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return json.loads(r.read().decode("utf-8"))
-
-    params = {"artist_name": artist, "track_name": title}
-    if album:
-        params["album_name"] = album
-    if length_ms:
-        params["duration"] = str(length_ms // 1000)
-    data = None
-    try:
-        data = get("https://lrclib.net/api/get?" + urllib.parse.urlencode(params))
-    except Exception:
-        pass
-    if not data:
-        # allgemeine Suche als Fallback (z. B. wenn die Dauer abweicht)
-        try:
-            q = urllib.parse.urlencode({"track_name": title, "artist_name": artist})
-            hits = get("https://lrclib.net/api/search?" + q)
-            data = next((h for h in hits if h.get("plainLyrics") or h.get("syncedLyrics")), None)
-        except Exception:
-            data = None
-    if not data:
-        return None, None, "", ""
-    raw = data.get("syncedLyrics") or data.get("plainLyrics") or ""
-    if not raw.strip():
-        return None, None, "", ""
-    return raw, parse_lrc(raw), data.get("artistName") or "", data.get("trackName") or ""
 
 
 def embed_lyrics(path, text, overwrite=False):
@@ -289,29 +303,6 @@ def same_lyrics_content(a, b, threshold=0.75):
     if not la or not lb:
         return False
     return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
-
-
-def _norm_title(s):
-    """Normalform für Künstler/Titel-Vergleich: klein, ohne Klammerzusätze, Feature-Angaben, Satzzeichen."""
-    s = re.sub(r"[\(\[].*?[\)\]]", " ", (s or "").lower())
-    s = re.sub(r"\b(feat|featuring|ft)\b\.?.*$", " ", s)
-    s = re.sub(r"[^\w ]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def titles_plausible(meta_artist, meta_title, hit_artist, hit_title):
-    """True, wenn Künstler UND Titel des Online-Treffers plausibel zum Track passen
-    (normalisiert gleich oder Ähnlichkeit >= 0.8 je Feld)."""
-    if not hit_artist or not hit_title:
-        return False
-
-    def sim(a, b):
-        a, b = _norm_title(a), _norm_title(b)
-        if not a or not b:
-            return 0.0
-        return 1.0 if a == b else difflib.SequenceMatcher(None, a, b).ratio()
-
-    return sim(meta_artist, hit_artist) >= 0.8 and sim(meta_title, hit_title) >= 0.8
 
 
 def upgrade_embedded_lyrics(path, new_text, relaxed=False):
@@ -530,6 +521,8 @@ class LyricsController(QObject):
                     continue
                 url = meta["url"]
                 path = unquote(urlparse(url).path) if url.startswith("file://") else None
+                if path and (not meta["artist"] or not meta["title"]):
+                    meta = _with_file_tags(meta, path)   # Fallback: Tags direkt aus der Datei
                 pos_ms = get_position_ms(dest) if status == "Playing" else None
                 return (status, meta, path, pos_ms)
             # nur Nicht-Audio-Quellen: pausierter interner Player friert die Anzeige ein, sonst Hinweis
@@ -547,6 +540,8 @@ class LyricsController(QObject):
         title = it["title"] or (Path(path).stem if path else "")
         meta = {"title": title, "artist": it["artist"], "album": it["album"],
                 "url": url, "length_ms": it["dur"] or None}
+        if path and (not meta["artist"] or not meta["title"]):
+            meta = _with_file_tags(meta, path)   # Fallback: Tags direkt aus der Datei
         status = "Playing" if it["state"] == "playing" else "Paused"
         return (status, meta, path, it["pos_ms"])
 

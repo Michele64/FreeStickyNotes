@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.42.2
+ * Version 1.42.3
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.42.2"
+    readonly property string appVersion: "1.42.3"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -219,6 +219,7 @@ PlasmoidItem {
     property var lyricsColors: ({})          // noteId -> Notizfarbe (für die Komplementär-Markierung)
     property var lyricsLocalCache: ({})      // path -> {text, synced, file, sidecar}
     property var lyricsOnlineCache: ({})      // tkey -> {text, synced} (auch Negative: text null)
+    property var lyricsFTagsCache: ({})       // path -> {artist, title, album, length_ms} aus der Datei (Fallback)
     property string lyricsLastKey: ""
     property var lyricsChain: null           // laufende Async-Kette: {meta, path, tkey, status, pos, head}
     property bool lyricsBusy: false
@@ -274,15 +275,12 @@ PlasmoidItem {
     }
 
     function lyricsOnlineCmd(meta) {
-        var p = "artist_name=" + encodeURIComponent(meta.artist) + "&track_name=" + encodeURIComponent(meta.title);
-        if (meta.album) p += "&album_name=" + encodeURIComponent(meta.album);
-        if (meta.length_ms) p += "&duration=" + Math.floor(meta.length_ms / 1000);
-        return "curl -s --max-time 8 -A 'freenotes/1.42' 'https://lrclib.net/api/get?" + p + "'";
-    }
-
-    function lyricsSearchCmd(meta) {
-        var p = "track_name=" + encodeURIComponent(meta.title) + "&artist_name=" + encodeURIComponent(meta.artist);
-        return "curl -s --max-time 8 -A 'freenotes/1.42' 'https://lrclib.net/api/search?" + p + "'";
+        // Online-Suche komplett im Helfer lyrics_online.py (get + Such-Fallback + Plausibilitaetspruefung,
+        // gemeinsames Modul mit der Qt-App); Parameter als Base64-JSON, Antwort: RESULT <base64(json)>.
+        var params = { artist: meta.artist || "", title: meta.title || "",
+                       album: meta.album || "", duration_ms: meta.length_ms || 0 };
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/lyrics_online.py")).replace(/^file:\/\//, ""));
+        return "python3 " + lyricsShellQuote(script) + " '" + utf8Base64(JSON.stringify(params)) + "' 2>/dev/null";
     }
 
     function lyricsEmbedCmd(mode, path, text, info) {
@@ -292,7 +290,8 @@ PlasmoidItem {
         return cmd + " 2>/dev/null";
     }
 
-    // ---- Async-Kette: NAMES -> META -> (LOCAL) -> (ONLINE/SEARCH) -> Anzeige ----
+    // ---- Async-Kette: NAMES -> META -> (LOCAL) -> (ONLINE) -> Anzeige ----
+    // (get + Such-Fallback + Plausibilitaet laufen im Helfer lyrics_online.py)
     function lyricsTick() {
         if (!lyricsNoteId) return;
         // Spielender interner Player hat Vorrang vor MPRIS (wie im Python-Controller _source())
@@ -318,8 +317,8 @@ PlasmoidItem {
         if (kind === "NAMES") lyricsApplyNames(out);
         else if (kind === "META") lyricsApplyMeta(out);
         else if (kind === "LOCAL") lyricsApplyLocal(out);
-        else if (kind === "ONLINE") lyricsApplyOnline(out, false);
-        else if (kind === "SEARCH") lyricsApplyOnline(out, true);
+        else if (kind === "ONLINE") lyricsApplyOnline(out);
+        else if (kind === "FTAGS") lyricsApplyFTags(out);
     }
 
     function lyricsApplyNames(out) {
@@ -368,11 +367,59 @@ PlasmoidItem {
         var head = (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)");
         lyricsChain = { meta: meta, path: path, status: status, pos: pos, head: head,
                         tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
-        if (path && lyricsLocalCache[path] === undefined) {
-            exec.connectSource(lyricsLocalCmd(path) + " # FSN-LYRICS-LOCAL " + lyricsReq);
+        lyricsContinueChain();
+    }
+
+    function lyricsFTagsCmd(path) {
+        // Künstler/Titel/Album/Dauer direkt aus der Audiodatei (Fallback für Player,
+        // die per MPRIS keine Metadaten melden); Antwort: FTAGS <base64(json)>
+        return "python3 " + lyricsShellQuote(lyricsTagsScript()) + " tags " + lyricsShellQuote(path) + " 2>/dev/null";
+    }
+
+    // Kettenfortsetzung nach der Meta-Bestimmung: fehlen Künstler/Titel, erst die Datei-Tags
+    // nachladen (einmalig pro Datei), dann lokale Lyrics lesen und entscheiden.
+    function lyricsContinueChain() {
+        var c = lyricsChain;
+        if (!c) { lyricsBusy = false; return; }
+        if (c.path && (!c.meta.artist || !c.meta.title) && lyricsFTagsCache[c.path] === undefined) {
+            exec.connectSource(lyricsFTagsCmd(c.path) + " # FSN-LYRICS-FTAGS " + lyricsReq);
+            return;
+        }
+        lyricsAfterMeta();
+    }
+
+    function lyricsAfterMeta() {
+        var c = lyricsChain;
+        if (!c) { lyricsBusy = false; return; }
+        if (c.path && lyricsLocalCache[c.path] === undefined) {
+            exec.connectSource(lyricsLocalCmd(c.path) + " # FSN-LYRICS-LOCAL " + lyricsReq);
             return;
         }
         lyricsChainDecision();
+    }
+
+    function lyricsApplyFTags(out) {
+        var c = lyricsChain;
+        if (!c || !c.path) { lyricsBusy = false; return; }
+        var ft = null, lines = String(out).split("\n");
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf("FTAGS ") === 0) {
+                try { ft = JSON.parse(decodeURIComponent(escape(Qt.atob(lines[i].substring(6))))); } catch (e) {}
+                break;
+            }
+        }
+        lyricsFTagsCache[c.path] = ft || {};   // auch leere Ergebnisse cachen (kein Dauer-Exec)
+        if (ft) {
+            // Nur leere Felder ergänzen – vorhandene MPRIS-Angaben bleiben maßgeblich
+            var m = c.meta;
+            if (!m.artist && ft.artist) m.artist = ft.artist;
+            if (!m.title && ft.title) m.title = ft.title;
+            if (!m.album && ft.album) m.album = ft.album;
+            if (!m.length_ms && ft.length_ms) m.length_ms = ft.length_ms;
+            c.head = (m.artist ? m.artist + " – " : "") + (m.title || "(?)");
+            c.tkey = [m.artist, m.title, m.album, m.length_ms].join("|");
+        }
+        lyricsAfterMeta();
     }
 
     function lyricsApplyLocal(out) {
@@ -404,29 +451,20 @@ PlasmoidItem {
         exec.connectSource(lyricsOnlineCmd(meta) + " # FSN-LYRICS-ONLINE " + lyricsReq);
     }
 
-    function lyricsApplyOnline(out, isSearch) {
+    function lyricsApplyOnline(out) {
         var c = lyricsChain;
         if (!c) { lyricsBusy = false; return; }
         var text = null, synced = null, ha = "", ht = "";
         try {
-            var data = JSON.parse(out);
-            if (isSearch && Array.isArray(data)) {
-                var hit = null;
-                for (var i = 0; i < data.length; i++)
-                    if (data[i].plainLyrics || data[i].syncedLyrics) { hit = data[i]; break; }
-                data = hit;
+            // Antwort des Helfers: RESULT <base64(json)> mit {text, synced, ha, ht}
+            var m = /^RESULT (.*)$/m.exec(out);
+            var data = JSON.parse(decodeURIComponent(escape(Qt.atob(m ? m[1] : ""))));
+            if (data.text && String(data.text).trim()) {
+                text = data.text;
+                synced = data.synced || Lyrics.parseLrc(text);
             }
-            if (data) {
-                var raw = data.syncedLyrics || data.plainLyrics || "";
-                if (raw.trim()) { text = raw; synced = Lyrics.parseLrc(raw); }
-                ha = data.artistName || ""; ht = data.trackName || "";   // Treffer-Künstler/Titel fuer Plausibilitaet
-            }
+            ha = data.ha || ""; ht = data.ht || "";   // Treffer-Künstler/Titel fuer Plausibilitaet
         } catch (e) {}
-        if (!text && !isSearch) {
-            // Fallback: allgemeine Suche (z. B. wenn die Dauer abweicht)
-            exec.connectSource(lyricsSearchCmd(c.meta) + " # FSN-LYRICS-SEARCH " + lyricsReq);
-            return;
-        }
         lyricsOnlineCache[c.tkey] = { text: text, synced: synced, ha: ha, ht: ht };
         lyricsChainDecision();   // jetzt mit Cache-Eintrag erneut entscheiden
     }
@@ -557,14 +595,7 @@ PlasmoidItem {
                         pos: it.pos_ms,
                         head: (it.artist ? it.artist + " – " : "") + (title || "(?)"),
                         tkey: [it.artist, title, it.album, it.dur || null].join("|") };
-        if (path && lyricsLocalCache[path] === undefined) {
-            lyricsBusy = true;
-            lyricsBusySince = Date.now();
-            lyricsReq++;
-            exec.connectSource(lyricsLocalCmd(path) + " # FSN-LYRICS-LOCAL " + lyricsReq);
-            return;
-        }
-        lyricsChainDecision();
+        lyricsContinueChain();
     }
 
     // ---- Interface für NoteDialog.qml (gleich wie in der Qt-App) ----
@@ -1022,7 +1053,7 @@ PlasmoidItem {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart", "lyricsNote"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};
@@ -1030,9 +1061,11 @@ PlasmoidItem {
             if (settingKeys[i] !== "syncPassword")   // nicht über die Shell schreiben (Prozessliste), nc_sync.py ergänzt es lokal in settings.json
                 o[settingKeys[i]] = Plasmoid.configuration[settingKeys[i]];
         execCounter++;
-        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes\" && cd \"$HOME/.local/share/freenotes\" && umask 077 && "
-            + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "
-            + "# FSN-WRITE " + execCounter);
+        // Merge statt Komplett-Überschreiben (scripts/write_settings.py): ein von nc_sync.py
+        // ergänztes syncPassword und unbekannte Schlüssel bleiben in settings.json erhalten
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/write_settings.py")).replace(/^file:\/\//, ""));
+        exec.connectSource("python3 '" + script.replace(/'/g, "'\\''") + "' \"$HOME/.local/share/freenotes/settings.json\" '"
+            + utf8Base64(JSON.stringify(o)) + "' # FSN-WRITE " + execCounter);
     }
     function restoreSettings() {
         execCounter++;
@@ -1050,6 +1083,10 @@ PlasmoidItem {
         }
         freshInstance = false;
         writeSettings();
+        // Die Wiederherstellung läuft asynchron: importNotes (und damit lyricsRestore) kann schon
+        // vor dem Zurückschreiben von lyricsNote dran gewesen sein – hier noch einmal nachholen.
+        if (typeof root.lyricsRestore === "function")
+            root.lyricsRestore();
     }
     Timer { id: settingsTimer; interval: 800; onTriggered: if (!root.freshInstance) root.writeSettings() }
     Connections {

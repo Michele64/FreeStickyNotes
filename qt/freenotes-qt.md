@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.42.2
+**Version:** 1.42.3
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -38,6 +38,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 * Liedtext-Engine: Python-Controller (`scripts/lyrics.py`, Context-Property `lyrics`) statt QML/JS-Engine (`ui/lyrics.js` + markierter Block in main.qml, MPRIS per gdbus-Exec, Tags per `scripts/lyrics_tags.py`, Online per curl). Die Notiz-Dialog-UI und die AudioPlayer-Meldung (`hub.lyricsInternalPlayer`) sind gemeinsam; die Qt-App leitet die Spieler-Meldung an den Python-Controller weiter, das Plasmoid verarbeitet sie in der QML/JS-Engine.
 
 ## Änderungsprotokoll
+
+- **1.42.3** – Fix (gemeinsame main.qml, wirkt vor allem im Plasmoid): Der Settings-Spiegel schreibt jetzt über das neue `scripts/write_settings.py` als **Merge** (erhält `syncPassword` und unbekannte Schlüssel, Modus 0600, atomares Ersetzen) statt settings.json komplett zu überschreiben; `settingKeys` um `lyricsNote` erweitert; `applySettings` reaktiviert nach der Wiederherstellung die Liedtext-Notiz noch einmal (asynchrone Reihenfolge). make_qt kopiert write_settings.py nach qt/scripts. Zweiter Fix in 1.42.3 (Qt-App + Plasmoid): Online-Lyrics nur noch bei **plausiblem** Treffer – das neue gemeinsame Modul `scripts/lyrics_online.py` bündelt get + Such-Fallback + Plausibilitätsprüfung (Künstler und Titel ≥ 0,8 Ähnlichkeit je Feld, wie beim Einbetten); `scripts/lyrics.py` importiert `online_lyrics`/`titles_plausible` von dort statt eigener Kopien. Ist der Künstler auch nach dem Datei-Tag-Fallback (siehe dritter Fix unten) leer, gibt es bewusst keine Online-Lyrics (vorher konnte der Titel-Fallback falsche Texte zeigen, z. B. Cover-Versionen gleichen Titels). make_qt kopiert lyrics_online.py nach qt/scripts. Dritter Fix in 1.42.3: **Datei-Tag-Fallback** – bei leerem Künstler/Titel in den MPRIS-Metadaten ergänzt `file_tags()` (mutagen, in `scripts/lyrics.py`) die fehlenden Angaben direkt aus der Audiodatei (`_with_file_tags()`, nur leere Felder, pro Pfad gecacht); gilt für externe Player wie für den notiz-internen Player. Plasmoid-Pendant: `lyrics_tags.py tags <path>` (Ausgabe `FTAGS <base64(json)>`), in main.qml als zwischengeschalteter Schritt FTAGS in der Kette (NAMES → META → FTAGS → LOCAL → ONLINE), ebenfalls nur zum Ergänzen leerer Felder.
 
 - **1.42.2** – Einbett-Regel verfeinert (Python-Controller): `online_lyrics()` führt Künstler/Titel des lrclib-Treffers mit (Cache jetzt 4-Tupel); neu `titles_plausible()` (normalisierte Übereinstimmung ≥ 0,8 je Feld, Feature-/Klammerzusätze ignoriert); `upgrade_embedded_lyrics(path, text, relaxed)` nutzt bei plausiblem Treffer die Schwelle 0,30 statt 0,75. `_build` berechnet das Flag aus Treffer- und Track-Metadaten und reicht es im Embed-Tupel durch, `_tick` wendet es an. Plasmoid-Pendant: Embed-Kommando mit optionalem base64-JSON (ha/ht/ma/mt) an `lyrics_tags.py`.
 

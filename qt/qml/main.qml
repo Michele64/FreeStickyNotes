@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.42.2
+ * Version 1.42.3
  */
 import QtQuick
 import QtQuick.Shapes
@@ -611,7 +611,7 @@ Item {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart", "lyricsNote"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};
@@ -619,9 +619,11 @@ Item {
             if (settingKeys[i] !== "syncPassword")   // nicht über die Shell schreiben (Prozessliste), nc_sync.py ergänzt es lokal in settings.json
                 o[settingKeys[i]] = cfg[settingKeys[i]];
         execCounter++;
-        exec.connectSource("mkdir -p \"$HOME/.local/share/freenotes-qt\" && cd \"$HOME/.local/share/freenotes-qt\" && umask 077 && "
-            + "{ printf %s '" + utf8Base64(JSON.stringify(o)) + "' | base64 -d > settings.json.tmp && mv -f settings.json.tmp settings.json; } "
-            + "# FSN-WRITE " + execCounter);
+        // Merge statt Komplett-Überschreiben (scripts/write_settings.py): ein von nc_sync.py
+        // ergänztes syncPassword und unbekannte Schlüssel bleiben in settings.json erhalten
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/write_settings.py")).replace(/^file:\/\//, ""));
+        exec.connectSource("python3 '" + script.replace(/'/g, "'\\''") + "' \"$HOME/.local/share/freenotes-qt/settings.json\" '"
+            + utf8Base64(JSON.stringify(o)) + "' # FSN-WRITE " + execCounter);
     }
     function restoreSettings() {
         execCounter++;
@@ -639,6 +641,10 @@ Item {
         }
         freshInstance = false;
         writeSettings();
+        // Die Wiederherstellung läuft asynchron: importNotes (und damit lyricsRestore) kann schon
+        // vor dem Zurückschreiben von lyricsNote dran gewesen sein – hier noch einmal nachholen.
+        if (typeof root.lyricsRestore === "function")
+            root.lyricsRestore();
     }
     Timer { id: settingsTimer; interval: 800; onTriggered: if (!root.freshInstance) root.writeSettings() }
     Connections {

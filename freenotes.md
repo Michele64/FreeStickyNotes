@@ -1,6 +1,6 @@
 # freenotes – Technische Doku
 
-**Version:** 1.42.2
+**Version:** 1.42.3
 
 **Plugin-ID:** `org.chesi.freenotes`  
 **Typ:** Plasma-6-Plasmoid (`Plasma/Applet`), reines QML, kein Compile-Schritt  
@@ -75,6 +75,8 @@ journalctl --user -f | grep -i freenotes            # QML-Fehler
 ```
 
 ## Änderungsprotokoll
+
+- **1.42.3** – Fix: Plasma vergaß beim Update den Nextcloud-Zugang und den Stand der Liedtext-Notiz. Ursache im Settings-Spiegel (settings.json): `writeSettings` überschrieb die Datei bei jedem Schreiben komplett und löschte damit das von nc_sync.py ergänzte `syncPassword`; `lyricsNote` fehlte in der Spiegel-Liste; und die asynchrone Wiederherstellung konnte die Liedtext-Notiz reaktivieren, bevor `lyricsNote` zurückgeschrieben war. Jetzt: neues `scripts/write_settings.py` merged in settings.json (Passwort und unbekannte Schlüssel bleiben erhalten, Modus 0600, atomar), `lyricsNote` wird mitgespiegelt, und `applySettings` reaktiviert die Liedtext-Notiz nach dem Wiederherstellen noch einmal. Zweiter Fix in 1.42.3: Die Online-Suche konnte **falsche Lyrics anzeigen** (z. B. eine tschechische Cover-Version bei „Viva la Vida“), wenn der Player keinen Künstler meldete – dann suchte der Fallback nur über den Titel und nahm den ersten Treffer mit Lyrics. Jetzt laufen get + Such-Fallback + Plausibilitätsprüfung im neuen gemeinsamen Modul `scripts/lyrics_online.py` (beide Engines nutzen exakt dieselbe Logik): Ein Online-Treffer wird nur noch akzeptiert, wenn Künstler **und** Titel plausibel zum Track passen (wie beim Einbetten aus 1.42.2, ≥ 0,8 je Feld); ist der Künstler des Tracks auch nach dem Datei-Tag-Fallback (dritter Fix unten) leer, gibt es bewusst **keine** Online-Lyrics (lieber keine als falsche). Im Plasmoid ersetzt ein einziger Helfer-Aufruf die bisherigen zwei curl-Kommandos (Antwort als `RESULT <base64(json)>`). Dritter Fix in 1.42.3: **Datei-Tag-Fallback** – meldet ein Player per MPRIS keinen oder einen leeren Künstler/Titel (Ursache des tschechischen Lyrics-Falls: die Datei war korrekt getaggt, nur der Player schwieg), werden die fehlenden Angaben jetzt direkt aus der Audiodatei gelesen (`lyrics_tags.py tags <path>` bzw. `file_tags()` in der Qt-App, mit mutagen; MP3/FLAC/M4A geprüft). Vorhandene MPRIS-Angaben bleiben maßgeblich, es werden nur leere Felder ergänzt; das Ergebnis wird pro Datei gecacht. Die Kette läuft im Plasmoid jetzt NAMES → META → (FTAGS) → LOCAL → ONLINE.
 
 - **1.42.2** – Einbett-Regel verfeinert: Beim Upgrade ungetimper eingebetteter Lyrics durch getimte Online-Treffer gilt jetzt eine gesenkte Ähnlichkeitsschwelle (0,30 statt 0,75) – aber nur, wenn Künstler und Titel des Online-Treffers plausibel zum laufenden Track passen (normalisiert gleich oder ≥ 0,8 Ähnlichkeit je Feld; Feature-/Klammerzusätze werden ignoriert). So werden abweichende Transkriptionen desselben Songs übernommen (z. B. „feelin'“ statt „feeling“), während Treffer zu anderen Songs weiterhin abgelehnt werden. Betrifft beide Engines (Qt: `titles_plausible()` + `relaxed`-Flag im Embed-Tupel; Plasmoid: optionales base64-JSON mit Treffer-/Track-Angaben im Embed-Kommando an `scripts/lyrics_tags.py`). Das Einbetten in Dateien ohne bisherige Lyrics („new“) bleibt unverändert ohne Inhaltsprüfung.
 

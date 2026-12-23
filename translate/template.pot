@@ -504,3 +504,96 @@ msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Show lyrics"
+msgstr ""
+
+msgid "Lyrics"
+msgstr ""
+
+msgid "Updates every 2 s"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "No player found"
+msgstr ""
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr ""
+
+msgid "Lyrics: embedded"
+msgstr ""
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr ""
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr ""
+
+msgid "no lyrics"
+msgstr ""
+
+msgid "no lyrics (online access off)"
+msgstr ""
+
+msgid "searching online …"
+msgstr ""
+
+msgid "saved into the file"
+msgstr ""
+
+msgid "Album:"
+msgstr ""
+
+msgid "Length:"
+msgstr ""
+
+msgid "File:"
+msgstr ""
+
+msgid "No lyrics found (neither local nor online)."
+msgstr ""
+
+msgid "Online lookup:"
+msgstr ""
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr ""
+
+msgid "Embed found lyrics:"
+msgstr ""
+
+msgid "Write into the audio file"
+msgstr ""
+
+msgid "Show lyrics window"
+msgstr ""
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr ""
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr ""
+
+msgid "Stop lyrics"
+msgstr ""
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr ""
+
+msgid "Lyrics only start in an empty note"
+msgstr ""
+
+msgid "online"
+msgstr ""
+
+msgid "embedded"
+msgstr ""
+
+msgid "timed"
+msgstr ""
+
+msgid "file next to it"
+msgstr ""

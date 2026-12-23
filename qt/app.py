@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.39.12
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.41.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -10,13 +10,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import nc_sync
+import lyrics
 from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.39.12"
+APP_VERSION = "1.41.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -814,6 +815,8 @@ def main():
     ctx.setContextProperty("catalogJson", json.dumps(cat, ensure_ascii=False))
     ctx.setContextProperty("appVersion", APP_VERSION)
     ctx.setContextProperty("iconUrl", QUrl.fromLocalFile(str(icon_path)) if icon_path else QUrl())
+    lyrics_ctl = lyrics.LyricsController(cfg, lambda s: tr(cat, s), app)   # Liedtext-Funktion in Notizen (Notensymbol in der Titelleiste)
+    ctx.setContextProperty("lyrics", lyrics_ctl)
 
     qml = HERE / "qml"
     engine.load(QUrl.fromLocalFile(str(qml / "Init.qml")))           # Übersetzungen zuerst laden

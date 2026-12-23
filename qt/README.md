@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.39.12
+**Version:** 1.41.0
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -26,6 +26,31 @@ Rechtsklick = Menü (Neue Notiz, Einstellungen, Beenden). Unter GNOME braucht da
 
 `~/.local/share/freenotes-qt/` – `notes.json` (Notizen, mit Vorgängerkopie), `config.json` (Einstellungen), `images/`.
 Getrennt vom Plasma-Widget (`~/.local/share/freenotes/`), beide können nebeneinander laufen.
+
+## Liedtexte in Notizen (ab 1.41.0)
+
+Das Notensymbol in der Titelleiste einer Notiz startet/stoppt die Liedtext-Anzeige des gerade laufenden
+Musikplayers (MPRIS, daher Linux) direkt in dieser Notiz: Das Symbol ist durchgestrichen, solange die Funktion
+in der Notiz inaktiv ist, und normal, sobald die Anzeige läuft (Hintergrund nur bei Hover, nicht im Aktiv-Zustand). Start nur bei leerer Notiz, immer nur eine Notiz
+gleichzeitig (Wechsel leert die vorherige), die aktive Notiz wird nicht synchronisiert und ist während der
+Anzeige schreibgeschützt; Stoppen leert sie wieder. Der gewählte Zustand bleibt über einen Neustart der App
+erhalten: Die Notiz wird leer gespeichert, nach dem Start erscheint der Liedtext wieder in derselben Notiz –
+die ursprüngliche Sync-Einstellung der Notiz bleibt dabei erhalten. Quellen der Reihe nach: eingebettete Tags in der
+Audiodatei, eine .lrc/.txt-Datei mit gleichem Namen daneben, optional die Online-Suche bei lrclib.net
+(überträgt Interpret/Titel/Album/Dauer; in den Einstellungen abschaltbar) und optional das Schreiben
+gefundener Texte in die Audiodatei (ebenfalls einstellbar, standardmäßig aus; vorhandene Liedtexte werden
+nie überschrieben). Bei synchronisierten Texten wird die aktuelle Zeile fett in der Komplementärfarbe der Notiz markiert und die Notiz scrollt
+mit (Teleprompter, oberes Drittel). Haben die gefundenen Lyrics Zeitstempel, steht hinter der Quelle zusätzlich
+„timed“ (z. B. „eingebettet · timed“). Sind die lokalen Lyrics nicht getimt, die Online-Treffer aber schon,
+ersetzen die getimten Online-Lyrics die lokalen in der Anzeige. Ist außerdem „Einbetten“ aktiv, wird der
+Datei-Tag ersetzt – aber nur nach einem **Inhaltsabgleich**: Stimmen die vorhandenen und die getimten Lyrics
+inhaltlich überein (Zeitstempel und Formatierung werden dabei ignoriert), wird der ungetimte Tag durch den
+getimten ersetzt; bei abweichendem Inhalt bleibt die Datei unverändert. Voraussetzung: `mutagen` (install.sh installiert es bei Bedarf nach).
+
+Auch der **notiz-interne Player** wird erkannt: Er spricht kein MPRIS, meldet seinen Zustand deshalb
+direkt an den Lyrics-Controller (beim Abspielen alle 500 ms die Position für die Zeilenmarkierung).
+Spielt er, hat er Vorrang vor externen Playern; ist er nur pausiert, gilt das nur, wenn kein externer
+Player läuft (dann bleibt die Anzeige eingefroren stehen).
 
 ## Bedienung
 

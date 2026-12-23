@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.39.12 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
+# Free Sticky Notes (Qt) 1.41.0 - Installation für Xfce, GNOME, KDE und andere Desktops (ohne root)
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -18,15 +18,21 @@ if [[ "${1:-}" == "--remove" ]]; then
 fi
 
 PY=python3
-need='import PySide6.QtCore, PySide6.QtGui, PySide6.QtQml, PySide6.QtQuick, PySide6.QtWidgets, PySide6.QtMultimedia'
-if [[ -x "$APP/venv/bin/python" ]] && "$APP/venv/bin/python" -c "$need" 2>/dev/null; then
-    PY="$APP/venv/bin/python"                       # eigene Umgebung von einer früheren Installation
+need='import PySide6.QtCore, PySide6.QtGui, PySide6.QtQml, PySide6.QtQuick, PySide6.QtWidgets, PySide6.QtMultimedia, mutagen'
+if [[ -x "$APP/venv/bin/python" ]]; then
+    if "$APP/venv/bin/python" -c "$need" 2>/dev/null; then
+        PY="$APP/venv/bin/python"                   # eigene Umgebung von einer früheren Installation
+    else
+        echo "Python-Umgebung unvollständig - installiere fehlende Pakete nach (einmalig, braucht Internet) ..."
+        "$APP/venv/bin/pip" install --quiet --upgrade pip PySide6 mutagen
+        PY="$APP/venv/bin/python"
+    fi
 elif $PY -c "$need" 2>/dev/null; then
-    :                                               # PySide6 ist im System vorhanden
+    :                                               # PySide6 und mutagen sind im System vorhanden
 else
-    echo "PySide6 fehlt - lege eine eigene Python-Umgebung an (einmalig, braucht Internet) ..."
+    echo "PySide6/mutagen fehlen - lege eine eigene Python-Umgebung an (einmalig, braucht Internet) ..."
     $PY -m venv "$APP/venv" || { echo "python3-venv fehlt (sudo apt install python3-venv)" >&2; exit 1; }
-    "$APP/venv/bin/pip" install --quiet --upgrade pip PySide6
+    "$APP/venv/bin/pip" install --quiet --upgrade pip PySide6 mutagen
     PY="$APP/venv/bin/python"
 fi
 

@@ -509,3 +509,96 @@ msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] "%1 notitie geëxporteerd naar %2"
 msgstr[1] "%1 notities geëxporteerd naar %2"
+
+msgid "Show lyrics"
+msgstr "Songteksten tonen"
+
+msgid "Lyrics"
+msgstr "Songteksten"
+
+msgid "Updates every 2 s"
+msgstr "Vernieuwt elke 2 s"
+
+msgid "Error"
+msgstr "Fout"
+
+msgid "No player found"
+msgstr "Geen speler gevonden"
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr "Geen mediaspeler op de sessionbus (MPRIS)."
+
+msgid "Lyrics: embedded"
+msgstr "Songtekst: ingesloten"
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr "Songtekst: bestand ernaast (.lrc/.txt)"
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr "Songtekst: online (lrclib.net)"
+
+msgid "no lyrics"
+msgstr "geen songtekst"
+
+msgid "no lyrics (online access off)"
+msgstr "geen songtekst (online-toegang uit)"
+
+msgid "searching online …"
+msgstr "online zoeken …"
+
+msgid "saved into the file"
+msgstr "opgeslagen in het bestand"
+
+msgid "Album:"
+msgstr "Album:"
+
+msgid "Length:"
+msgstr "Lengte:"
+
+msgid "File:"
+msgstr "Bestand:"
+
+msgid "No lyrics found (neither local nor online)."
+msgstr "Geen songtekst gevonden (noch lokaal, noch online)."
+
+msgid "Online lookup:"
+msgstr "Online opzoeken:"
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr "Online naar songteksten zoeken (lrclib.net)"
+
+msgid "Embed found lyrics:"
+msgstr "Gevonden songteksten insluiten:"
+
+msgid "Write into the audio file"
+msgstr "Naar het audiobestand schrijven"
+
+msgid "Show lyrics window"
+msgstr "Songtekstvenster tonen"
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr "Stuurt artiest, titel, album en duur naar lrclib.net. Ingesloten tags en .lrc/.txt-bestanden naast het audiobestand hebben altijd voorrang."
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr "Schrijft online gevonden songteksten naar het audiobestand (ID3, Vorbis-commentaar of MP4-tag) zodat ze de volgende keer lokaal worden gevonden. Bestaande songteksten worden nooit overschreven."
+
+msgid "Stop lyrics"
+msgstr "Songteksten stoppen"
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr "Songteksten in deze notitie tonen (notitie moet leeg zijn)"
+
+msgid "Lyrics only start in an empty note"
+msgstr "Songteksten starten alleen in een lege notitie"
+
+msgid "online"
+msgstr "online"
+
+msgid "embedded"
+msgstr "ingesloten"
+
+msgid "timed"
+msgstr "getimed"
+
+msgid "file next to it"
+msgstr "bestand ernaast"

@@ -507,3 +507,96 @@ msgstr[0] "%1 件のメモ"
 msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] "%1 件のメモを %2 にエクスポートしました"
+
+msgid "Show lyrics"
+msgstr "歌詞を表示"
+
+msgid "Lyrics"
+msgstr "歌詞"
+
+msgid "Updates every 2 s"
+msgstr "2秒ごとに更新"
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "No player found"
+msgstr "プレーヤーが見つかりません"
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr "セッションバスにメディアプレーヤーがありません（MPRIS）。"
+
+msgid "Lyrics: embedded"
+msgstr "歌詞：埋め込み"
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr "歌詞：横のファイル（.lrc/.txt）"
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr "歌詞：オンライン (lrclib.net)"
+
+msgid "no lyrics"
+msgstr "歌詞なし"
+
+msgid "no lyrics (online access off)"
+msgstr "歌詞なし（オンラインアクセスオフ）"
+
+msgid "searching online …"
+msgstr "オンラインで検索中 …"
+
+msgid "saved into the file"
+msgstr "ファイルに保存しました"
+
+msgid "Album:"
+msgstr "アルバム："
+
+msgid "Length:"
+msgstr "長さ："
+
+msgid "File:"
+msgstr "ファイル："
+
+msgid "No lyrics found (neither local nor online)."
+msgstr "歌詞が見つかりません（ローカルにもオンラインにも）。"
+
+msgid "Online lookup:"
+msgstr "オンライン検索："
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr "オンラインで歌詞を検索 (lrclib.net)"
+
+msgid "Embed found lyrics:"
+msgstr "見つかった歌詞を埋め込む："
+
+msgid "Write into the audio file"
+msgstr "オーディオファイルに書き込む"
+
+msgid "Show lyrics window"
+msgstr "歌詞ウィンドウを表示"
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr "アーティスト、タイトル、アルバム、再生時間を lrclib.net に送信します。埋め込みタグと音声ファイルの横にある .lrc/.txt ファイルが常に優先されます。"
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr "オンラインで見つかった歌詞をオーディオファイル（ID3、Vorbis コメント、MP4 タグ）に書き込み、次回はローカルで見つかるようにします。既存の歌詞は上書きされません。"
+
+msgid "Stop lyrics"
+msgstr "歌詞を停止"
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr "このメモに歌詞を表示（メモは空である必要があります）"
+
+msgid "Lyrics only start in an empty note"
+msgstr "歌詞は空のメモでのみ開始します"
+
+msgid "online"
+msgstr "オンライン"
+
+msgid "embedded"
+msgstr "埋め込み"
+
+msgid "timed"
+msgstr "タイム付き"
+
+msgid "file next to it"
+msgstr "横のファイル"

@@ -509,3 +509,96 @@ msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] "%1 note eksporteret til %2"
 msgstr[1] "%1 noter eksporteret til %2"
+
+msgid "Show lyrics"
+msgstr "Vis sangtekster"
+
+msgid "Lyrics"
+msgstr "Sangtekster"
+
+msgid "Updates every 2 s"
+msgstr "Opdateres hvert 2. sek."
+
+msgid "Error"
+msgstr "Fejl"
+
+msgid "No player found"
+msgstr "Ingen afspiller fundet"
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr "Ingen medieafspiller på session-bussen (MPRIS)."
+
+msgid "Lyrics: embedded"
+msgstr "Sangtekst: indlejret"
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr "Sangtekst: fil ved siden af (.lrc/.txt)"
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr "Sangtekst: online (lrclib.net)"
+
+msgid "no lyrics"
+msgstr "ingen sangtekster"
+
+msgid "no lyrics (online access off)"
+msgstr "ingen sangtekster (onlineadgang fra)"
+
+msgid "searching online …"
+msgstr "søger online …"
+
+msgid "saved into the file"
+msgstr "gemt i filen"
+
+msgid "Album:"
+msgstr "Album:"
+
+msgid "Length:"
+msgstr "Længde:"
+
+msgid "File:"
+msgstr "Fil:"
+
+msgid "No lyrics found (neither local nor online)."
+msgstr "Ingen sangtekster fundet (hverken lokalt eller online)."
+
+msgid "Online lookup:"
+msgstr "Online-opslag:"
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr "Søg online efter sangtekster (lrclib.net)"
+
+msgid "Embed found lyrics:"
+msgstr "Indlejr fundne sangtekster:"
+
+msgid "Write into the audio file"
+msgstr "Skriv til lydfilen"
+
+msgid "Show lyrics window"
+msgstr "Vis sangtekstvindue"
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr "Sender kunstner, titel, album og varighed til lrclib.net. Indlejrede tags og .lrc/.txt-filer ved siden af lydfilen har altid forrang."
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr "Skriver onlinefundne sangtekster til lydfilen (ID3, Vorbis-kommentar eller MP4-tag), så de findes lokalt næste gang. Eksisterende sangtekster overskrives aldrig."
+
+msgid "Stop lyrics"
+msgstr "Stop sangtekster"
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr "Vis sangtekster i denne note (noten skal være tom)"
+
+msgid "Lyrics only start in an empty note"
+msgstr "Sangtekster starter kun i en tom note"
+
+msgid "online"
+msgstr "online"
+
+msgid "embedded"
+msgstr "indlejret"
+
+msgid "timed"
+msgstr "timet"
+
+msgid "file next to it"
+msgstr "fil ved siden af"

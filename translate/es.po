@@ -509,3 +509,96 @@ msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] "%1 nota exportada a %2"
 msgstr[1] "%1 notas exportadas a %2"
+
+msgid "Show lyrics"
+msgstr "Mostrar letras"
+
+msgid "Lyrics"
+msgstr "Letras"
+
+msgid "Updates every 2 s"
+msgstr "Se actualiza cada 2 s"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "No player found"
+msgstr "No se encontró ningún reproductor"
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr "No hay ningún reproductor multimedia en el bus de sesión (MPRIS)."
+
+msgid "Lyrics: embedded"
+msgstr "Letra: incrustada"
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr "Letra: archivo junto a ella (.lrc/.txt)"
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr "Letra: en línea (lrclib.net)"
+
+msgid "no lyrics"
+msgstr "sin letra"
+
+msgid "no lyrics (online access off)"
+msgstr "sin letra (acceso en línea desactivado)"
+
+msgid "searching online …"
+msgstr "buscando en línea …"
+
+msgid "saved into the file"
+msgstr "guardado en el archivo"
+
+msgid "Album:"
+msgstr "Álbum:"
+
+msgid "Length:"
+msgstr "Duración:"
+
+msgid "File:"
+msgstr "Archivo:"
+
+msgid "No lyrics found (neither local nor online)."
+msgstr "No se encontraron letras (ni local ni en línea)."
+
+msgid "Online lookup:"
+msgstr "Búsqueda en línea:"
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr "Buscar letras en línea (lrclib.net)"
+
+msgid "Embed found lyrics:"
+msgstr "Incrustar letras encontradas:"
+
+msgid "Write into the audio file"
+msgstr "Escribir en el archivo de audio"
+
+msgid "Show lyrics window"
+msgstr "Mostrar ventana de letras"
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr "Envía artista, título, álbum y duración a lrclib.net. Las etiquetas incrustadas y los archivos .lrc/.txt junto al archivo de audio siempre tienen prioridad."
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr "Escribe las letras encontradas en línea en el archivo de audio (etiqueta ID3, comentario Vorbis o etiqueta MP4) para que se encuentren localmente la próxima vez. Las letras existentes nunca se sobrescriben."
+
+msgid "Stop lyrics"
+msgstr "Detener letras"
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr "Mostrar letras en esta nota (la nota debe estar vacía)"
+
+msgid "Lyrics only start in an empty note"
+msgstr "Las letras solo empiezan en una nota vacía"
+
+msgid "online"
+msgstr "en línea"
+
+msgid "embedded"
+msgstr "incrustada"
+
+msgid "timed"
+msgstr "sincronizado"
+
+msgid "file next to it"
+msgstr "archivo junto a ella"

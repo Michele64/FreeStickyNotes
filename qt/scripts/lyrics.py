@@ -1,0 +1,617 @@
+#!/usr/bin/env python3
+"""Liedtext-Funktion für Free Sticky Notes (Qt-App): Liedtexte des laufenden Players in einer Notiz.
+
+Bedienung: Notensymbol in der Titelleiste einer Notiz (nur Qt-App, von make_qt.py injiziert).
+Start nur bei leerer Notiz; immer nur EINE Notiz gleichzeitig aktiv; die aktive Notiz wird
+nicht synchronisiert (sync-Flag aus, Inhalt wird beim Speichern leer geschrieben) und ist
+während der Anzeige schreibgeschützt. Stoppen oder Wechsel zu einer anderen Notiz leert
+die vorherige Notiz wieder.
+
+Quellen-Kette (alles lokal, außer Stufe 3):
+  1. in der Audiodatei eingebettete Lyrics (mutagen: USLT/SYLT bei MP3, LYRICS bei FLAC/Ogg, (c)lyr bei MP4),
+  2. .lrc/.txt-Datei neben der Audiodatei (gleicher Dateiname),
+  3. Online-Suche bei lrclib.net (nur wenn Option "lyricsOnline" an ist; es werden
+     Interpret, Titel, Album und Dauer dorthin übertragen), im Hintergrund-Thread, pro Titel gecacht,
+  4. Titel-Infos (Album, Länge, Dateiname), damit die Notiz nicht leer bleibt.
+Optional (Option "lyricsEmbed") werden online gefundene Lyrics in die Audiodatei geschrieben
+(vorhandene Lyrics werden nie überschrieben).
+
+Player-Erkennung über MPRIS (D-Bus, per gdbus wie in app.py) - daher unter Linux.
+Bei synchronisierten Lyrics (SYLT oder [mm:ss]-Zeitstempel) wird die aktuelle Zeile
+markiert (fett mit Hintergrund) und die Notiz scrollt mit (Teleprompter, oberes Drittel).
+Der Controller sendet nur bei echten Änderungen ein Signal, damit der Editor nicht
+ständig neu gesetzt wird.
+"""
+import html as html_module
+import colorsys
+import difflib
+import json
+import re
+import subprocess
+import sys
+import threading
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+from PySide6.QtCore import QObject, QTimer, Signal, Slot
+
+POLL_MS = 2000  # Abfrageintervall, nur während eine Notiz aktiv ist
+
+
+# ---------------------------------------------------------------- MPRIS über gdbus
+
+def gdbus(*args):
+    """Führt einen gdbus-Aufruf aus und liefert die Ausgabe (wie in app.py genutzt)."""
+    try:
+        r = subprocess.run(["gdbus", *args], capture_output=True, text=True, timeout=5)
+        return r.stdout
+    except Exception:
+        return ""
+
+
+def players():
+    """Namen aller MPRIS-Player auf dem Session-Bus."""
+    out = gdbus("call", "--session", "--dest", "org.freedesktop.DBus",
+                "--object-path", "/org/freedesktop/DBus",
+                "--method", "org.freedesktop.DBus.ListNames")
+    return sorted(set(re.findall(r"org\.mpris\.MediaPlayer2\.[A-Za-z0-9._-]+", out)))
+
+
+def _unquote(s):
+    return s.replace("\\'", "'").replace("\\\\", "\\")
+
+
+def get_status(dest):
+    """PlaybackStatus des Players ('Playing', 'Paused', 'Stopped' oder '')."""
+    out = gdbus("call", "--session", "--dest", dest,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.freedesktop.DBus.Properties.Get",
+                "org.mpris.MediaPlayer2.Player", "PlaybackStatus")
+    m = re.search(r"'(\w+)'", out)
+    return m.group(1) if m else ""
+
+
+def get_position_ms(dest):
+    """Aktuelle Position in Millisekunden (MPRIS liefert Mikrosekunden), oder None."""
+    out = gdbus("call", "--session", "--dest", dest,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.freedesktop.DBus.Properties.Get",
+                "org.mpris.MediaPlayer2.Player", "Position")
+    m = re.search(r"<\s*(?:[a-z0-9]+\s+)?(\d+)", out)
+    return int(m.group(1)) // 1000 if m else None
+
+
+def get_metadata(dest):
+    """Metadaten des Players als Dict (title, artist, album, url, length_ms)."""
+    out = gdbus("call", "--session", "--dest", dest,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.freedesktop.DBus.Properties.Get",
+                "org.mpris.MediaPlayer2.Player", "Metadata")
+    meta = {}
+
+    def str_prop(key):
+        m = re.search(r"'" + key + r"':\s*<'((?:[^'\\]|\\.)*)'>", out)
+        return _unquote(m.group(1)) if m else ""
+
+    meta["title"] = str_prop("xesam:title")
+    meta["album"] = str_prop("xesam:album")
+    meta["url"] = str_prop("xesam:url")
+    m = re.search(r"'xesam:artist':\s*<\[((?:[^\]]*))\]", out)
+    meta["artist"] = ", ".join(_unquote(a) for a in re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1))) if m else ""
+    m = re.search(r"'mpris:length':\s*<(?:int64|uint64)?\s*(\d+)>", out)
+    meta["length_ms"] = int(m.group(1)) // 1000 if m else None
+    return meta
+
+
+# ---------------------------------------------------------------- Lyrics-Quellen
+
+LRC_RE = re.compile(r"^((?:\[\d+:\d+(?:[.:]\d+)?\])+)(.*)$")
+
+
+def parse_lrc(text):
+    """Erkennt [mm:ss.xx]-Zeitstempel im Text; gibt sortierte (ms, zeile)-Liste oder None."""
+    stamps = []
+    for line in text.splitlines():
+        m = LRC_RE.match(line.strip())
+        if not m:
+            continue
+        txt = m.group(2).strip()
+        for mn, rest in re.findall(r"\[(\d+):(\d+(?:[.:]\d+)?)\]", m.group(1)):
+            sec = float(rest.replace(":", "."))
+            stamps.append((int((int(mn) * 60 + sec) * 1000), txt))
+    return sorted(stamps) if stamps else None
+
+
+def embedded_lyrics(path):
+    """Liest eingebettete Lyrics aus der Audiodatei.
+
+    Gibt (text, synced) zurück: text = Lyrics als String (oder None),
+    synced = sortierte (ms, zeile)-Liste bei synchronisierten Lyrics (oder None).
+    """
+    try:
+        from mutagen import File as MutagenFile
+        audio = MutagenFile(path)
+    except Exception:
+        return None, None
+    if audio is None or audio.tags is None:
+        return None, None
+    tags = audio.tags
+    # MP3/ID3: USLT (Text) bzw. SYLT (synchronisiert, Zeitstempel in ms)
+    if hasattr(tags, "getall"):
+        uslt = tags.getall("USLT")
+        if uslt and uslt[0].text.strip():
+            text = uslt[0].text
+            return text, parse_lrc(text)
+        sylt = tags.getall("SYLT")
+        if sylt and sylt[0].text:
+            lines = sorted((t, txt) for txt, t in sylt[0].text if txt.strip())
+            if lines:
+                return "\n".join(txt for _, txt in lines), lines
+    # FLAC/Ogg (Vorbis-Comment LYRICS) und MP4/M4A ((c)lyr)
+    for key in ("LYRICS", "\xa9lyr"):
+        try:
+            if key in tags:
+                val = tags[key]
+                text = str(val[0] if isinstance(val, list) else val)
+                if text.strip():
+                    return text, parse_lrc(text)
+        except Exception:
+            continue
+    return None, None
+
+
+def sidecar_lyrics(path):
+    """Lyrics als Datei neben der Audiodatei (gleicher Dateiname, .lrc oder .txt).
+
+    Gibt wie embedded_lyrics (text, synced) zurück; (None, None) wenn nichts gefunden.
+    """
+    p = Path(path)
+    for ext in (".lrc", ".txt"):
+        cand = p.with_suffix(ext)
+        if cand.is_file():
+            try:
+                text = cand.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            if text.strip():
+                return text, parse_lrc(text)
+    return None, None
+
+
+def online_lyrics(artist, title, album, length_ms):
+    """Online-Suche bei lrclib.net (kein API-Key nötig).
+
+    Übertragen werden Interpret, Titel, Album und Dauer. Gibt (text, synced) zurück
+    wie embedded_lyrics; (None, None) bei keinem Treffer oder Fehler (z. B. offline).
+    """
+    def get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "freenotes-qt/1.41"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    params = {"artist_name": artist, "track_name": title}
+    if album:
+        params["album_name"] = album
+    if length_ms:
+        params["duration"] = str(length_ms // 1000)
+    data = None
+    try:
+        data = get("https://lrclib.net/api/get?" + urllib.parse.urlencode(params))
+    except Exception:
+        pass
+    if not data:
+        # allgemeine Suche als Fallback (z. B. wenn die Dauer abweicht)
+        try:
+            q = urllib.parse.urlencode({"track_name": title, "artist_name": artist})
+            hits = get("https://lrclib.net/api/search?" + q)
+            data = next((h for h in hits if h.get("plainLyrics") or h.get("syncedLyrics")), None)
+        except Exception:
+            data = None
+    if not data:
+        return None, None
+    raw = data.get("syncedLyrics") or data.get("plainLyrics") or ""
+    if not raw.strip():
+        return None, None
+    return raw, parse_lrc(raw)
+
+
+def embed_lyrics(path, text, overwrite=False):
+    """Schreibt Lyrics in die Audiodatei (USLT bei MP3, LYRICS bei FLAC/Ogg, (c)lyr bei MP4).
+
+    Vorhandene Lyrics werden nie überschrieben – außer mit overwrite=True (nach Inhaltsabgleich
+    durch upgrade_embedded_lyrics). Gibt True bei Erfolg zurück.
+    """
+    try:
+        from mutagen import File as MutagenFile
+        from mutagen.id3 import ID3, USLT
+        from mutagen.mp4 import MP4Tags
+        audio = MutagenFile(path)
+        if audio is None:
+            return False
+        if audio.tags is None:
+            audio.add_tags()          # z. B. MP3 ohne ID3-Tag: Tag neu anlegen
+        tags = audio.tags
+        if tags is None:
+            return False
+        if isinstance(tags, ID3):
+            if tags.getall("USLT") or tags.getall("SYLT"):
+                if not overwrite:
+                    return False
+                tags.delall("USLT")
+                tags.delall("SYLT")
+            tags.add(USLT(encoding=3, lang="eng", desc="", text=text))
+        elif isinstance(tags, MP4Tags):
+            if tags.get("\xa9lyr") and not overwrite:
+                return False
+            tags["\xa9lyr"] = [text]
+        else:                                    # FLAC/Ogg (Vorbis-Comment)
+            if tags.get("LYRICS") and not overwrite:
+                return False
+            tags["LYRICS"] = text
+        audio.save()
+        return True
+    except Exception:
+        return False
+
+
+def _norm_lyric_lines(text):
+    """Vergleichsform für den Inhaltsabgleich: Zeitstempel raus, kleingeschrieben, Leerzeilen weg."""
+    out = []
+    for line in text.splitlines():
+        line = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", "", line)
+        line = re.sub(r"\s+", " ", line).strip().lower()
+        if line:
+            out.append(line)
+    return out
+
+
+def same_lyrics_content(a, b):
+    """Inhaltsabgleich zweier Liedtexte: stimmen sie überein (Zeitstempel/Formatierung egal)?"""
+    la, lb = _norm_lyric_lines(a), _norm_lyric_lines(b)
+    if not la or not lb:
+        return False
+    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= 0.75
+
+
+def upgrade_embedded_lyrics(path, new_text):
+    """Ersetzt vorhandene ungetimte Embedded-Lyrics durch getimte, wenn der Inhaltsabgleich
+    übereinstimmt (gleiche Lyrics, nur mit Zeitstempeln); bei abweichendem Inhalt bleibt die
+    Datei unverändert. Gibt True zurück, wenn die Datei geändert wurde."""
+    old_text, old_synced = embedded_lyrics(path)
+    if not old_text:
+        return embed_lyrics(path, new_text)          # keine vorhandenen: normal einbetten
+    if old_synced:
+        return False                                 # schon getimt: nichts zu verbessern
+    if not same_lyrics_content(old_text, new_text):
+        return False                                 # anderer Inhalt: nicht überschreiben
+    return embed_lyrics(path, new_text, overwrite=True)
+
+
+class _Fetcher(QObject):
+    """Holt Online-Lyrics im Hintergrund-Thread; Ergebnis kommt per Signal an."""
+
+    result = Signal(object)  # (key, text, synced)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._inflight = set()  # laufende Suchen, damit nicht alle 2 s neu gestartet wird
+
+    def fetch(self, key, meta):
+        if key in self._inflight:
+            return
+        self._inflight.add(key)
+        threading.Thread(target=self._work, args=(key, meta), daemon=True).start()
+
+    def _work(self, key, meta):
+        try:
+            text, synced = online_lyrics(meta["artist"], meta["title"],
+                                         meta["album"], meta["length_ms"])
+        except Exception:
+            text, synced = None, None
+        self._inflight.discard(key)
+        self.result.emit((key, text, synced))
+
+
+# ---------------------------------------------------------------- Controller für die Notiz-Anzeige
+
+def _esc(s):
+    return html_module.escape(s)
+
+
+class LyricsController(QObject):
+    """Steuert die Liedtext-Anzeige in genau einer Notiz (nur Qt-App).
+
+    QML ruft toggle(noteId) auf (Notensymbol in der Titelleiste). Solange eine Notiz
+    aktiv ist, pollt der Controller den Player und sendet:
+      updated(noteId, html, plain, lineOffset) - neuer Inhalt (lineOffset = Zeichenoffset
+                                                  der markierten Zeile, -1 ohne Markierung)
+      cleared(noteId)                          - Funktion beendet/gewechselt: Notiz leeren
+    cfg: QQmlPropertyMap der App (Optionen lyricsOnline / lyricsEmbed).
+    translate: Funktion String -> übersetzter String.
+    """
+
+    updated = Signal(str, str, str, int)
+    cleared = Signal(str)
+
+    def __init__(self, cfg, translate, parent=None):
+        super().__init__(parent)
+        self.cfg = cfg
+        self.tr = translate
+        self.active_id = None
+        self._online_cache = {}   # tkey -> (text, synced); auch Negative-Ergebnisse
+        self._last_key = None     # letzter gesendeter Inhalts-Schlüssel
+        self._colors = {}         # noteId -> Notizfarbe ("#rrggbb") für die Komplementär-Markierung
+        self._internal = None     # Zustand des notiz-internen Players (direkte Meldung, kein MPRIS)
+        self.fetcher = _Fetcher(self)
+        self.fetcher.result.connect(self._on_online)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._tick)
+
+    def _opt(self, key, default=False):
+        try:
+            return bool(self.cfg.value(key))
+        except Exception:
+            return default
+
+    @Slot(str, str)
+    def setColor(self, noteId, color):
+        """Notizfarbe melden (QML); die Markierung nutzt die Komplementärfarbe dazu."""
+        self._colors[noteId] = color
+        if noteId == self.active_id:
+            self._last_key = None
+            self._tick()
+
+    @Slot(str)
+    def internalPlayer(self, payload):
+        """Zustandsmeldung des notiz-internen Players (AudioPlayer.qml spricht kein MPRIS):
+        JSON mit url, pos (ms), state (playing/paused/stopped), title, artist, album, dur (ms).
+        Pause-/Stop-Meldungen fremder URLs werden verworfen (mehrere Player-Instanzen)."""
+        try:
+            d = json.loads(payload)
+        except Exception:
+            return
+        state = d.get("state") or "stopped"
+        url = d.get("url") or ""
+        cur = self._internal
+        if state == "playing":
+            new = {"url": url, "pos_ms": int(d.get("pos") or 0), "state": "playing",
+                   "title": d.get("title") or "", "artist": d.get("artist") or "",
+                   "album": d.get("album") or "", "dur": int(d.get("dur") or 0)}
+        elif state == "paused":
+            if cur is None or cur.get("url") != url:
+                return                      # Pause eines anderen Players ignorieren
+            new = dict(cur)
+            new["state"] = "paused"
+            new["pos_ms"] = int(d.get("pos") or cur["pos_ms"])
+        else:
+            if cur is None or (url and cur.get("url") != url):
+                return                      # Stop eines anderen Players ignorieren
+            new = None
+        if new == cur:
+            return
+        self._internal = new
+        if self.active_id:
+            self._tick()
+
+    def _highlight_bg(self):
+        """Hintergrund der markierten Zeile: Komplementärfarbe der Notiz (wie die Stecknadel:
+        Farbton + 0,5), als heller, gut lesbarer Ton. Bei grauen/weißen Notizen (keine
+        Sättigung) stattdessen ein dunkleres Grau als das Papier."""
+        raw = self._colors.get(self.active_id, "#FFF59D").lstrip("#")
+        raw = raw[-6:]                                   # `#aarrggbb` -> nur RGB
+        try:
+            r, g, b = (int(raw[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+        except ValueError:
+            r, g, b = 1.0, 0.96, 0.62                   # Fallback: Standard-Notizgelb
+        h, l, s = colorsys.rgb_to_hls(r, g, b)
+        if s < 0.08:
+            v = round(max(0.45, l - 0.28) * 255)         # ~28 % dunkler als das Papier
+            return "#%02x%02x%02x" % (v, v, v)
+        h = (h + 0.5) % 1.0                              # KomplementärTon
+        rr, gg, bb = colorsys.hls_to_rgb(h, 0.80, 0.65)
+        return "#%02x%02x%02x" % (round(rr * 255), round(gg * 255), round(bb * 255))
+
+    @Slot(str)
+    def toggle(self, noteId):
+        if self.active_id == noteId:
+            self.stop(noteId)
+        else:
+            self.start(noteId)
+
+    @Slot(str)
+    def start(self, noteId):
+        if self.active_id and self.active_id != noteId:
+            old, self.active_id = self.active_id, None
+            self._last_key = None
+            self.cleared.emit(old)
+        self.active_id = noteId
+        self._last_key = None
+        self.timer.start(POLL_MS)
+        self._tick()
+
+    @Slot(str)
+    def stop(self, noteId):
+        if self.active_id == noteId:
+            self.active_id = None
+            self.timer.stop()
+            self._last_key = None
+            self.cleared.emit(noteId)
+
+    def _on_online(self, payload):
+        key, text, synced = payload
+        self._online_cache[key] = (text, synced)
+        if self.active_id:
+            self._last_key = None     # Ergebnis neu anzeigen
+            self._tick()
+
+    def _tick(self):
+        if not self.active_id:
+            return
+        try:
+            html, plain, offset, key, embed = self._build()
+        except Exception as e:  # Fehler lieber als Inhalt zeigen als abstürzen
+            msg = str(e)
+            html, plain, offset, key, embed = ("<p>%s</p>" % _esc(msg), msg, -1, ("err", msg), None)
+        if key != self._last_key:
+            self._last_key = key
+            self.updated.emit(self.active_id, html, plain, offset)
+        if embed and self._opt("lyricsEmbed", False):
+            path, text = embed[0], embed[1]
+            mode = embed[2] if len(embed) > 2 else "new"
+            ok = upgrade_embedded_lyrics(path, text) if mode == "upgrade" else embed_lyrics(path, text)
+            if ok:
+                self._last_key = None   # nächster Tick findet die Lyrics lokal ("embedded")
+
+    def _source(self):
+        """Aktuelle Quelle als (status, meta, path, pos_ms) oder None (kein Player).
+
+        Der notiz-interne Player hat Vorrang, solange er spielt; ist er nur pausiert, gilt er
+        erst, wenn kein MPRIS-Player läuft (dann bleibt die Anzeige eingefroren stehen)."""
+        it = self._internal
+        if it is not None and it["state"] == "playing":
+            return self._internal_source(it)
+        pls = players()
+        if pls:
+            dest = next((p for p in pls if get_status(p) == "Playing"), pls[0])
+            status = get_status(dest)
+            meta = get_metadata(dest)
+            url = meta["url"]
+            path = unquote(urlparse(url).path) if url.startswith("file://") else None
+            pos_ms = get_position_ms(dest) if status == "Playing" else None
+            return (status, meta, path, pos_ms)
+        if it is not None:
+            return self._internal_source(it)
+        return None
+
+    def _internal_source(self, it):
+        """Quelle aus der direkten Meldung des notiz-internen Players."""
+        url = it["url"]
+        path = unquote(urlparse(url).path) if url.startswith("file://") else None
+        title = it["title"] or (Path(path).stem if path else "")
+        meta = {"title": title, "artist": it["artist"], "album": it["album"],
+                "url": url, "length_ms": it["dur"] or None}
+        status = "Playing" if it["state"] == "playing" else "Paused"
+        return (status, meta, path, it["pos_ms"])
+
+    def _build(self):
+        """Baut (html, plain, lineOffset, änderungsKey, embed) für die aktuelle Quelle."""
+        src = self._source()
+        if src is None:
+            head = self.tr("No player found")
+            sub = self.tr("No media player on the session bus (MPRIS).")
+            plain = head + "\n" + sub
+            return ("<p>%s</p><p>%s</p>" % (_esc(head), _esc(sub)), plain, -1, ("noplayer",), None)
+
+        status, meta, path, pos_ms = src
+        title = meta["title"] or "(?)"
+        artist = meta["artist"]
+        head = f"{artist} – {title}" if artist else title
+        tkey = (artist, meta["title"], meta["album"], meta["length_ms"])
+
+        # 1+2: lokale Quellen (nur bei lokaler Datei)
+        text = synced = None
+        suffix = ""
+        file_lyrics = False                   # hat die Audiodatei selbst eingebettete Lyrics?
+        if path:
+            text, synced = embedded_lyrics(path)
+            file_lyrics = bool(text)
+            suffix = " · " + self.tr("embedded")
+            if not text:
+                text, synced = sidecar_lyrics(path)
+                suffix = " · " + self.tr("file next to it")
+
+        # 3: Online-Suche (lrclib.net), pro Titel gecacht - nur wenn die Option an ist.
+        # Getimte Online-Treffer ersetzen ungetimte lokale Texte (nur dann wird die Zeile
+        # markiert); eingebettet wird nur, wenn die Datei selbst noch keine Lyrics hat.
+        embed = None
+        online = self._opt("lyricsOnline", True)
+        local_untimed = bool(text) and not synced
+        if online and (not text or local_untimed):
+            cached = self._online_cache.get(tkey)
+            if cached is not None:
+                otext, osynced = cached
+                if otext and (not text or osynced):
+                    text, synced = otext, osynced
+                    suffix = " · " + self.tr("online")
+                    if path:
+                        # "new": Datei hat keine eigenen Lyrics; "upgrade": vorhandene ungetimte
+                        # werden nach Inhaltsabgleich durch die getimten ersetzt
+                        embed = (path, text, "new" if not file_lyrics else "upgrade")
+                elif not text:
+                    suffix = " · " + self.tr("no lyrics")
+            elif not text:
+                suffix = " · " + self.tr("searching online …")
+                self.fetcher.fetch(tkey, meta)
+            else:
+                self.fetcher.fetch(tkey, meta)   # lokaler Text bleibt, im Hintergrund getimt suchen
+        elif not online and not text:
+            suffix = " · " + self.tr("no lyrics (online access off)")
+        if text and synced:
+            suffix += " · " + self.tr("timed")
+        head += suffix
+
+        if text:
+            rows, rel_offset = self._lyric_rows(text, synced, status, pos_ms)
+            plain = head + "\n" + "\n".join(r[0] for r in rows)
+            html = "<p>%s</p>" % _esc(head) + "".join(r[1] for r in rows)
+            offset = (len(head) + 1 + rel_offset) if rel_offset >= 0 else -1
+            key = (tkey, suffix, offset, status)
+            return (html, plain, offset, key, embed)
+
+        # 4: keine Lyrics - Titel-Infos, damit die Notiz nicht leer bleibt
+        info = self.tr("No lyrics found (neither local nor online).")
+        rows = []
+        if meta["album"]:
+            rows.append(self.tr("Album:") + " " + meta["album"])
+        if meta["length_ms"]:
+            ms = meta["length_ms"]
+            rows.append(self.tr("Length:") + " %d:%02d min" % (ms // 60000, (ms // 1000) % 60))
+        if path:
+            rows.append(self.tr("File:") + " " + Path(path).name)
+        plain = head + "\n" + info + ("\n" + "\n".join(rows) if rows else "")
+        html = ("<p>%s</p><p><i>%s</i></p>" % (_esc(head), _esc(info))
+                + "".join("<p>%s</p>" % _esc(r) for r in rows))
+        return (html, plain, -1, (tkey, suffix, "info", tuple(rows)), embed)
+
+    def _lyric_rows(self, text, synced, status, pos_ms):
+        """Liedtext-Zeilen als (klartext, html)-Paare plus relativer Offset der aktuellen Zeile.
+
+        Die Markierung hängt am Zeitstempel (bzw. der Position in der SYLT-Liste), nicht
+        am Text – sonst springt sie bei wiederholten Zeilen (Refrain) zum ersten Vorkommen.
+        Der Offset zählt die Dokument-Zeichen (leere Zeilen = &nbsp; = 1 Zeichen, jeder
+        Absatz = 1 Trennzeichen), damit QML den Cursor direkt setzen kann.
+        """
+        cur_ms = None
+        if synced and status == "Playing" and pos_ms is not None:
+            past = [s for s in synced if s[0] <= pos_ms]
+            if past:
+                cur_ms = past[-1][0]
+        rows = []
+        rel_offset = -1
+        pos = 0
+        j = 0  # Zeiger in synced für Zeilen ohne Stempel (z. B. SYLT)
+        for line in text.splitlines():
+            m = LRC_RE.match(line.strip())
+            if m:
+                stamps = [int((int(mn) * 60 + float(rest.replace(":", "."))) * 1000)
+                          for mn, rest in re.findall(r"\[(\d+):(\d+(?:[.:]\d+)?)\]", m.group(1))]
+                disp = m.group(2).strip()
+                hit = cur_ms is not None and cur_ms in stamps
+                while j < len(synced) and synced[j][0] in stamps:
+                    j += 1
+            else:
+                disp = line
+                hit = False
+                if synced and j < len(synced) and disp.strip() == synced[j][1].strip():
+                    hit = cur_ms is not None and synced[j][0] == cur_ms
+                    j += 1
+            if hit and rel_offset < 0:
+                rel_offset = pos
+                rows.append((disp, "<p style='margin:0'><b><span style='background-color:%s'>%s</span></b></p>"
+                             % (self._highlight_bg(), _esc(disp) if disp else "&nbsp;")))
+            else:
+                rows.append((disp, "<p style='margin:0'>%s</p>" % (_esc(disp) if disp else "&nbsp;")))
+            pos += len(disp if disp else "\xa0") + 1
+        return rows, rel_offset

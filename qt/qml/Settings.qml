@@ -177,6 +177,28 @@ QQC2.ApplicationWindow {
                 Connections { target: win; function onVisibleChanged() { if (win.visible) autoCheck.checked = backend.autostartEnabled() } }
             }
 
+            QQC2.Label { text: T.i18n("Lyrics"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            QQC2.Label { text: T.i18n("Online lookup:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox {
+                text: T.i18n("Search online for lyrics (lrclib.net)")
+                checked: cfg.lyricsOnline; onToggled: win.setv("lyricsOnline", checked)
+                hoverEnabled: true
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence.") }
+                }
+            }
+            QQC2.Label { text: T.i18n("Embed found lyrics:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.CheckBox {
+                text: T.i18n("Write into the audio file")
+                enabled: cfg.lyricsOnline
+                checked: cfg.lyricsEmbed; onToggled: win.setv("lyricsEmbed", checked)
+                hoverEnabled: true
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten.") }
+                }
+            }
             Item { Layout.columnSpan: 2; height: 8 }
             QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
         }

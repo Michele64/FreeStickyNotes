@@ -163,6 +163,60 @@ Item {
     }
 
     property bool syncAgain: false           // Änderung kam, während ein Abgleich lief: danach gleich noch einmal
+    property string lyricsNoteId: ""
+    property var lyricsPrevSync: ({})
+    onLyricsNoteIdChanged: cfg["lyricsNote"] = lyricsNoteId   // aktiven Zustand über Neustarts hinweg merken
+    function lyricsRestore() {
+        // Gemerkte Liedtext-Notiz nach einem Neustart wieder aktivieren (ihr Inhalt wurde leer gespeichert).
+        // Aufruf erfolgt aus importNotes() – die Qt-App holt die Notizen asynchron aus notes.json,
+        // deshalb darf hier nichts verworfen werden, solange das Modell noch leer ist.
+        if (lyricsNoteId !== "") return;                   // Funktion läuft bereits
+        var id = String(cfg["lyricsNote"] || "");
+        if (id === "") return;
+        if (notesModel.count === 0) return;                 // Notizen noch nicht geladen: Eintrag stehen lassen
+        var i = indexOfId(id);
+        if (i < 0 || String(notesModel.get(i).text || "") !== "") { cfg["lyricsNote"] = ""; return; }
+        lyricsPrevSync[id] = notesModel.get(i).sync === true;   // ursprüngliche Sync-Wahl steht in notes.json (sy)
+        lyricsNoteId = id;
+        updateNote(i, { sync: false });
+        lyrics.setColor(id, String(notesModel.get(i).noteColor));
+        lyrics.start(id);
+    }
+    function lyricsSetColor(noteId, color) {
+        if (noteId === lyricsNoteId) lyrics.setColor(noteId, String(color));
+    }
+    function lyricsToggle(noteId) {
+        if (lyricsNoteId === noteId) { lyrics.toggle(noteId); return; }   // Stop -> cleared-Signal räumt auf
+        var i = indexOfId(noteId);
+        if (i < 0) return;
+        lyricsPrevSync[noteId] = notesModel.get(i).sync === true;
+        lyrics.setColor(noteId, String(notesModel.get(i).noteColor));   // Markierung in Komplementärfarbe der Notiz
+        lyricsNoteId = noteId;
+        updateNote(i, { sync: false });                                   // aktive Liedtext-Notiz niemals synchronisieren
+        lyrics.toggle(noteId);
+    }
+    function applyLyricsUpdate(noteId, html, plain, lineOffset) {
+        if (noteId !== lyricsNoteId) return;
+        var i = indexOfId(noteId);
+        if (i < 0) { lyrics.toggle(noteId); return; }                     // Notiz gelöscht -> Funktion stoppen
+        updateNote(i, { text: plain, html: html });
+        var w = notesInst.objectAt(i);
+        if (w) w.applyLyrics(html, plain, lineOffset);
+    }
+    function applyLyricsCleared(noteId) {
+        var i = indexOfId(noteId);
+        if (noteId === lyricsNoteId) lyricsNoteId = "";
+        if (i < 0) return;
+        updateNote(i, { text: "", html: "", sync: lyricsPrevSync[noteId] === true });
+        delete lyricsPrevSync[noteId];
+        var w = notesInst.objectAt(i);
+        if (w) w.clearLyrics();
+    }
+    Connections {
+        target: lyrics
+        function onUpdated(noteId, html, plain, lineOffset) { root.applyLyricsUpdate(noteId, html, plain, lineOffset) }
+        function onCleared(noteId) { root.applyLyricsCleared(noteId) }
+    }
 
     function syncNow(manual) {
         if (!loaded)
@@ -504,8 +558,8 @@ Item {
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
             arr.push({
-                id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
-                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true, sn: o.notesFlag !== false
+                id: o.noteId, text: o.noteId === root.lyricsNoteId ? "" : o.text, html: o.noteId === root.lyricsNoteId ? "" : o.html, color: o.noteColor,
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.noteId === root.lyricsNoteId ? (root.lyricsPrevSync[o.noteId] === true) : (o.sync === true), sn: o.notesFlag !== false
             });
         }
         return JSON.stringify(arr);
@@ -608,6 +662,7 @@ Item {
                 notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
             });
         }
+        lyricsRestore();   // Qt: gemerkte Liedtext-Notiz nach dem Laden der Notizen reaktivieren
     }
 
     // Ergebnis des Lesens der Sicherung (nur wenn die Widget-Konfiguration leer war)

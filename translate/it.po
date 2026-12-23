@@ -509,3 +509,96 @@ msgid "%1 note exported to %2"
 msgid_plural "%1 notes exported to %2"
 msgstr[0] "%1 nota esportata in %2"
 msgstr[1] "%1 note esportate in %2"
+
+msgid "Show lyrics"
+msgstr "Mostra i testi"
+
+msgid "Lyrics"
+msgstr "Testi"
+
+msgid "Updates every 2 s"
+msgstr "Aggiorna ogni 2 s"
+
+msgid "Error"
+msgstr "Errore"
+
+msgid "No player found"
+msgstr "Nessun player trovato"
+
+msgid "No media player on the session bus (MPRIS)."
+msgstr "Nessun lettore multimediale sul bus di sessione (MPRIS)."
+
+msgid "Lyrics: embedded"
+msgstr "Testo: incorporato"
+
+msgid "Lyrics: file next to it (.lrc/.txt)"
+msgstr "Testo: file accanto (.lrc/.txt)"
+
+msgid "Lyrics: online (lrclib.net)"
+msgstr "Testo: online (lrclib.net)"
+
+msgid "no lyrics"
+msgstr "nessun testo"
+
+msgid "no lyrics (online access off)"
+msgstr "nessun testo (accesso online disattivato)"
+
+msgid "searching online …"
+msgstr "ricerca online …"
+
+msgid "saved into the file"
+msgstr "salvato nel file"
+
+msgid "Album:"
+msgstr "Album:"
+
+msgid "Length:"
+msgstr "Durata:"
+
+msgid "File:"
+msgstr "File:"
+
+msgid "No lyrics found (neither local nor online)."
+msgstr "Nessun testo trovato (né locale né online)."
+
+msgid "Online lookup:"
+msgstr "Ricerca online:"
+
+msgid "Search online for lyrics (lrclib.net)"
+msgstr "Cerca i testi online (lrclib.net)"
+
+msgid "Embed found lyrics:"
+msgstr "Incorpora i testi trovati:"
+
+msgid "Write into the audio file"
+msgstr "Scrivi nel file audio"
+
+msgid "Show lyrics window"
+msgstr "Mostra la finestra dei testi"
+
+msgid "Sends artist, title, album and duration to lrclib.net. Embedded tags and .lrc/.txt files next to the audio file always take precedence."
+msgstr "Invia artista, titolo, album e durata a lrclib.net. I tag incorporati e i file .lrc/.txt accanto al file audio hanno sempre la precedenza."
+
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten."
+msgstr "Scrive i testi trovati online nel file audio (tag ID3, commento Vorbis o tag MP4) per trovarli localmente la prossima volta. I testi esistenti non vengono mai sovrascritti."
+
+msgid "Stop lyrics"
+msgstr "Ferma i testi"
+
+msgid "Show lyrics in this note (note must be empty)"
+msgstr "Mostra i testi in questa nota (la nota deve essere vuota)"
+
+msgid "Lyrics only start in an empty note"
+msgstr "I testi partono solo in una nota vuota"
+
+msgid "online"
+msgstr "online"
+
+msgid "embedded"
+msgstr "incorporato"
+
+msgid "timed"
+msgstr "sincronizzato"
+
+msgid "file next to it"
+msgstr "file accanto"

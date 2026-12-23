@@ -64,6 +64,36 @@ Window {
     readonly property int minH: 140
     readonly property color textColor: controller.textColor
     property bool confirmDelete: false
+    // ---- Liedtext-Funktion (nur Qt-App) ----
+    property bool lyricsGuard: false
+    readonly property bool lyricsActive: controller.lyricsNoteId === noteId
+    onNoteColorChanged: if (lyricsActive) controller.lyricsSetColor(noteId, noteColor)   // Markierung folgt der Notizfarbe
+    function toggleLyrics() {
+        if (lyricsActive) { controller.lyricsToggle(noteId); return; }
+        if (editor.getText(0, editor.length).trim() !== "") {
+            showToast(T.i18n("Lyrics only start in an empty note"));
+            return;
+        }
+        controller.lyricsToggle(noteId);
+    }
+    function applyLyrics(html, plain, lineOffset) {
+        lyricsGuard = true;
+        editor.text = html;
+        lyricsGuard = false;
+        titleLine = MD.titleLine(plain);   // Binding ist nach dem ersten syncNote gebrochen, daher explizit setzen
+        if (lineOffset >= 0) {
+            editor.cursorPosition = Math.min(lineOffset, editor.length);
+            var y = editor.cursorRectangle.y;
+            if (y - scroll.contentY > scroll.height / 3)
+                scroll.contentY = Math.max(0, y - scroll.height / 3);
+        }
+    }
+    function clearLyrics() {
+        lyricsGuard = true;
+        editor.text = "";
+        lyricsGuard = false;
+        titleLine = "";
+    }
 
     // Fenstertitel dient KWin-Skript zur Zuordnung der Position (siehe scripts/)
     // Suffix ":P" = auf den Desktop gepinnt (das KWin-Skript setzt dann "Immer im Hintergrund")
@@ -1467,6 +1497,39 @@ Window {
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 spacing: 2
 
+                // Liedtext-Funktion (nur Qt-App): Notensymbol startet/stoppt die Liedtext-Anzeige in dieser Notiz
+                Rectangle {
+                    width: 20; height: 20; radius: 3
+                    color: lrBtnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"   // kein aktiver Hintergrund, nur Hover
+                    Item {
+                        anchors.centerIn: parent
+                        width: 12; height: 12
+                        Rectangle { x: 0.5; y: 7; width: 6; height: 4.5; radius: 2.2; color: dlg.textColor; rotation: -20 }
+                        Rectangle { x: 5.6; y: 0.5; width: 1.4; height: 9; color: dlg.textColor }
+                        Rectangle { x: 5.6; y: 0.5; width: 4.5; height: 1.4; color: dlg.textColor }
+                        Rectangle { x: 8.7; y: 1.2; width: 1.4; height: 3.2; color: dlg.textColor }
+                        // inaktiv: Symbol durchgestrichen, bei aktiver Liedtext-Anzeige normal
+                        // Diagonale von oben links nach unten rechts: die Note selbst liest sich von
+                        // unten links nach oben rechts, ein gegenlaeufiger Strich wuerde mit ihr verschmelzen
+                        Rectangle {
+                            objectName: "lrStrike"
+                            x: -1; y: 5.35; width: 14; height: 1.3; radius: 0.65
+                            color: dlg.textColor; rotation: 45
+                            visible: !dlg.lyricsActive
+                        }
+                    }
+                    MouseArea {
+                        id: lrBtnArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: dlg.toggleLyrics()
+                    }
+                    QQC2.ToolTip.visible: lrBtnArea.containsMouse
+                    QQC2.ToolTip.delay: 500
+                    QQC2.ToolTip.text: dlg.lyricsActive ? T.i18n("Stop lyrics") : T.i18n("Show lyrics in this note (note must be empty)")
+                }
+
                 // Sync-Anzeige (Umriss-Wolke wie die anderen Symbole): Notiz wird abgeglichen; ruhig = in Ordnung, pulsierend = läuft gerade, rot = Fehler. Klick: Einstellungen
                 Rectangle {
                     id: syncInd
@@ -1614,6 +1677,7 @@ Window {
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 persistentSelection: true
+                readOnly: dlg.lyricsActive   // Qt: während der Liedtext-Anzeige schreibgeschützt
                 color: dlg.textColor
                 selectionColor: Qt.darker(dlg.paperColor, 1.6)
                 selectedTextColor: "white"
@@ -1665,7 +1729,7 @@ Window {
                     }
                 }
                 onTextChanged: {
-                    if (!ready)
+                    if (dlg.lyricsGuard || !ready)   // Qt: programmatische Liedtext-Updates nicht zurückmelden
                         return;
                     dlg.autoFormat();
                     dlg.syncNote();

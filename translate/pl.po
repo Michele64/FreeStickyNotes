@@ -608,5 +608,11 @@ msgstr "Zapisuje znalezione online teksty piosenek w pliku audio (tag ID3, komen
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "Funkcję tekstów piosenek uruchamia się dla notatki za pomocą symbolu nuty na pasku tytułu (notatka musi być pusta). Wyświetla teksty aktualnie odtwarzanego odtwarzacza (MPRIS) bezpośrednio w notatce."
 
+msgid "No audio player found"
+msgstr "Nie znaleziono odtwarzacza audio"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Przetwarzany jest tylko wyraźny dźwięk - filmy i nieznane źródła są ignorowane."
+
 msgid "file next to it"
 msgstr "plik obok"

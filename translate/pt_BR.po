@@ -606,5 +606,11 @@ msgstr "Escreve as letras encontradas online no arquivo de áudio (tag ID3, come
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "A função de letras é iniciada por nota pelo símbolo de nota musical na barra de título (a nota deve estar vazia). Ela mostra as letras do player em reprodução (MPRIS) diretamente na nota."
 
+msgid "No audio player found"
+msgstr "Nenhum player de áudio encontrado"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Somente áudio claro é processado - vídeos e fontes desconhecidas são ignorados."
+
 msgid "file next to it"
 msgstr "arquivo ao lado"

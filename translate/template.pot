@@ -601,5 +601,11 @@ msgstr ""
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr ""
 
+msgid "No audio player found"
+msgstr ""
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr ""
+
 msgid "file next to it"
 msgstr ""

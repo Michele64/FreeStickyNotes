@@ -606,5 +606,11 @@ msgstr "Scrive i testi trovati online nel file audio (tag ID3, commento Vorbis o
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "La funzione dei testi si avvia per nota tramite il simbolo di nota musicale nella barra del titolo (la nota deve essere vuota). Mostra i testi del player in riproduzione (MPRIS) direttamente nella nota."
 
+msgid "No audio player found"
+msgstr "Nessun lettore audio trovato"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Solo l'audio chiaro viene elaborato - video e fonti sconosciute vengono ignorati."
+
 msgid "file next to it"
 msgstr "file accanto"

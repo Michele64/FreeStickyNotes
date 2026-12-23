@@ -604,5 +604,11 @@ msgstr "オンラインで見つかった歌詞を音声ファイル（ID3、Vor
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "歌詞表示機能は、タイトルバーの音符シンボルからノートごとに開始します（ノートは空である必要があります）。再生中のプレイヤー（MPRIS）の歌詞をノートに直接表示します。"
 
+msgid "No audio player found"
+msgstr "オーディオプレーヤーが見つかりません"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "明確な音声のみ処理されます - 動画と不明なソースは無視されます。"
+
 msgid "file next to it"
 msgstr "横のファイル"

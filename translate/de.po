@@ -606,5 +606,11 @@ msgstr "Schreibt online gefundene Liedtexte in die Audiodatei (ID3, Vorbis-Comme
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "Die Liedtext-Funktion wird pro Notiz über das Notensymbol in der Titelleiste gestartet (Notiz muss leer sein). Sie zeigt die Liedtexte des gerade laufenden Players (MPRIS) direkt in der Notiz."
 
+msgid "No audio player found"
+msgstr "Kein Audio-Player gefunden"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Nur eindeutiges Audio wird verarbeitet - Videos und unbekannte Quellen werden ignoriert."
+
 msgid "file next to it"
 msgstr "Datei daneben"

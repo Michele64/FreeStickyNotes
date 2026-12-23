@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.42.0
+ * Version 1.42.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.42.0"
+    readonly property string appVersion: "1.42.1"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -251,7 +251,11 @@ PlasmoidItem {
                "grep -o 'org\\.mpris\\.MediaPlayer2\\.[A-Za-z0-9._-]*' | " +
                "while read -r n; do echo \"== $n\"; gdbus call --session --dest \"$n\" " +
                "--object-path /org/mpris/MediaPlayer2 --method org.freedesktop.DBus.Properties.Get " +
-               "org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null; done";
+               "org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null; " +
+               // zusaetzlich URL + Content-Type je Player fuer die Audio-Erkennung (nur eindeutiges Audio)
+               "gdbus call --session --dest \"$n\" --object-path /org/mpris/MediaPlayer2 " +
+               "--method org.freedesktop.DBus.Properties.Get org.mpris.MediaPlayer2.Player Metadata 2>/dev/null | " +
+               "grep -oE \"'xesam:(url|contentType)': *<'[^']*'\"; done";
     }
 
     function lyricsMetaCmd(dest) {
@@ -319,12 +323,21 @@ PlasmoidItem {
     function lyricsApplyNames(out) {
         var list = Lyrics.parseNamesStatuses(out);
         var dest = "", i;
+        // Nur eindeutiges Audio verarbeiten (isAudio): erst spielende, dann beliebige
         for (i = 0; i < list.length; i++)
-            if (list[i].status === "Playing") { dest = list[i].name; break; }
-        if (!dest && list.length) dest = list[0].name;
+            if (list[i].status === "Playing" && Lyrics.isAudio(list[i].url, list[i].contentType)) { dest = list[i].name; break; }
+        if (!dest)
+            for (i = 0; i < list.length; i++)
+                if (Lyrics.isAudio(list[i].url, list[i].contentType)) { dest = list[i].name; break; }
         if (!dest) {
-            // Kein MPRIS-Player: pausierter interner Player friert die Anzeige ein, sonst Hinweis
+            // Kein Audio-Player: pausierter interner Player friert die Anzeige ein, sonst Hinweis
             if (lyricsInternal) { lyricsInternalChain(); return; }
+            if (list.length) {
+                // es liefen nur Videos oder unklare Quellen
+                lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No audio player found"),
+                                    i18n("Only clear audio is processed - videos and unknown sources are ignored.")), "noaudio", null);
+                return;
+            }
             lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No player found"),
                                 i18n("No media player on the session bus (MPRIS).")), "noplayer", null);
             return;
@@ -341,6 +354,10 @@ PlasmoidItem {
             else if (cur) sections[cur] += lines[i] + "\n";
         }
         var meta = Lyrics.parseMetadata(sections["META"] || "");
+        if (!Lyrics.isAudio(meta.url, meta.contentType)) {
+            // Sicherheit: zwischen Namen- und Metadaten-Abfrage auf Nicht-Audio gewechselt -> Kette abbrechen
+            lyricsBusy = false; lyricsChain = null; return;
+        }
         var pos = Lyrics.parsePosition(sections["POS"] || "");
         var m = /'(\w+)'/.exec(sections["STATUS"] || "");
         var status = m ? m[1] : "";
@@ -497,6 +514,7 @@ PlasmoidItem {
         var cur = lyricsInternal;
         var next = null;
         if (state === "playing") {
+            if (!Lyrics.isAudio(url, "")) return;   // nur eindeutiges Audio verarbeiten
             next = { url: url, pos_ms: d.pos || 0, state: "playing",
                      title: d.title || "", artist: d.artist || "", album: d.album || "", dur: d.dur || 0 };
         } else if (state === "paused") {

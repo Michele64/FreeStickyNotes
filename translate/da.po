@@ -606,5 +606,11 @@ msgstr "Skriver onlinefundne sangtekster til lydfilen (ID3, Vorbis-kommentar ell
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "Sangtekstfunktionen startes pr. note via nodesymbolet i titellinjen (noten skal være tom). Den viser sangteksten for den aktuelt afspillende afspiller (MPRIS) direkte i noten."
 
+msgid "No audio player found"
+msgstr "Ingen lydafspiller fundet"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Kun tydelig lyd behandles - videoer og ukendte kilder ignoreres."
+
 msgid "file next to it"
 msgstr "fil ved siden af"

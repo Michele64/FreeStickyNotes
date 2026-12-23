@@ -48,11 +48,16 @@ function parseNamesStatuses(out) {
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i];
         if (line.indexOf("== ") === 0) {
-            cur = { name: line.substring(3).trim(), status: "" };
+            cur = { name: line.substring(3).trim(), status: "", url: "", contentType: "" };
             res.push(cur);
         } else if (cur) {
-            var m = /'(\w+)'/.exec(line);
+            // Status nur aus der PlaybackStatus-Zeile ('Playing',) – nicht aus Metadaten-Zeilen
+            var m = /^\s*\('(\w+)'/.exec(line);
             if (m) cur.status = m[1];
+            var u = /'xesam:url':\s*<'((?:[^'\\]|\\.)*)'>?/.exec(line);
+            if (u) cur.url = unquote(u[1]);
+            var c = /'xesam:contentType':\s*<'((?:[^'\\]|\\.)*)'>?/.exec(line);
+            if (c) cur.contentType = unquote(c[1]);
         }
     }
     return res;
@@ -67,7 +72,7 @@ function parseMetadata(out) {
         return m ? unquote(m[1]) : "";
     }
     var meta = { title: strProp("xesam:title"), album: strProp("xesam:album"), url: strProp("xesam:url"),
-                 artist: "", length_ms: null };
+                 artist: "", length_ms: null, contentType: strProp("xesam:contentType") };
     var m = /'xesam:artist':\s*<\[((?:[^\]]*))\]/.exec(out);
     if (m) {
         var artists = [], re = /'((?:[^'\\]|\\.)*)'/g, a;
@@ -83,6 +88,17 @@ function parseMetadata(out) {
 function parsePosition(out) {
     var m = /<\s*(?:[a-z0-9]+\s+)?(\d+)/.exec(String(out));
     return m ? Math.floor(parseInt(m[1], 10) / 1000) : null;
+}
+
+// ---------------------------------------------------------------- Audio-Erkennung
+// Verarbeitet wird nur eindeutiges Audio: Content-Type "audio/..." oder bekannte
+// Audio-Endung. Alles andere (Video, unbekannte Quelle, ohne Angabe) wird ignoriert.
+var AUDIO_EXTS = ["mp3", "flac", "ogg", "oga", "opus", "wav", "m4a", "aac", "wma",
+                  "aif", "aiff", "ape", "mpc", "wv", "spx", "mid", "midi", "amr", "au"];
+function isAudio(url, contentType) {
+    if (contentType) return String(contentType).toLowerCase().indexOf("audio/") === 0;
+    var m = /\.([A-Za-z0-9]+)(?:[?#].*)?$/.exec(String(url || ""));
+    return !!m && AUDIO_EXTS.indexOf(m[1].toLowerCase()) >= 0;
 }
 
 // ---------------------------------------------------------------- Farbe (Port von _highlight_bg)

@@ -606,5 +606,11 @@ msgstr "Escribe las letras encontradas en línea en el archivo de audio (etiquet
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "La función de letras se inicia por nota mediante el símbolo de nota musical en la barra de título (la nota debe estar vacía). Muestra las letras del reproductor en reproducción (MPRIS) directamente en la nota."
 
+msgid "No audio player found"
+msgstr "No se ha encontrado ningún reproductor de audio"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Solo se procesa audio claro - se ignoran vídeos y fuentes desconocidas."
+
 msgid "file next to it"
 msgstr "archivo junto a ella"

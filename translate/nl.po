@@ -606,5 +606,11 @@ msgstr "Schrijft online gevonden songteksten naar het audiobestand (ID3-, Vorbis
 msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
 msgstr "De songtekstfunctie wordt per notitie gestart via het muzieksymbool in de titelbalk (notitie moet leeg zijn). Ze toont de songtekst van de momenteel spelende speler (MPRIS) rechtstreeks in de notitie."
 
+msgid "No audio player found"
+msgstr "Geen audiospeler gevonden"
+
+msgid "Only clear audio is processed - videos and unknown sources are ignored."
+msgstr "Alleen duidelijke audio wordt verwerkt - video's en onbekende bronnen worden genegeerd."
+
 msgid "file next to it"
 msgstr "bestand ernaast"

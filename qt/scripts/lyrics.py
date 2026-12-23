@@ -84,7 +84,7 @@ def get_position_ms(dest):
 
 
 def get_metadata(dest):
-    """Metadaten des Players als Dict (title, artist, album, url, length_ms)."""
+    """Metadaten des Players als Dict (title, artist, album, url, length_ms, contentType)."""
     out = gdbus("call", "--session", "--dest", dest,
                 "--object-path", "/org/mpris/MediaPlayer2",
                 "--method", "org.freedesktop.DBus.Properties.Get",
@@ -102,7 +102,22 @@ def get_metadata(dest):
     meta["artist"] = ", ".join(_unquote(a) for a in re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1))) if m else ""
     m = re.search(r"'mpris:length':\s*<(?:int64|uint64)?\s*(\d+)>", out)
     meta["length_ms"] = int(m.group(1)) // 1000 if m else None
+    meta["contentType"] = str_prop("xesam:contentType")
     return meta
+
+
+# ---------------------------------------------------------------- Audio-Erkennung
+AUDIO_EXTS = {"mp3", "flac", "ogg", "oga", "opus", "wav", "m4a", "aac", "wma",
+              "aif", "aiff", "ape", "mpc", "wv", "spx", "mid", "midi", "amr", "au"}
+
+def is_audio(url, content_type=""):
+    """True nur bei eindeutigem Audio (Content-Type 'audio/...' oder bekannte Audio-Endung).
+
+    Alles andere (Video, unbekannte Quelle, ohne Angabe) wird nicht verarbeitet."""
+    if content_type:
+        return content_type.lower().startswith("audio/")
+    m = re.search(r"\.([A-Za-z0-9]+)(?:[?#].*)?$", url or "")
+    return bool(m) and m.group(1).lower() in AUDIO_EXTS
 
 
 # ---------------------------------------------------------------- Lyrics-Quellen
@@ -376,6 +391,8 @@ class LyricsController(QObject):
         url = d.get("url") or ""
         cur = self._internal
         if state == "playing":
+            if not is_audio(url):
+                return                      # nur eindeutiges Audio verarbeiten
             new = {"url": url, "pos_ms": int(d.get("pos") or 0), "state": "playing",
                    "title": d.get("title") or "", "artist": d.get("artist") or "",
                    "album": d.get("album") or "", "dur": int(d.get("dur") or 0)}
@@ -474,13 +491,24 @@ class LyricsController(QObject):
             return self._internal_source(it)
         pls = players()
         if pls:
-            dest = next((p for p in pls if get_status(p) == "Playing"), pls[0])
-            status = get_status(dest)
-            meta = get_metadata(dest)
-            url = meta["url"]
-            path = unquote(urlparse(url).path) if url.startswith("file://") else None
-            pos_ms = get_position_ms(dest) if status == "Playing" else None
-            return (status, meta, path, pos_ms)
+            # Kandidaten in Vorrang-Reihenfolge (spielende zuerst); nur eindeutiges Audio
+            # verarbeiten (is_audio) – Videos und unbekannte Quellen werden uebersprungen.
+            st = [(p, get_status(p)) for p in pls]
+            order = [p for p, s in st if s == "Playing"] + [p for p, s in st if s != "Playing"]
+            status_of = dict(st)
+            for dest in order:
+                status = status_of[dest]
+                meta = get_metadata(dest)
+                if not is_audio(meta["url"], meta.get("contentType", "")):
+                    continue
+                url = meta["url"]
+                path = unquote(urlparse(url).path) if url.startswith("file://") else None
+                pos_ms = get_position_ms(dest) if status == "Playing" else None
+                return (status, meta, path, pos_ms)
+            # nur Nicht-Audio-Quellen: pausierter interner Player friert die Anzeige ein, sonst Hinweis
+            if it is not None:
+                return self._internal_source(it)
+            return "novideo"
         if it is not None:
             return self._internal_source(it)
         return None
@@ -498,11 +526,17 @@ class LyricsController(QObject):
     def _build(self):
         """Baut (html, plain, lineOffset, änderungsKey, embed) für die aktuelle Quelle."""
         src = self._source()
-        if src is None:
-            head = self.tr("No player found")
-            sub = self.tr("No media player on the session bus (MPRIS).")
+        if src is None or src == "novideo":
+            if src == "novideo":
+                head = self.tr("No audio player found")
+                sub = self.tr("Only clear audio is processed - videos and unknown sources are ignored.")
+                key = ("noaudio",)
+            else:
+                head = self.tr("No player found")
+                sub = self.tr("No media player on the session bus (MPRIS).")
+                key = ("noplayer",)
             plain = head + "\n" + sub
-            return ("<p>%s</p><p>%s</p>" % (_esc(head), _esc(sub)), plain, -1, ("noplayer",), None)
+            return ("<p>%s</p><p>%s</p>" % (_esc(head), _esc(sub)), plain, -1, key, None)
 
         status, meta, path, pos_ms = src
         title = meta["title"] or "(?)"

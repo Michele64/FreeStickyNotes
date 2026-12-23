@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.39.12
+ * Version 1.42.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -11,11 +11,14 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 import "md.js" as MD
+// FSN-PLASMOID-LYRICS-BEGIN
+import "lyrics.js" as Lyrics
+// FSN-PLASMOID-LYRICS-END
 
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.39.12"
+    readonly property string appVersion: "1.42.0"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -56,6 +59,7 @@ PlasmoidItem {
     property int resetCounter: 0
     property bool posFailed: false
     property int execCounter: 0
+    property bool naturalScroll: false   // FSN-NATSCROLL-PROPERTY: Geraetzustand "Natuerliches Scrollen" (Plattform-Code pflegt den Wert)
     property bool allowEmptyBackup: false
 
     Plasmoid.icon: "org.chesi.freenotes"
@@ -123,9 +127,36 @@ PlasmoidItem {
                 root.applyRestore(out);
             else if (source.indexOf("read_positions.sh") !== -1)
                 root.applyPositions(out);
+            // FSN-PLASMOID-LYRICS-BEGIN
+            else if (source.indexOf("FSN-LYRICS") !== -1)
+                root.lyricsExecResult(source, out);
+            // FSN-PLASMOID-LYRICS-END
+            // FSN-PLASMOID-LYRICS-BEGIN
+            else if (source.indexOf("FSN-NATSCROLL") !== -1)
+                root.applyNaturalScroll(out);
+            // FSN-PLASMOID-LYRICS-END
             // Schreibbefehle (FSN-WRITE) liefern keine Ausgabe
         }
     }
+
+    // FSN-PLASMOID-LYRICS-BEGIN
+    // Geraetzustand "Natuerliches Scrollen" abfragen (X11: libinput-Property per xinput,
+    // Skript scripts/natural-scroll.sh). Der notiz-interne Player normalisiert damit die
+    // Lautstaerke-Scrollrichtung unabhaengig von der Systemeinstellung (Scroll nach oben = lauter).
+    function refreshNaturalScroll() {
+        var path = decodeURIComponent(String(Qt.resolvedUrl("../scripts/natural-scroll.sh")).replace(/^file:\/\//, ""));
+        execCounter++;
+        exec.connectSource("sh '" + path.replace(/'/g, "'\\''") + "' # FSN-NATSCROLL " + execCounter);
+    }
+    function applyNaturalScroll(out) {
+        root.naturalScroll = (out === "true");
+    }
+    Timer {
+        interval: 15000; repeat: true; running: true
+        onTriggered: root.refreshNaturalScroll()
+        Component.onCompleted: root.refreshNaturalScroll()
+    }
+    // FSN-PLASMOID-LYRICS-END
 
     // ---------- Abgleich mit Nextcloud (WebDAV) ----------
     // Das eigentliche Abgleichen erledigt scripts/nc_sync.py (läuft als Skript bzw. direkt im Programm der Qt-App).
@@ -179,6 +210,414 @@ PlasmoidItem {
     }
 
     property bool syncAgain: false           // Änderung kam, während ein Abgleich lief: danach gleich noch einmal
+    // FSN-PLASMOID-LYRICS-BEGIN
+    // ---- Liedtext-Funktion (Plasmoid): QML/JS-Engine, MPRIS per gdbus-Exec, Tags per lyrics_tags.py ----
+    // Die Qt-App nutzt stattdessen den Python-Controller (scripts/lyrics.py, von make_qt.py injiziert);
+    // die Notiz-Dialog-UI in NoteDialog.qml ist gemeinsam und ruft hier wie dort controller.lyrics* auf.
+    property string lyricsNoteId: ""
+    property var lyricsPrevSync: ({})
+    property var lyricsColors: ({})          // noteId -> Notizfarbe (für die Komplementär-Markierung)
+    property var lyricsLocalCache: ({})      // path -> {text, synced, file, sidecar}
+    property var lyricsOnlineCache: ({})      // tkey -> {text, synced} (auch Negative: text null)
+    property string lyricsLastKey: ""
+    property var lyricsChain: null           // laufende Async-Kette: {meta, path, tkey, status, pos, head}
+    property bool lyricsBusy: false
+    property double lyricsBusySince: 0
+    property int lyricsReq: 0                 // Ketten-Generation; veraltete Antworten werden verworfen
+    property var lyricsInternal: null         // Zustand des notiz-internen Players (Direktmeldung, kein MPRIS)
+
+    onLyricsNoteIdChanged: Plasmoid.configuration.lyricsNote = lyricsNoteId   // Zustand über Neustarts hinweg
+
+    Timer {
+        id: lyricsPoll
+        interval: 2000
+        repeat: true
+        onTriggered: root.lyricsTick()
+    }
+
+    function lyricsShellQuote(s) {
+        return "'" + String(s).replace(/'/g, "'\\''") + "'";
+    }
+
+    function lyricsTagsScript() {
+        return decodeURIComponent(String(Qt.resolvedUrl("../scripts/lyrics_tags.py")).replace(/^file:\/\//, ""));
+    }
+
+    // Namen + PlaybackStatus aller MPRIS-Player in einem Rutsch:
+    //   == org.mpris.MediaPlayer2.vlc\n('Playing',)\n== ...
+    function lyricsNamesCmd() {
+        return "gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus " +
+               "--method org.freedesktop.DBus.ListNames 2>/dev/null | tr ',' '\\n' | " +
+               "grep -o 'org\\.mpris\\.MediaPlayer2\\.[A-Za-z0-9._-]*' | " +
+               "while read -r n; do echo \"== $n\"; gdbus call --session --dest \"$n\" " +
+               "--object-path /org/mpris/MediaPlayer2 --method org.freedesktop.DBus.Properties.Get " +
+               "org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null; done";
+    }
+
+    function lyricsMetaCmd(dest) {
+        var base = "gdbus call --session --dest " + lyricsShellQuote(dest) + " --object-path /org/mpris/MediaPlayer2 " +
+                   "--method org.freedesktop.DBus.Properties.Get org.mpris.MediaPlayer2.Player ";
+        return "echo '==META'; " + base + "Metadata 2>/dev/null; echo '==POS'; " + base + "Position 2>/dev/null; " +
+               "echo '==STATUS'; " + base + "PlaybackStatus 2>/dev/null";
+    }
+
+    // Tags der Audiodatei (python3/mutagen) + Sidecar-Datei (.lrc/.txt daneben, base64)
+    function lyricsLocalCmd(path) {
+        var noext = path.replace(/\.[^.\/]+$/, "");
+        return "python3 " + lyricsShellQuote(lyricsTagsScript()) + " read " + lyricsShellQuote(path) + " 2>/dev/null; " +
+               "echo '==SIDECAR'; for ext in lrc txt; do f=" + lyricsShellQuote(noext) + ".$ext; " +
+               "[ -f \"$f\" ] && { echo \"FILE $ext\"; base64 -w0 \"$f\"; break; }; done";
+    }
+
+    function lyricsOnlineCmd(meta) {
+        var p = "artist_name=" + encodeURIComponent(meta.artist) + "&track_name=" + encodeURIComponent(meta.title);
+        if (meta.album) p += "&album_name=" + encodeURIComponent(meta.album);
+        if (meta.length_ms) p += "&duration=" + Math.floor(meta.length_ms / 1000);
+        return "curl -s --max-time 8 -A 'freenotes/1.42' 'https://lrclib.net/api/get?" + p + "'";
+    }
+
+    function lyricsSearchCmd(meta) {
+        var p = "track_name=" + encodeURIComponent(meta.title) + "&artist_name=" + encodeURIComponent(meta.artist);
+        return "curl -s --max-time 8 -A 'freenotes/1.42' 'https://lrclib.net/api/search?" + p + "'";
+    }
+
+    function lyricsEmbedCmd(mode, path, text) {
+        return "python3 " + lyricsShellQuote(lyricsTagsScript()) + " " + mode + " " + lyricsShellQuote(path) +
+               " '" + utf8Base64(text) + "' 2>/dev/null";
+    }
+
+    // ---- Async-Kette: NAMES -> META -> (LOCAL) -> (ONLINE/SEARCH) -> Anzeige ----
+    function lyricsTick() {
+        if (!lyricsNoteId) return;
+        // Spielender interner Player hat Vorrang vor MPRIS (wie im Python-Controller _source())
+        if (lyricsInternal && lyricsInternal.state === "playing" && !lyricsBusy) { lyricsInternalChain(); return; }
+        if (lyricsBusy) {
+            // Watchdog: hängen gebliebene Kette nach 10 s abbrechen
+            if (Date.now() - lyricsBusySince > 10000) { lyricsBusy = false; lyricsChain = null; lyricsReq++; }
+            else return;
+        }
+        if (indexOfId(lyricsNoteId) < 0) { lyricsStop(lyricsNoteId); return; }   // Notiz gelöscht
+        lyricsBusy = true;
+        lyricsBusySince = Date.now();
+        lyricsReq++;
+        exec.connectSource(lyricsNamesCmd() + " # FSN-LYRICS-NAMES " + lyricsReq);
+    }
+
+    function lyricsExecResult(source, out) {
+        var m = /FSN-LYRICS-(\w+) (\d+)/.exec(source);
+        if (!m) return;
+        var kind = m[1];
+        if (kind === "EMBED") { lyricsApplyEmbed(source, out); return; }   // Embed-Antworten immer annehmen
+        if (parseInt(m[2], 10) !== lyricsReq) return;                      // veraltete Antwort
+        if (kind === "NAMES") lyricsApplyNames(out);
+        else if (kind === "META") lyricsApplyMeta(out);
+        else if (kind === "LOCAL") lyricsApplyLocal(out);
+        else if (kind === "ONLINE") lyricsApplyOnline(out, false);
+        else if (kind === "SEARCH") lyricsApplyOnline(out, true);
+    }
+
+    function lyricsApplyNames(out) {
+        var list = Lyrics.parseNamesStatuses(out);
+        var dest = "", i;
+        for (i = 0; i < list.length; i++)
+            if (list[i].status === "Playing") { dest = list[i].name; break; }
+        if (!dest && list.length) dest = list[0].name;
+        if (!dest) {
+            // Kein MPRIS-Player: pausierter interner Player friert die Anzeige ein, sonst Hinweis
+            if (lyricsInternal) { lyricsInternalChain(); return; }
+            lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No player found"),
+                                i18n("No media player on the session bus (MPRIS).")), "noplayer", null);
+            return;
+        }
+        exec.connectSource(lyricsMetaCmd(dest) + " # FSN-LYRICS-META " + lyricsReq);
+    }
+
+    function lyricsApplyMeta(out) {
+        // Abschnitte ==META / ==POS / ==STATUS auseinanderhalten
+        var sections = {}, cur = null;
+        var lines = String(out).split("\n");
+        for (var i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf("==") === 0) { cur = lines[i].substring(2); sections[cur] = ""; }
+            else if (cur) sections[cur] += lines[i] + "\n";
+        }
+        var meta = Lyrics.parseMetadata(sections["META"] || "");
+        var pos = Lyrics.parsePosition(sections["POS"] || "");
+        var m = /'(\w+)'/.exec(sections["STATUS"] || "");
+        var status = m ? m[1] : "";
+        var url = meta.url;
+        var path = url.indexOf("file://") === 0 ? decodeURIComponent(url.replace(/^file:\/\//, "")) : null;
+        var head = (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)");
+        lyricsChain = { meta: meta, path: path, status: status, pos: pos, head: head,
+                        tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
+        if (path && lyricsLocalCache[path] === undefined) {
+            exec.connectSource(lyricsLocalCmd(path) + " # FSN-LYRICS-LOCAL " + lyricsReq);
+            return;
+        }
+        lyricsChainDecision();
+    }
+
+    function lyricsApplyLocal(out) {
+        var c = lyricsChain;
+        if (!c || !c.path) { lyricsBusy = false; lyricsChain = null; return; }
+        var lines = String(out).split("\n");
+        var tags = null, sidecarB64 = null, i;
+        for (i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf("TAGS ") === 0) {
+                try { tags = JSON.parse(decodeURIComponent(escape(Qt.atob(lines[i].substring(5))))); } catch (e) {}
+            } else if (lines[i].indexOf("FILE ") === 0) {
+                if (i + 1 < lines.length) sidecarB64 = lines[i + 1];
+            }
+        }
+        var local = { text: null, synced: null, file: false, sidecar: false };
+        if (tags && tags.text) {
+            local.text = tags.text; local.synced = tags.synced; local.file = !!tags.file;
+        } else if (sidecarB64) {
+            try {
+                var text = decodeURIComponent(escape(Qt.atob(sidecarB64)));
+                if (text.trim()) { local.text = text; local.synced = Lyrics.parseLrc(text); local.sidecar = true; }
+            } catch (e) {}
+        }
+        lyricsLocalCache[c.path] = local;
+        lyricsChainDecision();
+    }
+
+    function lyricsStartOnline(meta) {
+        exec.connectSource(lyricsOnlineCmd(meta) + " # FSN-LYRICS-ONLINE " + lyricsReq);
+    }
+
+    function lyricsApplyOnline(out, isSearch) {
+        var c = lyricsChain;
+        if (!c) { lyricsBusy = false; return; }
+        var text = null, synced = null;
+        try {
+            var data = JSON.parse(out);
+            if (isSearch && Array.isArray(data)) {
+                var hit = null;
+                for (var i = 0; i < data.length; i++)
+                    if (data[i].plainLyrics || data[i].syncedLyrics) { hit = data[i]; break; }
+                data = hit;
+            }
+            if (data) {
+                var raw = data.syncedLyrics || data.plainLyrics || "";
+                if (raw.trim()) { text = raw; synced = Lyrics.parseLrc(raw); }
+            }
+        } catch (e) {}
+        if (!text && !isSearch) {
+            // Fallback: allgemeine Suche (z. B. wenn die Dauer abweicht)
+            exec.connectSource(lyricsSearchCmd(c.meta) + " # FSN-LYRICS-SEARCH " + lyricsReq);
+            return;
+        }
+        lyricsOnlineCache[c.tkey] = { text: text, synced: synced };
+        lyricsChainDecision();   // jetzt mit Cache-Eintrag erneut entscheiden
+    }
+
+    // Quellen-Kette: lokal (embedded/Sidecar) -> online; getimte Online-Treffer ersetzen
+    // ungetimte lokale Texte. Baut die Anzeige und beendet die Kette.
+    function lyricsChainDecision() {
+        var c = lyricsChain;
+        if (!c) { lyricsBusy = false; return; }
+        var local = c.path ? lyricsLocalCache[c.path] : null;
+        var text = null, synced = null, suffix = "", fileLyrics = false;
+        if (local && local.text) {
+            text = local.text; synced = local.synced; fileLyrics = local.file;
+            suffix = local.sidecar ? " · " + i18n("file next to it") : " · " + i18n("embedded");
+        }
+        var online = Plasmoid.configuration.lyricsOnline;
+        var embed = null;
+        var localUntimed = !!text && !synced;
+        if (online && (!text || localUntimed)) {
+            var cached = lyricsOnlineCache[c.tkey];
+            if (cached === undefined) {
+                lyricsStartOnline(c.meta);   // Antwort setzt den Cache und entscheidet erneut
+                return;                      // Kette läuft weiter
+            }
+            if (cached.text && (!text || cached.synced)) {
+                text = cached.text; synced = cached.synced;
+                suffix = " · " + i18n("online");
+                if (c.path) embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new" };
+            } else if (!text) {
+                suffix = " · " + i18n("no lyrics");
+            }
+        } else if (!online && !text) {
+            suffix = " · " + i18n("no lyrics (online access off)");
+        }
+        if (text && synced) suffix += " · " + i18n("timed");
+
+        var head = c.head + suffix;
+        var bg = Lyrics.highlightBg(lyricsColors[lyricsNoteId] || "#FFF59D");
+        var disp, key;
+        if (text) {
+            disp = Lyrics.buildLyrics(head, text, synced, c.status, c.pos, bg);
+            key = JSON.stringify([c.tkey, suffix, disp.offset, c.status]);
+        } else {
+            var rows = [];
+            if (c.meta.album) rows.push(i18n("Album:") + " " + c.meta.album);
+            if (c.meta.length_ms) {
+                var ms = c.meta.length_ms;
+                rows.push(i18n("Length:") + " " + Math.floor(ms / 60000) + ":" +
+                          ("0" + Math.floor(ms / 1000) % 60).slice(-2) + " min");
+            }
+            if (c.path) rows.push(i18n("File:") + " " + c.path.replace(/^.*\//, ""));
+            disp = Lyrics.buildInfo(head, i18n("No lyrics found (neither local nor online)."), rows);
+            key = JSON.stringify([c.tkey, suffix, "info", rows]);
+        }
+        lyricsFinishDisplay(disp, key, embed);
+    }
+
+    function lyricsFinishDisplay(disp, key, embed) {
+        if (key !== lyricsLastKey) {
+            lyricsLastKey = key;
+            applyLyricsUpdate(lyricsNoteId, disp.html, disp.plain, disp.offset);
+        }
+        if (embed && Plasmoid.configuration.lyricsEmbed) {
+            exec.connectSource(lyricsEmbedCmd(embed.mode, embed.path, embed.text) +
+                               " # FSN-LYRICS-EMBED " + lyricsReq + " " + utf8Base64(embed.path));
+        }
+        lyricsBusy = false;
+        lyricsChain = null;
+    }
+
+    function lyricsApplyEmbed(source, out) {
+        if (out.indexOf("ok") !== 0) return;
+        var m = /FSN-LYRICS-EMBED \d+ (\S+)/.exec(source);
+        if (m) {
+            try { delete lyricsLocalCache[decodeURIComponent(escape(Qt.atob(m[1])))]; } catch (e) {}
+        }
+        lyricsLastKey = "";   // nächster Tick liest frisch und zeigt "embedded · timed"
+    }
+
+    // ---- Notiz-interner Player (AudioPlayer.qml meldet direkt, kein MPRIS) ----
+    // Gleiches Regelwerk wie der Slot internalPlayer im Python-Controller: Pause-/Stop-Meldungen
+    // fremder URLs werden verworfen (mehrere Player-Instanzen in Notizen).
+    function lyricsInternalPlayer(payload) {
+        var d;
+        try { d = JSON.parse(payload); } catch (e) { return; }
+        var state = d.state || "stopped";
+        var url = d.url || "";
+        var cur = lyricsInternal;
+        var next = null;
+        if (state === "playing") {
+            next = { url: url, pos_ms: d.pos || 0, state: "playing",
+                     title: d.title || "", artist: d.artist || "", album: d.album || "", dur: d.dur || 0 };
+        } else if (state === "paused") {
+            if (!cur || cur.url !== url) return;                 // Pause eines anderen Players ignorieren
+            next = { url: cur.url, pos_ms: d.pos || cur.pos_ms, state: "paused",
+                     title: cur.title, artist: cur.artist, album: cur.album, dur: cur.dur };
+        } else {
+            if (!cur || (url && cur.url !== url)) return;         // Stop eines anderen Players ignorieren
+            next = null;
+        }
+        lyricsInternal = next;
+        if (!lyricsNoteId || lyricsBusy) return;                 // laufende Kette arbeitet mit ihrem Stand weiter
+        if (next && next.state === "playing") {
+            lyricsInternalChain();                               // spielend: sofort anzeigen (Vorrang)
+        } else if (!next) {
+            lyricsLastKey = "";
+            lyricsTick();                                        // Stop: zurück zu MPRIS
+        } else {
+            lyricsInternalChain();                               // Pause: Anzeige einfrieren (Statuswechsel)
+        }
+    }
+
+    function lyricsInternalChain() {
+        var it = lyricsInternal;
+        if (!it || !lyricsNoteId) { lyricsTick(); return; }
+        lyricsReq++;                                             // alte Antworten verwerfen
+        lyricsBusy = true;
+        lyricsBusySince = Date.now();
+        var path = it.url.indexOf("file://") === 0 ? decodeURIComponent(it.url.replace(/^file:\/\//, "")) : null;
+        var title = it.title || (path ? path.replace(/^.*\//, "").replace(/\.[^.]+$/, "") : "");
+        lyricsChain = { meta: { title: title, artist: it.artist, album: it.album, url: it.url,
+                                length_ms: it.dur || null },
+                        path: path, status: it.state === "playing" ? "Playing" : "Paused",
+                        pos: it.pos_ms,
+                        head: (it.artist ? it.artist + " – " : "") + (title || "(?)"),
+                        tkey: [it.artist, title, it.album, it.dur || null].join("|") };
+        if (path && lyricsLocalCache[path] === undefined) {
+            lyricsBusy = true;
+            lyricsBusySince = Date.now();
+            lyricsReq++;
+            exec.connectSource(lyricsLocalCmd(path) + " # FSN-LYRICS-LOCAL " + lyricsReq);
+            return;
+        }
+        lyricsChainDecision();
+    }
+
+    // ---- Interface für NoteDialog.qml (gleich wie in der Qt-App) ----
+    function lyricsToggle(noteId) {
+        if (lyricsNoteId === noteId) { lyricsStop(noteId); return; }
+        var i = indexOfId(noteId);
+        if (i < 0) return;
+        var old = lyricsNoteId;
+        lyricsPrevSync[noteId] = notesModel.get(i).sync === true;
+        lyricsColors[noteId] = String(notesModel.get(i).noteColor);
+        lyricsNoteId = noteId;
+        updateNote(i, { sync: false });                                   // aktive Liedtext-Notiz niemals synchronisieren
+        if (old) applyLyricsCleared(old);                                 // Wechsel leert die vorherige
+        lyricsLastKey = "";
+        lyricsReq++;                                                      // alte Antworten verwerfen
+        lyricsBusy = false;
+        lyricsChain = null;
+        lyricsPoll.start();
+        lyricsTick();
+    }
+
+    function lyricsStop(noteId) {
+        if (lyricsNoteId !== noteId) return;
+        lyricsPoll.stop();
+        lyricsReq++;
+        lyricsBusy = false;
+        lyricsChain = null;
+        lyricsLastKey = "";
+        applyLyricsCleared(noteId);
+    }
+
+    function lyricsSetColor(noteId, color) {
+        lyricsColors[noteId] = String(color);
+        if (noteId === lyricsNoteId) { lyricsLastKey = ""; lyricsTick(); }
+    }
+
+    function applyLyricsUpdate(noteId, html, plain, lineOffset) {
+        if (noteId !== lyricsNoteId) return;
+        var i = indexOfId(noteId);
+        if (i < 0) { lyricsStop(noteId); return; }                     // Notiz gelöscht -> Funktion stoppen
+        // Nur ins Modell schreiben, OHNE updateNote: Liedtext ist flüchtig (wird leer gespeichert,
+        // nie synchronisiert) und darf weder saveNow noch einen Sync auslösen – sonst läuft bei
+        // aktivierter Anzeige ständig ein Abgleich, der u. a. laufende interne Player zerstört.
+        notesModel.setProperty(i, "text", plain);
+        notesModel.setProperty(i, "html", html);
+        var w = notesInst.objectAt(i);
+        if (w) w.applyLyrics(html, plain, lineOffset);
+    }
+
+    function applyLyricsCleared(noteId) {
+        var i = indexOfId(noteId);
+        if (noteId === lyricsNoteId) lyricsNoteId = "";
+        if (i < 0) return;
+        updateNote(i, { text: "", html: "", sync: lyricsPrevSync[noteId] === true });
+        delete lyricsPrevSync[noteId];
+        var w = notesInst.objectAt(i);
+        if (w) w.clearLyrics();
+    }
+
+    // Nach einem Neustart: gemerkte Liedtext-Notiz wieder aktivieren (Aufruf aus importNotes,
+    // denn die Notizen werden asynchron aus der Sicherung nachgeladen)
+    function lyricsRestore() {
+        if (lyricsNoteId !== "") return;
+        var id = String(Plasmoid.configuration.lyricsNote || "");
+        if (id === "") return;
+        if (notesModel.count === 0) return;                 // Notizen noch nicht geladen
+        var i = indexOfId(id);
+        if (i < 0 || String(notesModel.get(i).text || "") !== "") { Plasmoid.configuration.lyricsNote = ""; return; }
+        lyricsPrevSync[id] = notesModel.get(i).sync === true;
+        lyricsColors[id] = String(notesModel.get(i).noteColor);
+        lyricsNoteId = id;
+        updateNote(i, { sync: false });
+        lyricsLastKey = "";
+        lyricsPoll.start();
+        lyricsTick();
+    }
+    // FSN-PLASMOID-LYRICS-END
 
     function syncNow(manual) {
         if (!loaded)
@@ -513,8 +952,8 @@ PlasmoidItem {
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
             arr.push({
-                id: o.noteId, text: o.text, html: o.html, color: o.noteColor,
-                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.sync === true, sn: o.notesFlag !== false
+                id: o.noteId, text: o.noteId === root.lyricsNoteId ? "" : o.text, html: o.noteId === root.lyricsNoteId ? "" : o.html, color: o.noteColor,
+                x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.noteId === root.lyricsNoteId ? (root.lyricsPrevSync[o.noteId] === true) : (o.sync === true), sn: o.notesFlag !== false
             });
         }
         return JSON.stringify(arr);
@@ -616,6 +1055,9 @@ PlasmoidItem {
                 notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
             });
         }
+        // FSN-PLASMOID-LYRICS-BEGIN
+        lyricsRestore();   // gemerkte Liedtext-Notiz nach dem Laden der Notizen reaktivieren
+        // FSN-PLASMOID-LYRICS-END
     }
 
     // Ergebnis des Lesens der Sicherung (nur wenn die Widget-Konfiguration leer war)
@@ -811,6 +1253,7 @@ PlasmoidItem {
 
     // ---------- Die Notizfenster ----------
     Instantiator {
+        id: notesInst
         model: notesModel
         delegate: NoteDialog {
             controller: root

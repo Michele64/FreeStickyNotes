@@ -196,7 +196,7 @@ QQC2.ApplicationWindow {
                 hoverEnabled: true
                 QQC2.ToolTip {
                     visible: parent.hovered; delay: 400; timeout: 30000
-                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are never overwritten.") }
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics).") }
                 }
             }
             Item { Layout.columnSpan: 2; height: 8 }

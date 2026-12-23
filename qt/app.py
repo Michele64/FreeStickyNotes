@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.41.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.42.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -11,13 +11,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import nc_sync
 import lyrics
-from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt
+from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.41.0"
+APP_VERSION = "1.42.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -488,10 +488,45 @@ class Backend(QObject):
     finished = Signal(str, str, int)
     _sync_done = Signal(str, str)                  # Ergebnis des Nextcloud-Abgleichs (aus dem Hintergrund-Thread)
 
+    naturalScrollChanged = Signal()               # Geraetzustand "Natuerliches Scrollen" hat sich geaendert
+
+    def _get_natural_scroll(self):
+        return self._natural_scroll
+
+    naturalScroll = Property(bool, _get_natural_scroll, notify=naturalScrollChanged)
+
     def __init__(self):
         super().__init__()
         self._procs = set()
+        self._natural_scroll = False
         self._sync_done.connect(lambda cmd, out: self.finished.emit(cmd, out, 0))
+
+    def setup_natural_scroll(self):
+        """Fragt alle 15 s den Geraetezustand "Natuerliches Scrollen" ab (Skript scripts/natural-scroll.sh).
+
+        Hintergrund: Die Lautstaerke-Scrollrichtung des notiz-internen Players soll unabhaengig von der
+        Systemeinstellung sein (Scroll nach oben = lauter). Unter X11 invertiert libinput die Scrollwerte,
+        ohne dass Qt das ueber event.inverted meldet – die xinput-Abfrage ist die Ground Truth."""
+        if not sys.platform.startswith("linux"):
+            return
+
+        def work():
+            val = False
+            try:
+                script = Path(__file__).resolve().parent / "scripts" / "natural-scroll.sh"
+                out = subprocess.run(["sh", str(script)], capture_output=True, text=True, timeout=10).stdout.strip()
+                val = (out == "true")
+            except Exception:
+                pass
+            if val != self._natural_scroll:
+                self._natural_scroll = val
+                self.naturalScrollChanged.emit()
+
+        self._ns_timer = QTimer(self)
+        self._ns_timer.setInterval(15000)
+        self._ns_timer.timeout.connect(lambda: threading.Thread(target=work, daemon=True).start())
+        self._ns_timer.start()
+        threading.Thread(target=work, daemon=True).start()
 
     updateInfo = Signal(str, bool, str)            # neueste Version, ist neuer als die laufende, Fehlertext
 
@@ -799,6 +834,7 @@ def main():
     cfg.valueChanged.connect(lambda k, v: save_timer.start() if k not in NOQUIT_KEYS else None)
 
     backend = Backend()
+    backend.setup_natural_scroll()   # Geraetezustand "Natuerliches Scrollen" fuer die Scrollrichtung des internen Players
     dirs = [] if WIN else [str(Path.home() / ".local/share/icons"), str(Path.home() / ".icons")] + \
            [d + "/icons" for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
     QIcon.setThemeSearchPaths(list(dict.fromkeys(QIcon.themeSearchPaths() + [d for d in dirs if os.path.isdir(d)])))

@@ -70,8 +70,18 @@ def common(s):
     return s
 
 
+def strip_plasmoid_lyrics(s):
+    """Entfernt die mit FSN-PLASMOID-LYRICS-BEGIN/END markierten Bloecke.
+
+    Diese Bloecke enthalten die QML/JS-Liedtext-Engine des Plasmoids; die Qt-App
+    nutzt stattdessen den Python-Controller (Injektionen unten). Auch die Import-
+    zeile von lyrics.js steht in einem solchen Block."""
+    return re.sub(r"[ \t]*// FSN-PLASMOID-LYRICS-BEGIN\n.*?[ \t]*// FSN-PLASMOID-LYRICS-END\n",
+                  "", s, flags=re.S)
+
+
 def make_notedialog():
-    s = (SRC / "NoteDialog.qml").read_text()
+    s = strip_plasmoid_lyrics((SRC / "NoteDialog.qml").read_text())
     s = s.replace("import org.kde.plasma.core as PlasmaCore\nimport org.kde.plasma.plasma5support as P5Support\n",
                   "import QtQuick.Window\n")
     s = s.replace('import "md.js" as MD', 'import "md.js" as MD\nimport "tr.js" as T')
@@ -99,90 +109,6 @@ def make_notedialog():
     marker = "    function shq(str) {"
     assert marker in s
     s = s.replace(marker, '    function urlToPath(u) {\n        var p = decodeURIComponent(String(u).replace(/^file:\\/\\//, ""));\n        return /^\\/[A-Za-z]:[\\/\\\\]/.test(p) ? p.substring(1) : p;\n    }\n' + marker, 1)
-    # ---- Liedtext-Funktion (nur Qt-App): Notensymbol in der Titelleiste ----
-    anchor = "    property bool confirmDelete: false\n"
-    assert anchor in s
-    s = s.replace(anchor, anchor + '''    // ---- Liedtext-Funktion (nur Qt-App) ----
-    property bool lyricsGuard: false
-    readonly property bool lyricsActive: controller.lyricsNoteId === noteId
-    onNoteColorChanged: if (lyricsActive) controller.lyricsSetColor(noteId, noteColor)   // Markierung folgt der Notizfarbe
-    function toggleLyrics() {
-        if (lyricsActive) { controller.lyricsToggle(noteId); return; }
-        if (editor.getText(0, editor.length).trim() !== "") {
-            showToast(i18n("Lyrics only start in an empty note"));
-            return;
-        }
-        controller.lyricsToggle(noteId);
-    }
-    function applyLyrics(html, plain, lineOffset) {
-        lyricsGuard = true;
-        editor.text = html;
-        lyricsGuard = false;
-        titleLine = MD.titleLine(plain);   // Binding ist nach dem ersten syncNote gebrochen, daher explizit setzen
-        if (lineOffset >= 0) {
-            editor.cursorPosition = Math.min(lineOffset, editor.length);
-            var y = editor.cursorRectangle.y;
-            if (y - scroll.contentY > scroll.height / 3)
-                scroll.contentY = Math.max(0, y - scroll.height / 3);
-        }
-    }
-    function clearLyrics() {
-        lyricsGuard = true;
-        editor.text = "";
-        lyricsGuard = false;
-        titleLine = "";
-    }
-''', 1)
-    anchor = """            Row {
-                id: buttons
-                anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                spacing: 2
-"""
-    assert anchor in s
-    s = s.replace(anchor, anchor + '''
-                // Liedtext-Funktion (nur Qt-App): Notensymbol startet/stoppt die Liedtext-Anzeige in dieser Notiz
-                Rectangle {
-                    width: 20; height: 20; radius: 3
-                    color: lrBtnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"   // kein aktiver Hintergrund, nur Hover
-                    Item {
-                        anchors.centerIn: parent
-                        width: 12; height: 12
-                        Rectangle { x: 0.5; y: 7; width: 6; height: 4.5; radius: 2.2; color: dlg.textColor; rotation: -20 }
-                        Rectangle { x: 5.6; y: 0.5; width: 1.4; height: 9; color: dlg.textColor }
-                        Rectangle { x: 5.6; y: 0.5; width: 4.5; height: 1.4; color: dlg.textColor }
-                        Rectangle { x: 8.7; y: 1.2; width: 1.4; height: 3.2; color: dlg.textColor }
-                        // inaktiv: Symbol durchgestrichen, bei aktiver Liedtext-Anzeige normal
-                        // Diagonale von oben links nach unten rechts: die Note selbst liest sich von
-                        // unten links nach oben rechts, ein gegenlaeufiger Strich wuerde mit ihr verschmelzen
-                        Rectangle {
-                            objectName: "lrStrike"
-                            x: -1; y: 5.35; width: 14; height: 1.3; radius: 0.65
-                            color: dlg.textColor; rotation: 45
-                            visible: !dlg.lyricsActive
-                        }
-                    }
-                    MouseArea {
-                        id: lrBtnArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: dlg.toggleLyrics()
-                    }
-                    QQC2.ToolTip.visible: lrBtnArea.containsMouse
-                    QQC2.ToolTip.delay: 500
-                    QQC2.ToolTip.text: dlg.lyricsActive ? i18n("Stop lyrics") : i18n("Show lyrics in this note (note must be empty)")
-                }
-''', 1)
-    anchor = "                selectByMouse: true\n                persistentSelection: true\n"
-    assert anchor in s
-    s = s.replace(anchor, anchor + "                readOnly: dlg.lyricsActive   // Qt: während der Liedtext-Anzeige schreibgeschützt\n", 1)
-    anchor = """                onTextChanged: {
-                    if (!ready)
-                        return;"""
-    assert anchor in s
-    s = s.replace(anchor, """                onTextChanged: {
-                    if (dlg.lyricsGuard || !ready)   // Qt: programmatische Liedtext-Updates nicht zurückmelden
-                        return;""", 1)
     s = common(s)
     code = "\n".join(l for l in s.splitlines() if not l.strip().startswith("//"))
     assert "PlasmaCore" not in code and "P5Support" not in code and "Kirigami" not in code
@@ -195,52 +121,11 @@ def make_audio():
     s = (SRC / "AudioPlayer.qml").read_text()
     s = common(s)
     s = s.replace("import QtQuick.Shapes\n", 'import QtQuick.Shapes\nimport "tr.js" as T\n', 1)
-    # Liedtext-Funktion: der notiz-interne Player spricht kein MPRIS, deshalb meldet er seinen
-    # Zustand (und während des Spielens alle 500 ms die Position) direkt an den Lyrics-Controller.
-    anchor = "    property var hub: null                    // Controller (main.qml): nur ein Player spielt gleichzeitig\n"
-    assert anchor in s
-    s = s.replace(anchor, anchor + '''    property bool internalActive: false   // dieser Player hat den Lyrics-Controller zuletzt beliefert
-    // Zustand an den Lyrics-Controller melden (JSON); Pause/Stop fremder Player verwirft er dort anhand der URL
-    function pushInternal() {
-        if (typeof lyrics === "undefined" || !lyrics) return;
-        var st = player.playbackState;
-        var state = st === MediaPlayer.PlayingState ? "playing"
-                    : st === MediaPlayer.PausedState ? "paused" : "stopped";
-        if (state === "stopped") {
-            if (internalActive) {
-                internalActive = false;
-                lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
-            }
-            return;
-        }
-        internalActive = true;
-        var artist = "", album = "";
-        try { artist = player.metaData.stringValue(MediaMetaData.Artist); } catch (e) {}
-        try { album = player.metaData.stringValue(MediaMetaData.Album); } catch (e) {}
-        lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: player.position, state: state,
-            title: p.title, artist: artist, album: album, dur: player.duration }));
-    }
-    Timer {
-        interval: 500; repeat: true
-        running: p.playing
-        onTriggered: p.pushInternal()
-    }
-    onPlayingChanged: pushInternal()
-''', 1)
-    # Beim Zerstoeren des Players (Notiz geschlossen) abmelden – in den vorhandenen Handler einfuegen
-    anchor = "    Component.onDestruction: player.stop()\n"
-    assert anchor in s
-    s = s.replace(anchor, """    Component.onDestruction: {
-        player.stop();
-        if (internalActive && typeof lyrics !== "undefined" && lyrics)
-            lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
-    }
-""", 1)
     (OUT / "AudioPlayer.qml").write_text("// GENERIERT von tools/make_qt.py - nicht von Hand ändern\n" + s)
 
 
 def make_main():
-    s = (SRC / "main.qml").read_text()
+    s = strip_plasmoid_lyrics((SRC / "main.qml").read_text())
     s = re.sub(r"import org\.kde\.plasma\.plasmoid\nimport org\.kde\.plasma\.core as PlasmaCore\nimport org\.kde\.kirigami as Kirigami\nimport org\.kde\.plasma\.plasma5support as P5Support\n", "", s)
     s = s.replace('import "md.js" as MD', 'import "md.js" as MD\nimport "tr.js" as T')
     s = s.replace("PlasmoidItem {", "Item {\n    width: 0\n    height: 0", 1)
@@ -260,8 +145,11 @@ def make_main():
     s = cut(s, "    compactRepresentation: Item {")
     s = s.replace("P5Support.DataSource {", "ExecSource {")
     s = s.replace("readonly property bool hasIconProvider: false", "readonly property bool hasIconProvider: true")
-    s = s.replace("Instantiator {\n        model: notesModel", "Instantiator {\n        id: notesInst\n        model: notesModel", 1)
     s = s.replace("readonly property bool asyncPositions: true", "readonly property bool asyncPositions: false")
+    # Geraetzustand "Natuerliches Scrollen": kommt in der Qt-App vom Python-Backend (X11: xinput-Abfrage)
+    m = re.search(r"    property bool naturalScroll: false[^\n]*\n", s)
+    assert m, "naturalScroll-Property fehlt"
+    s = s[:m.start()] + "    property bool naturalScroll: backend.naturalScroll   // Geraetezustand vom Python-Backend\n" + s[m.end():]
     # Positionen: direkt aus den Fenstern lesen (kein KWin-Skript nötig)
     s = replace_function(s, "readPositions", '''        if (!loaded || notesModel.count === 0)
             return;
@@ -323,6 +211,7 @@ def make_main():
         lyrics.setColor(id, String(notesModel.get(i).noteColor));
         lyrics.start(id);
     }
+    function lyricsInternalPlayer(payload) { lyrics.internalPlayer(payload); }   // interner Player -> Python-Controller
     function lyricsSetColor(noteId, color) {
         if (noteId === lyricsNoteId) lyrics.setColor(noteId, String(color));
     }
@@ -340,7 +229,10 @@ def make_main():
         if (noteId !== lyricsNoteId) return;
         var i = indexOfId(noteId);
         if (i < 0) { lyrics.toggle(noteId); return; }                     // Notiz gelöscht -> Funktion stoppen
-        updateNote(i, { text: plain, html: html });
+        // Nur ins Modell schreiben, OHNE updateNote: Liedtext ist flüchtig und darf kein Speichern/Sync
+        // auslösen (sonst läuft bei aktiver Anzeige ständig ein Abgleich).
+        notesModel.setProperty(i, "text", plain);
+        notesModel.setProperty(i, "html", html);
         var w = notesInst.objectAt(i);
         if (w) w.applyLyrics(html, plain, lineOffset);
     }
@@ -359,15 +251,6 @@ def make_main():
         function onCleared(noteId) { root.applyLyricsCleared(noteId) }
     }
 ''', 1)
-    # Liedtext-Notizen beim Speichern leer schreiben (flüchtiger Inhalt überlebt keinen Neustart)
-    anchor = "                id: o.noteId, text: o.text, html: o.html, color: o.noteColor,\n"
-    assert anchor in s
-    s = s.replace(anchor, "                id: o.noteId, text: o.noteId === root.lyricsNoteId ? \"\" : o.text, html: o.noteId === root.lyricsNoteId ? \"\" : o.html, color: o.noteColor,\n", 1)
-    # Ursprüngliche Sync-Wahl der Liedtext-Notiz in sy mitschreiben, damit lyricsRestore sie nach einem
-    # Neustart aus dem Modell zurücklesen kann (der Sync-Payload baut separat aus dem Modell auf).
-    anchor = "sy: o.sync === true, sn: o.notesFlag !== false"
-    assert anchor in s
-    s = s.replace(anchor, "sy: o.noteId === root.lyricsNoteId ? (root.lyricsPrevSync[o.noteId] === true) : (o.sync === true), sn: o.notesFlag !== false", 1)
     # Gemerkte Liedtext-Notiz erst reaktivieren, wenn die Notizen tatsaechlich geladen sind: Die Qt-App
     # holt notes.json asynchron (restoreBackup -> applyRestore -> importNotes), ein Aufruf zum
     # Component.onCompleted-Zeitpunkt laeufe ins leere Modell und wuerde den Eintrag verwerfen.
@@ -400,6 +283,7 @@ def main():
     shutil.copy(ROOT / "plasmoid/contents/config/main.xml", OUT / "config.xml")
     shutil.copy(ROOT / "plasmoid/contents/scripts/paste_image.sh", ROOT / "qt/scripts/paste_image.sh")
     shutil.copy(ROOT / "plasmoid/contents/scripts/nc_sync.py", ROOT / "qt/scripts/nc_sync.py")      # Nextcloud-Abgleich (gemeinsamer Code)
+    shutil.copy(ROOT / "plasmoid/contents/scripts/natural-scroll.sh", ROOT / "qt/scripts/natural-scroll.sh")      # Scrollrichtungs-Erkennung (gemeinsamer Code)
     print("qt/qml erzeugt")
 
 

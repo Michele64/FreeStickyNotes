@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.39.12
+ * Version 1.42.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -55,6 +55,7 @@ Item {
     property int resetCounter: 0
     property bool posFailed: false
     property int execCounter: 0
+    property bool naturalScroll: backend.naturalScroll   // Geraetezustand vom Python-Backend
     property bool allowEmptyBackup: false
 
 
@@ -119,6 +120,7 @@ Item {
         }
     }
 
+
     // ---------- Abgleich mit Nextcloud (WebDAV) ----------
     // Das eigentliche Abgleichen erledigt scripts/nc_sync.py (läuft als Skript bzw. direkt im Programm der Qt-App).
     // Es wird nur der Inhalt abgeglichen (Text, Formatierung, Farbe, Schriftgröße, Bilder); Position, Größe und Pin bleiben pro Rechner.
@@ -182,6 +184,7 @@ Item {
         lyrics.setColor(id, String(notesModel.get(i).noteColor));
         lyrics.start(id);
     }
+    function lyricsInternalPlayer(payload) { lyrics.internalPlayer(payload); }   // interner Player -> Python-Controller
     function lyricsSetColor(noteId, color) {
         if (noteId === lyricsNoteId) lyrics.setColor(noteId, String(color));
     }
@@ -199,7 +202,10 @@ Item {
         if (noteId !== lyricsNoteId) return;
         var i = indexOfId(noteId);
         if (i < 0) { lyrics.toggle(noteId); return; }                     // Notiz gelöscht -> Funktion stoppen
-        updateNote(i, { text: plain, html: html });
+        // Nur ins Modell schreiben, OHNE updateNote: Liedtext ist flüchtig und darf kein Speichern/Sync
+        // auslösen (sonst läuft bei aktiver Anzeige ständig ein Abgleich).
+        notesModel.setProperty(i, "text", plain);
+        notesModel.setProperty(i, "html", html);
         var w = notesInst.objectAt(i);
         if (w) w.applyLyrics(html, plain, lineOffset);
     }

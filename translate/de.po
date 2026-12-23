@@ -600,5 +600,11 @@ msgstr "eingebettet"
 msgid "timed"
 msgstr "timed"
 
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
+msgstr "Schreibt online gefundene Liedtexte in die Audiodatei (ID3, Vorbis-Comment oder MP4-Tag), damit sie beim nächsten Mal lokal gefunden werden. Vorhandene Liedtexte werden nur nach einem Inhaltsabgleich ersetzt (ungetimte durch getimte Fassungen desselben Textes)."
+
+msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
+msgstr "Die Liedtext-Funktion wird pro Notiz über das Notensymbol in der Titelleiste gestartet (Notiz muss leer sein). Sie zeigt die Liedtexte des gerade laufenden Players (MPRIS) direkt in der Notiz."
+
 msgid "file next to it"
 msgstr "Datei daneben"

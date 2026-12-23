@@ -598,5 +598,11 @@ msgstr "已内嵌"
 msgid "timed"
 msgstr "带时间轴"
 
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
+msgstr "将在线找到的歌词写入音频文件（ID3、Vorbis 注释或 MP4 标签），以便下次在本地找到。只有在内容核对后才会替换现有歌词（用同一文本的同步版本替换非同步版本）。"
+
+msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
+msgstr "歌词功能通过标题栏中的音符符号按便笺启动（便笺必须为空）。它直接在便笺中显示当前播放播放器（MPRIS）的歌词。"
+
 msgid "file next to it"
 msgstr "旁边的文件"

@@ -598,5 +598,11 @@ msgstr "埋め込み"
 msgid "timed"
 msgstr "タイム付き"
 
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
+msgstr "オンラインで見つかった歌詞を音声ファイル（ID3、Vorbisコメント、MP4タグ）に書き込み、次回からローカルで見つけられるようにします。既存の歌詞は内容の照合後のみ置き換えられます（同じテキストの非同期版を同期版に）。"
+
+msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
+msgstr "歌詞表示機能は、タイトルバーの音符シンボルからノートごとに開始します（ノートは空である必要があります）。再生中のプレイヤー（MPRIS）の歌詞をノートに直接表示します。"
+
 msgid "file next to it"
 msgstr "横のファイル"

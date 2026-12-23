@@ -23,17 +23,18 @@ Item {
     property bool armed: false               // wird beim ersten Abspielen gesetzt
     signal dragRequested()
     property var hub: null                    // Controller (main.qml): nur ein Player spielt gleichzeitig
-    property bool internalActive: false   // dieser Player hat den Lyrics-Controller zuletzt beliefert
-    // Zustand an den Lyrics-Controller melden (JSON); Pause/Stop fremder Player verwirft er dort anhand der URL
+    property bool internalActive: false   // dieser Player hat die Liedtext-Engine zuletzt beliefert
+    // Zustand an die Liedtext-Engine melden (JSON); Pause/Stop fremder Player verwirft sie dort anhand der URL.
+    // Der Player spricht kein MPRIS, deshalb die Direktmeldung (Plasmoid: QML/JS-Engine, Qt-App: Python-Controller).
     function pushInternal() {
-        if (typeof lyrics === "undefined" || !lyrics) return;
+        if (!hub || typeof hub.lyricsInternalPlayer !== "function") return;
         var st = player.playbackState;
         var state = st === MediaPlayer.PlayingState ? "playing"
                     : st === MediaPlayer.PausedState ? "paused" : "stopped";
         if (state === "stopped") {
             if (internalActive) {
                 internalActive = false;
-                lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
+                hub.lyricsInternalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
             }
             return;
         }
@@ -41,7 +42,7 @@ Item {
         var artist = "", album = "";
         try { artist = player.metaData.stringValue(MediaMetaData.Artist); } catch (e) {}
         try { album = player.metaData.stringValue(MediaMetaData.Album); } catch (e) {}
-        lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: player.position, state: state,
+        hub.lyricsInternalPlayer(JSON.stringify({ url: String(p.source), pos: player.position, state: state,
             title: p.title, artist: artist, album: album, dur: player.duration }));
     }
     Timer {
@@ -156,7 +157,12 @@ Item {
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
-            var d = event.angleDelta.y > 0 ? 0.05 : (event.angleDelta.y < 0 ? -0.05 : 0);
+            // Physische Richtung: Scroll nach oben = lauter, unabhaengig von der Systemeinstellung
+            // "Natuerliches Scrollen". Die Umkehrung melden nur manche Plattformen ueber event.inverted;
+            // zusaetzlich kennt der Controller (hub) den realen Geraetezustand (X11: xinput-Abfrage).
+            var inv = event.inverted === true || (p.hub && p.hub.naturalScroll === true);
+            var dy = inv ? -event.angleDelta.y : event.angleDelta.y;
+            var d = dy > 0 ? 0.05 : (dy < 0 ? -0.05 : 0);
             p.volume = Math.max(0, Math.min(1, Math.round((p.volume + d) * 100) / 100));
             p.showVolume = true;
             volTimer.restart();
@@ -201,7 +207,7 @@ Item {
     }
     Component.onDestruction: {
         player.stop();
-        if (internalActive && typeof lyrics !== "undefined" && lyrics)
-            lyrics.internalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
+        if (internalActive && hub && typeof hub.lyricsInternalPlayer === "function")
+            hub.lyricsInternalPlayer(JSON.stringify({ url: String(p.source), pos: 0, state: "stopped" }));
     }
 }

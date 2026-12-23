@@ -595,5 +595,11 @@ msgstr ""
 msgid "timed"
 msgstr ""
 
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
+msgstr ""
+
+msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
+msgstr ""
+
 msgid "file next to it"
 msgstr ""

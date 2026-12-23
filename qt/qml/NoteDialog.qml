@@ -64,7 +64,8 @@ Window {
     readonly property int minH: 140
     readonly property color textColor: controller.textColor
     property bool confirmDelete: false
-    // ---- Liedtext-Funktion (nur Qt-App) ----
+
+    // ---- Liedtext-Funktion (Plasmoid + Qt-App; die Engine sitzt in main.qml) ----
     property bool lyricsGuard: false
     readonly property bool lyricsActive: controller.lyricsNoteId === noteId
     onNoteColorChanged: if (lyricsActive) controller.lyricsSetColor(noteId, noteColor)   // Markierung folgt der Notizfarbe
@@ -516,8 +517,23 @@ Window {
         return true;
     }
 
+    // Audio-URLs aus einem HTML-String (für den No-op-Vergleich in applyExternal)
+    function audioUrlsOf(html) {
+        var urls = [], re = /<a\b[^>]*href="audio:([^"]*)"/g, m;
+        while ((m = re.exec(html)) !== null)
+            urls.push(m[1].replace(/&amp;/g, "&"));
+        return urls;
+    }
+
     // Inhalt von außen ersetzt (Abgleich mit Nextcloud): Editor neu füllen; das Modell ist bereits aktualisiert
     function applyExternal(html, plain) {
+        // No-op-Abgleich nicht in den Editor schreiben: Das Ersetzen des Textdokuments lässt scanAudio
+        // die Player-Liste neu aufbauen – eine laufende Wiedergabe würde dabei zerstört.
+        var curHtml = MD.cleanHtml(editor.text);
+        if (MD.htmlToPlain(curHtml, dlg.fontSize) === MD.htmlToPlain(MD.cleanHtml(html), dlg.fontSize)
+                && JSON.stringify(audioUrlsOf(curHtml)) === JSON.stringify(audioUrlsOf(html))) {
+            return;
+        }
         var pos = editor.cursorPosition;
         fmtBusy = true;
         editor.text = MD.fixHtml(html);
@@ -1497,10 +1513,10 @@ Window {
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 spacing: 2
 
-                // Liedtext-Funktion (nur Qt-App): Notensymbol startet/stoppt die Liedtext-Anzeige in dieser Notiz
+                // Liedtext-Funktion: Notensymbol startet/stoppt die Liedtext-Anzeige in dieser Notiz
                 Rectangle {
                     width: 20; height: 20; radius: 3
-                    color: lrBtnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"   // kein aktiver Hintergrund, nur Hover
+                    color: lrBtnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"   // Hintergrund nur bei Hover
                     Item {
                         anchors.centerIn: parent
                         width: 12; height: 12
@@ -1677,7 +1693,7 @@ Window {
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 persistentSelection: true
-                readOnly: dlg.lyricsActive   // Qt: während der Liedtext-Anzeige schreibgeschützt
+                readOnly: dlg.lyricsActive   // während der Liedtext-Anzeige schreibgeschützt
                 color: dlg.textColor
                 selectionColor: Qt.darker(dlg.paperColor, 1.6)
                 selectedTextColor: "white"
@@ -1729,8 +1745,8 @@ Window {
                     }
                 }
                 onTextChanged: {
-                    if (dlg.lyricsGuard || !ready)   // Qt: programmatische Liedtext-Updates nicht zurückmelden
-                        return;
+                    if (dlg.lyricsGuard || dlg.fmtBusy || !ready)   // programmatische Ersetzungen nicht zurückmelden
+                        return;                                     // (applyExternal & Co. rufen syncNote/scanAudio selbst)
                     dlg.autoFormat();
                     dlg.syncNote();
                     dlg.scanAudio();

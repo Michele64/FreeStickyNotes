@@ -600,5 +600,11 @@ msgstr "incrustada"
 msgid "timed"
 msgstr "sincronizado"
 
+msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
+msgstr "Escribe las letras encontradas en línea en el archivo de audio (etiqueta ID3, comentario Vorbis o MP4) para que se encuentren localmente la próxima vez. Las letras existentes solo se reemplazan tras una comprobación de contenido (versiones sin sincronizar por sincronizadas del mismo texto)."
+
+msgid "The lyrics function is started per note via the music note symbol in the title bar (note must be empty). It shows the lyrics of the currently playing player (MPRIS) directly in the note."
+msgstr "La función de letras se inicia por nota mediante el símbolo de nota musical en la barra de título (la nota debe estar vacía). Muestra las letras del reproductor en reproducción (MPRIS) directamente en la nota."
+
 msgid "file next to it"
 msgstr "archivo junto a ella"

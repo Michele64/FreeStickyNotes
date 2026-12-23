@@ -17,4 +17,9 @@ ConfigModel {
         icon: "system-software-update"
         source: "configUpdates.qml"
     }
+    ConfigCategory {
+        name: i18n("Lyrics")
+        icon: "multimedia-volume-control"
+        source: "configLyrics.qml"
+    }
 }

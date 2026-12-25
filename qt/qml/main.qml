@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
-    * Version 1.45.5
+    * Version 1.45.6
  */
 import QtQuick
 import QtQuick.Shapes
@@ -957,6 +957,30 @@ Item {
             return;
         }
         if (!res.ok) {
+            if ((res.error || "") === "folder_missing") {
+                // Ordner geloescht/nicht verfuegbar: Disk hat Vorrang – alle Tabs des Kanals
+                // entfernen (der Backend-State ist verfallen, ein wiederkehrender Ordner wird
+                // neu eingelesen). Wie beim einzelnen Datei-Löschen bleibt das leere Fenster
+                // des aktuellen Ordners für den ersten Tab bestehen.
+                var fk = localPayloadFolderKey || currentLocalListFolderKey();
+                var removedAny = false;
+                for (var r = listFilesModel.count - 1; r >= 0; --r) {
+                    var row = listFilesModel.get(r);
+                    if (row.folderKey === fk) {
+                        delete localDirty[row.noteId];
+                        listFilesModel.remove(r);
+                        removedAny = true;
+                    }
+                }
+                if (removedAny) {
+                    refreshListContainer(fk);
+                    syncListContainers();
+                    if (notesModel.count === 0)
+                        allowEmptyBackup = true;
+                    notesModel.countPinned();
+                    saveNow();
+                }
+            }
             setLocalStatus(res.error || "error", res.detail || "");
             return;
         }

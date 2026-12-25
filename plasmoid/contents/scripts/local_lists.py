@@ -340,6 +340,22 @@ def handle(payload, data_dir):
             raise SyncError("incomplete", "Notizen werden noch geladen")   # wie list_sync: nichts löschen solange Tabs fehlen
         folder = folder_path(payload.get("cfg"))
         if not folder.is_dir():
+            if cmd == "scan":
+                # Ordner geloescht/nicht verfuegbar: der Kanal ist leer (Disk hat Vorrang).
+                # State verfallen lassen, damit ein wieder auftauchender Ordner alles neu
+                # einliest; die Tabs entfernt die QML-Seite anhand der folder_missing-Meldung.
+                data_dir = Path(data_dir)
+                key = hashlib.sha256(str(folder).encode("utf-8")).hexdigest()
+                try:
+                    state, reset = load_state(data_dir / STATE_NAME, key)
+                except SyncError:
+                    state, reset = {"key": key, "files": {}}, True   # kaputter State: nicht anfassen
+                if not reset and state["files"]:
+                    state["files"] = {}
+                    state["key"] = key
+                    save_state(data_dir / STATE_NAME, state)
+                res.update({"ok": False, "error": "folder_missing", "detail": str(folder)})
+                return res
             raise SyncError("folder_missing", str(folder))
         data_dir = Path(data_dir)
         key = hashlib.sha256(str(folder).encode("utf-8")).hexdigest()

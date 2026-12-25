@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.45.5
+    * Version 1.45.6
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.5"
+    readonly property string appVersion: "1.45.6"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -1428,6 +1428,30 @@ PlasmoidItem {
             return;
         }
         if (!res.ok) {
+            if ((res.error || "") === "folder_missing") {
+                // Ordner geloescht/nicht verfuegbar: Disk hat Vorrang – alle Tabs des Kanals
+                // entfernen (der Backend-State ist verfallen, ein wiederkehrender Ordner wird
+                // neu eingelesen). Wie beim einzelnen Datei-Löschen bleibt das leere Fenster
+                // des aktuellen Ordners für den ersten Tab bestehen.
+                var fk = localPayloadFolderKey || currentLocalListFolderKey();
+                var removedAny = false;
+                for (var r = listFilesModel.count - 1; r >= 0; --r) {
+                    var row = listFilesModel.get(r);
+                    if (row.folderKey === fk) {
+                        delete localDirty[row.noteId];
+                        listFilesModel.remove(r);
+                        removedAny = true;
+                    }
+                }
+                if (removedAny) {
+                    refreshListContainer(fk);
+                    syncListContainers();
+                    if (notesModel.count === 0)
+                        allowEmptyBackup = true;
+                    notesModel.countPinned();
+                    saveNow();
+                }
+            }
             setLocalStatus(res.error || "error", res.detail || "");
             return;
         }

@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-  * Version 1.45.1
+   * Version 1.45.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.1"
+    readonly property string appVersion: "1.45.2"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -466,6 +466,7 @@ PlasmoidItem {
     property double lyricsBusySince: 0
     property int lyricsReq: 0                 // Ketten-Generation; veraltete Antworten werden verworfen
     property var lyricsInternal: null         // Zustand des notiz-internen Players (Direktmeldung, kein MPRIS)
+    property bool lyricsClearedOnStop: false  // nach Player-Stop: Notiz leer halten statt Hinweis (Funktion bleibt aktiv)
 
     onLyricsNoteIdChanged: Plasmoid.configuration.lyricsNote = lyricsNoteId   // Zustand über Neustarts hinweg
 
@@ -573,6 +574,16 @@ PlasmoidItem {
         if (!dest) {
             // Kein Audio-Player: pausierter interner Player friert die Anzeige ein, sonst Hinweis
             if (lyricsInternal) { lyricsInternalChain(); return; }
+            if (lyricsClearedOnStop) {
+                // Interner Player gestoppt und kein anderer Audio-Player: Notiz leer halten statt Hinweis
+                lyricsBusy = false;
+                lyricsChain = null;
+                if (lyricsLastKey !== "cleared") {
+                    lyricsLastKey = "cleared";
+                    applyLyricsUpdate(lyricsNoteId, "", "", -1);
+                }
+                return;
+            }
             if (list.length) {
                 // es liefen nur Videos oder unklare Quellen
                 lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No audio player found"),
@@ -583,6 +594,7 @@ PlasmoidItem {
                                 i18n("No media player on the session bus (MPRIS).")), "noplayer", null);
             return;
         }
+        lyricsClearedOnStop = false;                          // Quelle gefunden: normal anzeigen
         exec.connectSource(lyricsMetaCmd(dest) + " # FSN-LYRICS-META " + lyricsReq);
     }
 
@@ -604,6 +616,7 @@ PlasmoidItem {
         var status = m ? m[1] : "";
         var url = meta.url;
         var path = url.indexOf("file://") === 0 ? decodeURIComponent(url.replace(/^file:\/\//, "")) : null;
+        meta = Lyrics.cleanMeta(meta, path);   // Platzhalter ('Unknown Artist' u. ä.) als leer behandeln
         var head = (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)");
         lyricsChain = { meta: meta, path: path, status: status, pos: pos, head: head,
                         tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
@@ -621,7 +634,8 @@ PlasmoidItem {
     function lyricsContinueChain() {
         var c = lyricsChain;
         if (!c) { lyricsBusy = false; return; }
-        if (c.path && (!c.meta.artist || !c.meta.title) && lyricsFTagsCache[c.path] === undefined) {
+        if (c.path && (!c.meta.artist || !c.meta.title || c.meta.title === Lyrics.fileStem(c.path))
+                && lyricsFTagsCache[c.path] === undefined) {
             exec.connectSource(lyricsFTagsCmd(c.path) + " # FSN-LYRICS-FTAGS " + lyricsReq);
             return;
         }
@@ -649,16 +663,18 @@ PlasmoidItem {
             }
         }
         lyricsFTagsCache[c.path] = ft || {};   // auch leere Ergebnisse cachen (kein Dauer-Exec)
+        var m = c.meta, stem = Lyrics.fileStem(c.path || "");
         if (ft) {
-            // Nur leere Felder ergänzen – vorhandene MPRIS-Angaben bleiben maßgeblich
-            var m = c.meta;
+            // Leere Felder und Platzhalter ergänzen – vorhandene echte Angaben bleiben maßgeblich
             if (!m.artist && ft.artist) m.artist = ft.artist;
-            if (!m.title && ft.title) m.title = ft.title;
+            if ((!m.title || m.title === stem) && ft.title) m.title = ft.title;
             if (!m.album && ft.album) m.album = ft.album;
             if (!m.length_ms && ft.length_ms) m.length_ms = ft.length_ms;
-            c.head = (m.artist ? m.artist + " – " : "") + (m.title || "(?)");
-            c.tkey = [m.artist, m.title, m.album, m.length_ms].join("|");
         }
+        // Letzte Quelle: Dateiname als Titel (tag-lose Dateien ohne Muster)
+        if (c.path && !m.title) m.title = stem;
+        c.head = (m.artist ? m.artist + " – " : "") + (m.title || "(?)");
+        c.tkey = [m.artist, m.title, m.album, m.length_ms].join("|");
         lyricsAfterMeta();
     }
 
@@ -810,12 +826,13 @@ PlasmoidItem {
             next = null;
         }
         lyricsInternal = next;
+        if (!next) lyricsClearedOnStop = true;               // Stop: Notiz leeren statt Hinweis (Funktion bleibt aktiv)
         if (!lyricsNoteId || lyricsBusy) return;                 // laufende Kette arbeitet mit ihrem Stand weiter
         if (next && next.state === "playing") {
             lyricsInternalChain();                               // spielend: sofort anzeigen (Vorrang)
         } else if (!next) {
             lyricsLastKey = "";
-            lyricsTick();                                        // Stop: zurück zu MPRIS
+            lyricsTick();                                        // Stop: MPRIS prüfen, sonst leer (s. lyricsClearedOnStop)
         } else {
             lyricsInternalChain();                               // Pause: Anzeige einfrieren (Statuswechsel)
         }
@@ -824,17 +841,19 @@ PlasmoidItem {
     function lyricsInternalChain() {
         var it = lyricsInternal;
         if (!it || !lyricsNoteId) { lyricsTick(); return; }
+        lyricsClearedOnStop = false;                             // wieder eine Quelle: normal anzeigen
         lyricsReq++;                                             // alte Antworten verwerfen
         lyricsBusy = true;
         lyricsBusySince = Date.now();
         var path = it.url.indexOf("file://") === 0 ? decodeURIComponent(it.url.replace(/^file:\/\//, "")) : null;
-        var title = it.title || (path ? path.replace(/^.*\//, "").replace(/\.[^.]+$/, "") : "");
-        lyricsChain = { meta: { title: title, artist: it.artist, album: it.album, url: it.url,
-                                length_ms: it.dur || null },
+        var meta = Lyrics.cleanMeta({ title: it.title || (path ? Lyrics.fileStem(path) : ""),
+                                       artist: it.artist || "", album: it.album || "", url: it.url,
+                                       length_ms: it.dur || null }, path);
+        lyricsChain = { meta: meta,
                         path: path, status: it.state === "playing" ? "Playing" : "Paused",
                         pos: it.pos_ms,
-                        head: (it.artist ? it.artist + " – " : "") + (title || "(?)"),
-                        tkey: [it.artist, title, it.album, it.dur || null].join("|") };
+                        head: (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)"),
+                        tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
         lyricsContinueChain();
     }
 
@@ -847,6 +866,7 @@ PlasmoidItem {
         lyricsPrevSync[noteId] = notesModel.get(i).sync === true;
         lyricsColors[noteId] = String(notesModel.get(i).noteColor);
         lyricsNoteId = noteId;
+        lyricsClearedOnStop = false;                                      // manuell aktiviert: Hinweis wieder zeigen
         updateNote(i, { sync: false });                                   // aktive Liedtext-Notiz niemals synchronisieren
         if (old) applyLyricsCleared(old);                                 // Wechsel leert die vorherige
         lyricsLastKey = "";
@@ -859,6 +879,7 @@ PlasmoidItem {
 
     function lyricsStop(noteId) {
         if (lyricsNoteId !== noteId) return;
+        lyricsClearedOnStop = false;
         lyricsPoll.stop();
         lyricsReq++;
         lyricsBusy = false;

@@ -80,6 +80,22 @@ def embedded_lyrics(path):
     return None, None
 
 
+def meta_from_filename(path):
+    """Metadaten aus dem Dateinamen ableiten (fuer tag-lose Dateien):
+    'Künstler - Titel' bzw. 'Künstler - NN Titel' (Tracknummer wird abgeschnitten).
+    Gibt (artist, title) zurueck; leere Strings, wenn das Muster nicht passt."""
+    if not path:
+        return "", ""
+    stem = Path(path).stem
+    m = re.match(r"^(.+?)\s+-\s+(?:\d{1,3}[\s.\-]+)?(.+)$", stem)
+    if not m:
+        return "", ""
+    artist, title = m.group(1).strip(), m.group(2).strip()
+    if re.fullmatch(r"\d{1,3}", artist):
+        return "", stem          # '04 - Titel' ohne Künstlerangabe: Nummer gehoert zum Titel
+    return artist, title
+
+
 def file_tags(path):
     """Künstler/Titel/Album/Dauer direkt aus der Audiodatei lesen (Fallback, wenn ein
     Player per MPRIS keine oder leere Metadaten meldet). Leere Werte = nicht vorhanden."""
@@ -87,9 +103,7 @@ def file_tags(path):
     try:
         from mutagen import File as MutagenFile
         audio = MutagenFile(path, easy=True)
-        if audio is None:
-            return out
-        tags = audio.tags
+        tags = audio.tags if audio is not None else None
         if tags is not None:
             def g(*keys):
                 for k in keys:
@@ -109,6 +123,12 @@ def file_tags(path):
             out["length_ms"] = int(round(info.length * 1000))
     except Exception:
         pass
+    if not out["artist"] or not out["title"]:
+        fa, ftitle = meta_from_filename(path)
+        if not out["artist"]:
+            out["artist"] = fa
+        if not out["title"]:
+            out["title"] = ftitle
     return out
 
 

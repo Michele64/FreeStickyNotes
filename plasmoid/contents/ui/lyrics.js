@@ -101,6 +101,43 @@ function isAudio(url, contentType) {
     return !!m && AUDIO_EXTS.indexOf(m[1].toLowerCase()) >= 0;
 }
 
+// ---------------------------------------------------------------- Metadaten-Fallback
+// Platzhalter, die manche Player fuer fehlende Tags melden – als leer behandeln
+// (Port von PLACEHOLDER_ARTIST/PLACEHOLDER_TITLE und meta_from_filename in lyrics.py).
+var PLACEHOLDER_ARTIST = { "unknown artist": 1, "unknown": 1, "unbekannt": 1,
+                           "unknown interpret": 1, "interpret unbekannt": 1, "unknown artists": 1 };
+var PLACEHOLDER_TITLE = { "unknown title": 1, "untitled": 1, "unbekannt": 1, "unknown": 1,
+                          "no title": 1, "track": 1 };
+
+function fileStem(path) {
+    return String(path || "").replace(/^.*\//, "").replace(/\.[^.]+$/, "");
+}
+
+function metaFromFilename(path) {
+    // Metadaten aus dem Dateinamen ableiten (fuer tag-lose Dateien):
+    // 'Künstler - Titel' bzw. 'Künstler - NN Titel' (Tracknummer wird abgeschnitten).
+    var stem = fileStem(path);
+    var m = /^(.+?)\s+-\s+(?:\d{1,3}[\s.\-]+)?(.+)$/.exec(stem);
+    if (!m) return { artist: "", title: "" };
+    var artist = m[1].trim(), title = m[2].trim();
+    if (/^\d{1,3}$/.test(artist)) return { artist: "", title: stem };   // '04 - Titel' ohne Künstler
+    return { artist: artist, title: title };
+}
+
+function cleanMeta(meta, path) {
+    // Platzhalter ('Unknown Artist' mancher Player) als leer behandeln, damit
+    // Datei-Tags und Dateiname greifen koennen. Titel == Dateiname bleibt stehen,
+    // wird aber im FTAGS-Schritt durch eine bessere Quelle ersetzt. Kopie zurueck.
+    var out = {}, k;
+    for (k in meta) out[k] = meta[k];
+    var a = String(out.artist || "").trim();
+    if (PLACEHOLDER_ARTIST[a.toLowerCase()]) out.artist = "";
+    var t = String(out.title || "").trim();
+    if (PLACEHOLDER_TITLE[t.toLowerCase()]) out.title = "";
+    return out;
+}
+
+
 // ---------------------------------------------------------------- Farbe (Port von _highlight_bg)
 function rgbToHls(r, g, b) {
     var maxc = Math.max(r, g, b), minc = Math.min(r, g, b);

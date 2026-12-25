@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.1
+**Version:** 1.45.2
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.2** – Wie Plasmoid, zwei Fixes in der Liedtext-Funktion: (1) Stoppt der notiz-interne Player, wird die Liedtext-Notiz geleert statt „No player found“ zu zeigen – die Funktion bleibt aktiv und zeigt beim nächsten Abspielen (intern oder MPRIS) automatisch wieder Lyrics; manuelles Aktivieren ohne Player zeigt weiterhin den Hinweis (Python-Controller, 19-Check-Zustandstest bestanden). (2) Tag-lose Audiodateien: Platzhalter wie „Unknown Artist“ gelten als leer, und fehlen Künstler/Titel auch in den Datei-Tags, wird aus dem Dateinamen abgeleitet („Künstler - NN Titel“, Tracknummer abgeschnitten; ohne Muster bleibt der Dateiname als Fallback). So findet die Online-Suche z. B. bei „alicia keys - 04 fallin.mp3“ jetzt „Fallin'“ von Alicia Keys (live gegen lrclib verifiziert); die Plausibilitätssperre gegen falsch zugeordnete Lyrics bleibt voll wirksam. Umsetzung in `qt/scripts/lyrics.py` und `scripts/lyrics_tags.py`; 20 Python-Checks bestanden.
 
 - **1.45.1** – Wie Plasmoid: Fix im Nextcloud-Listen-Abgleich – Tabs des lokalen Listen-Ordners (`local|`-Schlüssel) werden nicht mehr in den Nextcloud-Payload aufgenommen (bisher Status-Warnung „orphan:…“; bei gleichen Dateinamen in beiden Ordnern wäre eine kanalübergreifende Vermischung möglich gewesen; der Payload kann durch den Präfix-Filter nicht leer werden). Zur Dokumentation (bereits mit 1.45.0 ausgeliefert): Encoding-Härtung durch manuelle `utf8Base64`/`utf8FromBase64` statt `Qt.btoa`/`Qt.atob` – auf Qt ≥ 6.12 wurde `notes.json` beim Speichern sonst doppelt kodiert (Umlaute/Sonderzeichen mit jeder Speicherung eine Schicht stärker verstümmelt).
 

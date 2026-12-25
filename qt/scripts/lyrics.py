@@ -179,13 +179,60 @@ def file_tags(path):
     return out
 
 
-def _with_file_tags(meta, path):
-    """Ergänzt leere MPRIS-Felder aus den Datei-Tags; vorhandene Angaben bleiben maßgeblich."""
-    ft = file_tags(path)
+# Platzhalter, die manche Player fuer fehlende Tags melden – als leer behandeln
+PLACEHOLDER_ARTIST = {"unknown artist", "unknown", "unbekannt", "unknown interpret",
+                      "interpret unbekannt", "unknown artists"}
+PLACEHOLDER_TITLE = {"unknown title", "untitled", "unbekannt", "unknown", "no title", "track"}
+
+
+def meta_from_filename(path):
+    """Metadaten aus dem Dateinamen ableiten (fuer tag-lose Dateien):
+    'Künstler - Titel' bzw. 'Künstler - NN Titel' (Tracknummer wird abgeschnitten).
+    Gibt (artist, title) zurueck; leere Strings, wenn das Muster nicht passt."""
+    if not path:
+        return "", ""
+    stem = Path(path).stem
+    m = re.match(r"^(.+?)\s+-\s+(?:\d{1,3}[\s.\-]+)?(.+)$", stem)
+    if not m:
+        return "", ""
+    artist, title = m.group(1).strip(), m.group(2).strip()
+    if re.fullmatch(r"\d{1,3}", artist):
+        return "", stem          # '04 - Titel' ohne Künstlerangabe: Nummer gehoert zum Titel
+    return artist, title
+
+
+def _clean_placeholders(meta):
+    """Platzhalter-Metadaten ('Unknown Artist' mancher Player) als leer behandeln."""
     out = dict(meta)
+    a = (out.get("artist") or "").strip()
+    if a.lower() in PLACEHOLDER_ARTIST:
+        out["artist"] = ""
+    t = (out.get("title") or "").strip()
+    if t.lower() in PLACEHOLDER_TITLE:
+        out["title"] = ""
+    return out
+
+
+def _with_file_tags(meta, path):
+    """Ergänzt leere Felder und Platzhalter aus Datei-Tags und Dateinamen; vorhandene
+    echte Angaben bleiben maßgeblich. Titel == Dateiname gilt als ersetzbar."""
+    ft = file_tags(path)
+    out = _clean_placeholders(meta)
+    stem = Path(path).stem if path else ""
     for k in ("artist", "title", "album"):
-        if not out.get(k) and ft.get(k):
-            out[k] = ft[k]
+        v = out.get(k) or ""
+        if k == "title" and stem and v == stem:
+            v = ""                       # Titel == Dateiname: durch bessere Quelle ersetzbar
+        if not v and ft.get(k):
+            v = ft[k]
+        out[k] = v
+    fa, ftitle = meta_from_filename(path)
+    if not out.get("artist") and fa:
+        out["artist"] = fa
+    if (not out.get("title") or out.get("title") == stem) and ftitle:
+        out["title"] = ftitle
+    if not out.get("title") and stem:
+        out["title"] = stem              # letzter Fallback: Dateiname wie bisher
     if not out.get("length_ms") and ft.get("length_ms"):
         out["length_ms"] = ft["length_ms"]
     return out
@@ -376,6 +423,7 @@ class LyricsController(QObject):
         self._last_key = None     # letzter gesendeter Inhalts-Schlüssel
         self._colors = {}         # noteId -> Notizfarbe ("#rrggbb") für die Komplementär-Markierung
         self._internal = None     # Zustand des notiz-internen Players (direkte Meldung, kein MPRIS)
+        self._cleared_on_stop = False  # nach Player-Stop: Anzeige leer halten statt Hinweis (Funktion bleibt aktiv)
         self.fetcher = _Fetcher(self)
         self.fetcher.result.connect(self._on_online)
         self.timer = QTimer(self)
@@ -426,6 +474,10 @@ class LyricsController(QObject):
         if new == cur:
             return
         self._internal = new
+        if new is None:
+            self._cleared_on_stop = True    # Stop: Anzeige leeren statt Hinweis (Funktion bleibt aktiv)
+        elif new.get("state") == "playing":
+            self._cleared_on_stop = False
         if self.active_id:
             self._tick()
 
@@ -462,6 +514,7 @@ class LyricsController(QObject):
             self.cleared.emit(old)
         self.active_id = noteId
         self._last_key = None
+        self._cleared_on_stop = False   # manuell aktiviert: Hinweis wieder zeigen
         self.timer.start(POLL_MS)
         self._tick()
 
@@ -471,6 +524,7 @@ class LyricsController(QObject):
             self.active_id = None
             self.timer.stop()
             self._last_key = None
+            self._cleared_on_stop = False
             self.cleared.emit(noteId)
 
     def _on_online(self, payload):
@@ -521,8 +575,8 @@ class LyricsController(QObject):
                     continue
                 url = meta["url"]
                 path = unquote(urlparse(url).path) if url.startswith("file://") else None
-                if path and (not meta["artist"] or not meta["title"]):
-                    meta = _with_file_tags(meta, path)   # Fallback: Tags direkt aus der Datei
+                if path:
+                    meta = _with_file_tags(meta, path)   # Platzhalter/Tags/Dateiname als Fallback
                 pos_ms = get_position_ms(dest) if status == "Playing" else None
                 return (status, meta, path, pos_ms)
             # nur Nicht-Audio-Quellen: pausierter interner Player friert die Anzeige ein, sonst Hinweis
@@ -540,15 +594,19 @@ class LyricsController(QObject):
         title = it["title"] or (Path(path).stem if path else "")
         meta = {"title": title, "artist": it["artist"], "album": it["album"],
                 "url": url, "length_ms": it["dur"] or None}
-        if path and (not meta["artist"] or not meta["title"]):
-            meta = _with_file_tags(meta, path)   # Fallback: Tags direkt aus der Datei
+        if path:
+            meta = _with_file_tags(meta, path)   # Platzhalter/Tags/Dateiname als Fallback
         status = "Playing" if it["state"] == "playing" else "Paused"
         return (status, meta, path, it["pos_ms"])
 
     def _build(self):
         """Baut (html, plain, lineOffset, änderungsKey, embed) für die aktuelle Quelle."""
         src = self._source()
+        if src not in (None, "novideo"):
+            self._cleared_on_stop = False   # wieder eine Quelle: normal anzeigen
         if src is None or src == "novideo":
+            if src is None and self._cleared_on_stop:
+                return ("", "", -1, ("cleared",), None)   # nach Stop: leer statt Hinweis
             if src == "novideo":
                 head = self.tr("No audio player found")
                 sub = self.tr("Only clear audio is processed - videos and unknown sources are ignored.")

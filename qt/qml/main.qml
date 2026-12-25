@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
-    * Version 1.45.6
+    * Version 1.45.7
  */
 import QtQuick
 import QtQuick.Shapes
@@ -171,6 +171,7 @@ Item {
         && String(cfg.localListsFolder || "").trim() !== ""
     property bool localBusy: false                  // ein Kommando (write/action) läuft
     property bool localScanBusy: false              // ein Scan läuft
+    property bool localFolderMissing: false         // letzter Scan: Ordner fehlt – kein Fenster vorhalten
     property var localDirty: ({})                   // noteId -> true: Tab hat ungespeicherte Änderungen
     property string localPayloadFolderKey: ""       // Ordnerstand des laufenden Scans
     property var localPendingAction: null           // { cmd, folderKey, ... } des laufenden create/rename/delete
@@ -342,8 +343,8 @@ Item {
         }
         if (listSyncOn)
             keys[currentListFolderKey()] = true;       // auch ein leerer Ordner braucht ein Fenster für den ersten Tab
-        if (localListSyncOn)
-            keys[localKey] = true;
+        if (localListSyncOn && !localFolderMissing)
+            keys[localKey] = true;                  // fehlender Ordner: kein Fenster vorhalten (wird entfernt)
         for (var r = notesModel.count - 1; r >= 0; --r) {
             var old = notesModel.get(r);
             if (isListSrc(old.src) && !keys[old.listFolderKey]) {
@@ -930,7 +931,8 @@ Item {
         if (localBusy || localScanBusy || localPendingAction || localPendingDelete)
             return;                               // ausstehendes Löschen zuerst: sonst taucht die Datei im Scan wieder auf
         var folderKey = currentLocalListFolderKey();
-        ensureListContainer(folderKey);
+        if (!localFolderMissing)
+            ensureListContainer(folderKey);         // bei fehlendem Ordner kein Fenster vorweg anlegen
         localScanBusy = true;
         localPayloadFolderKey = folderKey;
         setLocalStatus("running", "");
@@ -958,10 +960,11 @@ Item {
         }
         if (!res.ok) {
             if ((res.error || "") === "folder_missing") {
-                // Ordner geloescht/nicht verfuegbar: Disk hat Vorrang – alle Tabs des Kanals
-                // entfernen (der Backend-State ist verfallen, ein wiederkehrender Ordner wird
-                // neu eingelesen). Wie beim einzelnen Datei-Löschen bleibt das leere Fenster
-                // des aktuellen Ordners für den ersten Tab bestehen.
+                // Ordner geloescht/nicht verfuegbar: Disk hat Vorrang – Tabs UND Fenster des
+                // Kanals entfernen (Backend-State ist verfallen; ein wiederkehrender Ordner
+                // wird mit Fenster neu eingelesen). syncListContainers entfernt das Fenster,
+                // solange localFolderMissing steht.
+                localFolderMissing = true;
                 var fk = localPayloadFolderKey || currentLocalListFolderKey();
                 var removedAny = false;
                 for (var r = listFilesModel.count - 1; r >= 0; --r) {
@@ -972,9 +975,9 @@ Item {
                         removedAny = true;
                     }
                 }
+                if (syncListContainers())
+                    removedAny = true;
                 if (removedAny) {
-                    refreshListContainer(fk);
-                    syncListContainers();
                     if (notesModel.count === 0)
                         allowEmptyBackup = true;
                     notesModel.countPinned();
@@ -985,6 +988,7 @@ Item {
             return;
         }
         var folderKey = localPayloadFolderKey || currentLocalListFolderKey();
+        localFolderMissing = false;                 // Ordner wieder erreichbar: Fenster darf wieder bestehen
         var hashes = {};
         for (var f = 0; f < (res.files || []).length; ++f)
             hashes[res.files[f].id] = res.files[f].baseHash;

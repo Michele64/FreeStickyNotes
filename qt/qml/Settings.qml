@@ -8,9 +8,9 @@ import "tr.js" as T
 QQC2.ApplicationWindow {
     id: win
     title: T.i18n("Free Sticky Notes") + " – " + T.i18n("Settings")
-    width: 520
-    height: 560
-    minimumWidth: 460
+    width: 640
+    height: 700
+    minimumWidth: 560
     minimumHeight: 480
     visible: false
     // Linux/X11: die Notizen sind Tool-Fenster, die der Fenstermanager über normalen Fenstern hält - das Einstellungsfenster daher ebenfalls als Tool-Fenster,
@@ -69,7 +69,34 @@ QQC2.ApplicationWindow {
         case "network": return T.i18n("Server not reachable: %1", p[1] || "");
         case "noscript": return T.i18n("Sync script did not answer (python3 installed?).");
         case "timeout": return T.i18n("Sync took too long.");
+        case "incomplete": return T.i18n("Notes are still loading; no list deletions were made.");
         default: return T.i18n("Sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
+
+    function listStatusText(st) {
+        var p = String(st || "").split("|");
+        if (p[0] === "")
+            return "";
+        var when = p[2] ? new Date(Number(p[2]) * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            var txt = T.i18n("Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            if (p[1].indexOf(";") >= 0)
+                txt += "\n" + T.i18n("List warnings: %1", p[1].substring(p[1].indexOf(";") + 1));
+            return txt;
+        }
+        case "running": return T.i18n("Syncing …");
+        case "config": return T.i18n("Please enter server address and user name.");
+        case "auth": return T.i18n("Sign-in failed – check user name and app password.");
+        case "network": return T.i18n("Server not reachable: %1", p[1] || "");
+        case "noscript": return T.i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return T.i18n("Sync took too long.");
+        case "folder_missing": return T.i18n("List folder not found. Create it in Nextcloud first.");
+        case "incomplete": return T.i18n("Notes are still loading; no list deletions were made.");
+        case "retry": return T.i18n("List sync will be retried: %1", p[1] || "");
+        default: return T.i18n("List sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
         }
     }
 
@@ -217,13 +244,13 @@ QQC2.ApplicationWindow {
             Item { width: 1; height: 1 }
             QQC2.CheckBox { Layout.fillWidth: true; Layout.preferredWidth: 1; text: T.i18n("Sync notes with Nextcloud (WebDAV)"); checked: cfg.syncEnabled; onToggled: win.setv("syncEnabled", checked) }
 
-            QQC2.Label { text: T.i18n("Server address:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
-            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; placeholderText: "https://cloud.example.org"; text: cfg.syncUrl; onEditingFinished: win.setv("syncUrl", text.trim()) }
-            QQC2.Label { text: T.i18n("User name:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
-            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncUser; onEditingFinished: win.setv("syncUser", text.trim()) }
-            QQC2.Label { text: T.i18n("App password:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.Label { text: T.i18n("Server address:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled || cfg.syncListsEnabled; placeholderText: "https://cloud.example.org"; text: cfg.syncUrl; onEditingFinished: win.setv("syncUrl", text.trim()) }
+            QQC2.Label { text: T.i18n("User name:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled || cfg.syncListsEnabled; text: cfg.syncUser; onEditingFinished: win.setv("syncUser", text.trim()) }
+            QQC2.Label { text: T.i18n("App password:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
             QQC2.TextField {
-                Layout.fillWidth: true; Layout.preferredWidth: 1; enabled: cfg.syncEnabled; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text)
+                Layout.fillWidth: true; Layout.preferredWidth: 1; enabled: cfg.syncEnabled || cfg.syncListsEnabled; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text)
                 QQC2.ToolTip {
                     visible: parent.hovered; delay: 400; timeout: 30000
                     contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
@@ -241,9 +268,9 @@ QQC2.ApplicationWindow {
                     contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
                 }
             }
-            QQC2.Label { text: T.i18n("Full sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.Label { text: T.i18n("Full sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
             RowLayout {
-                enabled: cfg.syncEnabled
+                enabled: cfg.syncEnabled || cfg.syncListsEnabled
                 QQC2.SpinBox {
                     from: 0; to: 1440; editable: true; value: cfg.syncInterval; onValueModified: win.setv("syncInterval", value)
                     hoverEnabled: true
@@ -266,6 +293,39 @@ QQC2.ApplicationWindow {
                 opacity: 0.8
                 visible: text !== ""
                 text: win.syncStatusText(cfg.syncStatus)
+            }
+
+            Item { Layout.columnSpan: 2; height: 8 }
+            QQC2.CheckBox {
+                Layout.columnSpan: 2
+                text: T.i18n("Sync list files with Nextcloud (bidirectional)")
+                checked: cfg.syncListsEnabled
+                onToggled: win.setv("syncListsEnabled", checked)
+            }
+            QQC2.Label { text: T.i18n("List folder on server:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncListsEnabled }
+            QQC2.TextField {
+                Layout.fillWidth: true
+                enabled: cfg.syncListsEnabled
+                text: cfg.syncListsFolder
+                onEditingFinished: win.setv("syncListsFolder", text.trim() === "" ? "ShoppingLists" : text.trim())
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored.") }
+                }
+            }
+            Item { width: 1; height: 1 }
+            RowLayout {
+                enabled: cfg.syncListsEnabled
+                QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
+            }
+            Item { Layout.columnSpan: 2; height: 1; visible: win.listStatusText(cfg.syncListsStatus) !== "" }
+            QQC2.Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+                visible: text !== ""
+                text: win.listStatusText(cfg.syncListsStatus)
             }
 
             Item { Layout.columnSpan: 2; height: 8 }

@@ -614,3 +614,66 @@ msgstr "Alleen duidelijke audio wordt verwerkt - video's en onbekende bronnen wo
 
 msgid "file next to it"
 msgstr "bestand ernaast"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Lijstnotities mogen alleen gewone tekst bevatten."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Als je dit tabblad sluit, wordt ook het bestand ‘%1’ in Nextcloud verwijderd."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Laatste lijst-synchronisatie: %1 – %2 verzonden, %3 ontvangen, %4 verwijderd, %5 conflicten"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Lijstmap niet gevonden. Maak deze eerst aan in Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Notities worden nog geladen; er zijn geen lijsten verwijderd."
+
+msgid "List sync will be retried: %1"
+msgstr "De lijst-synchronisatie wordt opnieuw geprobeerd: %1"
+
+msgid "List sync failed: %1"
+msgstr "Lijst-synchronisatie mislukt: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Lijstbestanden synchroniseren met Nextcloud (tweerichtingsverkeer)"
+
+msgid "List folder on server:"
+msgstr "Lijstmap op de server:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Elk .txt-, .md- of .lst-bestand direct in deze bestaande map wordt een tabblad in één plaknotitievenster voor de map. Bewerken werkt in beide richtingen. Gebruik het tabbladmenu om bestanden te maken, te hernoemen of te sluiten. De map is gescheiden van de normale notitiesynchronisatie en de Notes-app. Submappen, afbeeldingen en andere bestandsindelingen worden genegeerd."
+
+msgid "List warnings: %1"
+msgstr "Lijstwaarschuwingen: %1"
+
+msgid "New tab"
+msgstr "Nieuw tabblad"
+
+msgid "Rename tab"
+msgstr "Tabblad hernoemen"
+
+msgid "Clear tab"
+msgstr "Tabblad wissen"
+
+msgid "Close tab"
+msgstr "Tabblad sluiten"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Ongeldige bestandsnaam. Gebruik .txt, .md of .lst zonder mapscheidingstekens."
+
+msgid "List sync is not ready."
+msgstr "De lijstsynchronisatie is nog niet gereed."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Bestandsnaam met .txt, .md of .lst"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Scroll tabs left"
+msgstr "Tabs naar links scrollen"
+
+msgid "Scroll tabs right"
+msgstr "Tabs naar rechts scrollen"

@@ -186,7 +186,7 @@ def make_main():
     s = s.replace("    Component.onCompleted: loadNotes()", """    function trayNew() { addNote(); }
     function trayToggle() { toggleAll(); }
     function trayReset() { resetPositions(); }
-    function traySync() { syncNow(true); }
+    function traySync() { syncNow(true); listSyncNow(true); }
 
     Component.onCompleted: loadNotes()""", 1)
     # ---- Liedtext-Funktion (nur Qt-App): genau eine Notiz zeigt die Liedtexte des laufenden Players ----
@@ -254,15 +254,11 @@ def make_main():
     # Gemerkte Liedtext-Notiz erst reaktivieren, wenn die Notizen tatsaechlich geladen sind: Die Qt-App
     # holt notes.json asynchron (restoreBackup -> applyRestore -> importNotes), ein Aufruf zum
     # Component.onCompleted-Zeitpunkt laeufe ins leere Modell und wuerde den Eintrag verwerfen.
-    anchor = """                notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
-            });
-        }
+    anchor = """        rebuildListFiles();
     }
 """
     assert anchor in s
-    s = s.replace(anchor, """                notesFlag: o.sn !== false                                                        // Abgleich mit der Notes-App pro Notiz (Standard: an)
-            });
-        }
+    s = s.replace(anchor, """        rebuildListFiles();
         lyricsRestore();   // Qt: gemerkte Liedtext-Notiz nach dem Laden der Notizen reaktivieren
     }
 """, 1)
@@ -283,6 +279,7 @@ def main():
     shutil.copy(ROOT / "plasmoid/contents/config/main.xml", OUT / "config.xml")
     shutil.copy(ROOT / "plasmoid/contents/scripts/paste_image.sh", ROOT / "qt/scripts/paste_image.sh")
     shutil.copy(ROOT / "plasmoid/contents/scripts/nc_sync.py", ROOT / "qt/scripts/nc_sync.py")      # Nextcloud-Abgleich (gemeinsamer Code)
+    shutil.copy(ROOT / "plasmoid/contents/scripts/list_sync.py", ROOT / "qt/scripts/list_sync.py")  # separater Listen-Dateien-Abgleich
     shutil.copy(ROOT / "plasmoid/contents/scripts/natural-scroll.sh", ROOT / "qt/scripts/natural-scroll.sh")      # Scrollrichtungs-Erkennung (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/write_settings.py", ROOT / "qt/scripts/write_settings.py")      # Settings-Spiegel (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/lyrics_online.py", ROOT / "qt/scripts/lyrics_online.py")      # Online-Lyrics-Suche (gemeinsamer Code)

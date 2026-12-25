@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.42.3
+**Version:** 1.44.0
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -76,6 +76,8 @@ Test ohne Bildschirm: `QT_QPA_PLATFORM=offscreen python3 app.py --screenshot /tm
 ## Synchronisation mit Nextcloud (ab 1.21.0)
 
 Einstellungen → Tab „Sync“ (Server-Adresse, Benutzername, App-Passwort, Ordner, Intervall); „Jetzt synchronisieren“ auch im Tray-Menü und im Menü der Notiz. Funktionsweise und Format: siehe README.md des Gesamtprojekts (Abschnitt „Synchronisation mit Nextcloud“). Der Abgleich läuft in Python (`scripts/nc_sync.py`) und braucht keine zusätzlichen Programme, auch nicht unter Windows und macOS.
+
+Ab 1.43.0 kann zusätzlich ein vorhandener **Listen-Ordner** (Standard `ShoppingLists`) bidirektional eingebunden werden. Ab 1.44.0 erscheint **ein Klartext-Haftnotizfenster pro Ordner**, in dem jede direkte `.txt`-, `.md`- oder `.lst`-Datei einen **Tab** bildet. Über `+` und das Tab-Menü lassen sich Dateien anlegen, umbenennen und nach Bestätigung schließen/löschen; entfernte oder umbenannte Serverdateien aktualisieren die Tabs. Alte Listen aus 1.43.0 werden automatisch migriert. Der separate `scripts/list_sync.py`-Kanal mit `list-sync-state.json` ist vom normalen Notizabgleich und der Notes-App vollständig getrennt; Details zu Konflikt-, Lösch- und Schutzregeln stehen im Abschnitt „Listen-Ordner“ der Haupt-README. Auch dieser Abgleich läuft direkt in Python, unter Windows und macOS ohne Shell.
 
 ## Dateisymbole (ab 1.8.0)
 

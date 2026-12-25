@@ -13,11 +13,14 @@ KCM.SimpleKCM {
     property alias cfg_syncUser: syncUserField.text
     property alias cfg_syncPassword: syncPassField.text
     property alias cfg_syncFolder: syncFolderField.text
+    property alias cfg_syncListsEnabled: listsBox.checked
+    property alias cfg_syncListsFolder: listsFolderField.text
     property alias cfg_syncNotesApp: notesAppBox.checked
     property alias cfg_syncNotesFolder: notesFolderField.text
     property alias cfg_syncInterval: syncIntervalSpin.value
     property int cfg_syncRequest: 0
     property string cfg_syncStatus: ""
+    property string cfg_syncListsStatus: ""
 
     // Letzter Stand des Abgleichs ("code|detail|zeit"), wie beim Öffnen des Dialogs gespeichert
     function syncStatusText() {
@@ -43,7 +46,34 @@ KCM.SimpleKCM {
         case "network": return i18n("Server not reachable: %1", p[1] || "");
         case "noscript": return i18n("Sync script did not answer (python3 installed?).");
         case "timeout": return i18n("Sync took too long.");
+        case "incomplete": return i18n("Notes are still loading; no list deletions were made.");
         default: return i18n("Sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
+
+    function listStatusText() {
+        var p = String(cfg_syncListsStatus).split("|");
+        if (p[0] === "" || p[0] === undefined)
+            return "";
+        var when = p[2] ? Qt.formatDateTime(new Date(Number(p[2]) * 1000), Qt.DefaultLocaleShortDate) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            var txt = i18n("Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            if (p[1].indexOf(";") >= 0)
+                txt += "\n" + i18n("List warnings: %1", p[1].substring(p[1].indexOf(";") + 1));
+            return txt;
+        }
+        case "running": return i18n("Syncing …");
+        case "config": return i18n("Please enter server address and user name.");
+        case "auth": return i18n("Sign-in failed – check user name and app password.");
+        case "network": return i18n("Server not reachable: %1", p[1] || "");
+        case "noscript": return i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return i18n("Sync took too long.");
+        case "folder_missing": return i18n("List folder not found. Create it in Nextcloud first.");
+        case "incomplete": return i18n("Notes are still loading; no list deletions were made.");
+        case "retry": return i18n("List sync will be retried: %1", p[1] || "");
+        default: return i18n("List sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
         }
     }
 
@@ -56,7 +86,7 @@ KCM.SimpleKCM {
         QQC2.TextField {
             id: syncUrlField
             Kirigami.FormData.label: i18n("Server address:")
-            enabled: syncBox.checked
+            enabled: syncBox.checked || listsBox.checked
             placeholderText: "https://cloud.example.org"
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
             inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoPredictiveText
@@ -65,7 +95,7 @@ KCM.SimpleKCM {
         QQC2.TextField {
             id: syncUserField
             Kirigami.FormData.label: i18n("User name:")
-            enabled: syncBox.checked
+            enabled: syncBox.checked || listsBox.checked
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
             inputMethodHints: Qt.ImhNoPredictiveText
         }
@@ -73,7 +103,7 @@ KCM.SimpleKCM {
         QQC2.TextField {
             id: syncPassField
             Kirigami.FormData.label: i18n("App password:")
-            enabled: syncBox.checked
+            enabled: syncBox.checked || listsBox.checked
             echoMode: TextInput.Password
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
 
@@ -111,7 +141,7 @@ KCM.SimpleKCM {
 
         RowLayout {
             Kirigami.FormData.label: i18n("Full sync every:")
-            enabled: syncBox.checked
+            enabled: syncBox.checked || listsBox.checked
             QQC2.SpinBox {
                 id: syncIntervalSpin
                 from: 0
@@ -144,6 +174,45 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             text: page.syncStatusText()
+            opacity: 0.8
+        }
+
+        Item { height: Kirigami.Units.smallSpacing * 2 }
+
+        QQC2.CheckBox {
+            id: listsBox
+            text: i18n("Sync list files with Nextcloud (bidirectional)")
+        }
+
+        QQC2.TextField {
+            id: listsFolderField
+            Kirigami.FormData.label: i18n("List folder on server:")
+            enabled: listsBox.checked
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+            QQC2.ToolTip {
+                visible: parent.hovered; delay: 400; timeout: 30000
+                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored.") }
+            }
+        }
+
+        RowLayout {
+            enabled: listsBox.checked
+            QQC2.Button {
+                text: i18n("Sync now")
+                icon.name: "view-refresh"
+                onClicked: page.cfg_syncRequest = page.cfg_syncRequest + 1
+            }
+            QQC2.Label {
+                text: page.cfg_syncRequest > 0 && page.listStatusText() === "" ? i18n("Click Apply to start.") : ""
+                opacity: 0.7
+            }
+        }
+
+        QQC2.Label {
+            visible: text !== ""
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            text: page.listStatusText()
             opacity: 0.8
         }
     }

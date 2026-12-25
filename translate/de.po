@@ -614,3 +614,66 @@ msgstr "Nur eindeutiges Audio wird verarbeitet - Videos und unbekannte Quellen w
 
 msgid "file next to it"
 msgstr "Datei daneben"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Listen-Notizen enthalten nur reinen Text."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Beim Schließen dieses Tabs wird auch die Datei „%1“ in Nextcloud gelöscht."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Letzter Listen-Abgleich: %1 – %2 gesendet, %3 empfangen, %4 entfernt, %5 Konflikte"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Listen-Ordner nicht gefunden. Lege ihn zuerst in Nextcloud an."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Notizen werden noch geladen; es wurden keine Listen gelöscht."
+
+msgid "List sync will be retried: %1"
+msgstr "Listen-Abgleich wird wiederholt: %1"
+
+msgid "List sync failed: %1"
+msgstr "Listen-Abgleich fehlgeschlagen: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Listendateien bidirektional mit Nextcloud abgleichen"
+
+msgid "List folder on server:"
+msgstr "Listen-Ordner auf dem Server:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Jede .txt-, .md- oder .lst-Datei direkt in diesem vorhandenen Ordner wird ein Tab in einem Haftnotizfenster für den Ordner. Das Bearbeiten funktioniert in beide Richtungen. Über das Tab-Menü legst du Dateien an, benennst sie um oder schließt sie. Der Ordner ist vom normalen Notizabgleich und der Notes-App getrennt. Unterordner, Bilder und andere Dateiformate werden ignoriert."
+
+msgid "List warnings: %1"
+msgstr "Listen-Warnungen: %1"
+
+msgid "New tab"
+msgstr "Neuer Tab"
+
+msgid "Rename tab"
+msgstr "Tab umbenennen"
+
+msgid "Clear tab"
+msgstr "Tab leeren"
+
+msgid "Close tab"
+msgstr "Tab schließen"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Ungültiger Dateiname. Verwende .txt, .md oder .lst ohne Ordnertrenner."
+
+msgid "List sync is not ready."
+msgstr "Der Listen-Abgleich ist noch nicht bereit."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Dateiname mit .txt, .md oder .lst"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Scroll tabs left"
+msgstr "Tabs nach links scrollen"
+
+msgid "Scroll tabs right"
+msgstr "Tabs nach rechts scrollen"

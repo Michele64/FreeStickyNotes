@@ -609,3 +609,66 @@ msgstr ""
 
 msgid "file next to it"
 msgstr ""
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr ""
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr ""
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr ""
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr ""
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr ""
+
+msgid "List sync will be retried: %1"
+msgstr ""
+
+msgid "List sync failed: %1"
+msgstr ""
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr ""
+
+msgid "List folder on server:"
+msgstr ""
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr ""
+
+msgid "List warnings: %1"
+msgstr ""
+
+msgid "New tab"
+msgstr ""
+
+msgid "Rename tab"
+msgstr ""
+
+msgid "Clear tab"
+msgstr ""
+
+msgid "Close tab"
+msgstr ""
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr ""
+
+msgid "List sync is not ready."
+msgstr ""
+
+msgid "Filename with .txt, .md or .lst"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Scroll tabs left"
+msgstr ""
+
+msgid "Scroll tabs right"
+msgstr ""

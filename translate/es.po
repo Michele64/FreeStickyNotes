@@ -614,3 +614,66 @@ msgstr "Solo se procesa audio claro - se ignoran vídeos y fuentes desconocidas.
 
 msgid "file next to it"
 msgstr "archivo junto a ella"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Las notas de lista solo pueden contener texto sin formato."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Al cerrar esta pestaña también se elimina el archivo «%1» de Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Última sincronización de listas: %1 – %2 enviados, %3 recibidos, %4 eliminados, %5 conflictos"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "No se encontró la carpeta de listas. Créala primero en Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Las notas aún se están cargando; no se eliminó ninguna lista."
+
+msgid "List sync will be retried: %1"
+msgstr "La sincronización de listas se reintentará: %1"
+
+msgid "List sync failed: %1"
+msgstr "Error de sincronización de listas: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Sincronizar archivos de lista con Nextcloud (bidireccional)"
+
+msgid "List folder on server:"
+msgstr "Carpeta de listas en el servidor:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Cada archivo .txt, .md o .lst directamente en esta carpeta existente se convierte en una pestaña de una sola ventana de nota adhesiva para la carpeta. La edición funciona en ambos sentidos. Usa el menú de pestañas para crear, renombrar o cerrar archivos. La carpeta está separada de la sincronización normal de notas y de Notes. Se ignoran subcarpetas, imágenes y otros formatos de archivo."
+
+msgid "List warnings: %1"
+msgstr "Advertencias de lista: %1"
+
+msgid "New tab"
+msgstr "Nueva pestaña"
+
+msgid "Rename tab"
+msgstr "Renombrar pestaña"
+
+msgid "Clear tab"
+msgstr "Vaciar pestaña"
+
+msgid "Close tab"
+msgstr "Cerrar pestaña"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Nombre de archivo no válido. Usa .txt, .md o .lst sin separadores de carpeta."
+
+msgid "List sync is not ready."
+msgstr "La sincronización de listas aún no está lista."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Nombre de archivo con .txt, .md o .lst"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Scroll tabs left"
+msgstr "Desplazar pestañas a la izquierda"
+
+msgid "Scroll tabs right"
+msgstr "Desplazar pestañas a la derecha"

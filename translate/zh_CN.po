@@ -612,3 +612,66 @@ msgstr "仅处理明确的音频 - 视频和未知来源将被忽略。"
 
 msgid "file next to it"
 msgstr "旁边的文件"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "列表便笺只能包含纯文本。"
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "关闭此标签页也会删除 Nextcloud 中的文件“%1”。"
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "上次列表同步：%1 – 已发送 %2，已接收 %3，已删除 %4，%5 个冲突"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "找不到列表文件夹。请先在 Nextcloud 中创建。"
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "便笺仍在加载中；未删除任何列表。"
+
+msgid "List sync will be retried: %1"
+msgstr "将重试列表同步：%1"
+
+msgid "List sync failed: %1"
+msgstr "列表同步失败：%1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "与 Nextcloud 双向同步列表文件"
+
+msgid "List folder on server:"
+msgstr "服务器上的列表文件夹："
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "此现有文件夹直接子目录中的每个 .txt、.md 或 .lst 文件都会成为该文件夹一个便利贴窗口中的一个标签页。编辑可双向进行。使用标签页菜单创建、重命名或关闭文件。此文件夹与普通便笺同步和 Notes 应用相互独立。子文件夹、图片和其他文件格式将被忽略。"
+
+msgid "List warnings: %1"
+msgstr "列表警告：%1"
+
+msgid "New tab"
+msgstr "新建标签页"
+
+msgid "Rename tab"
+msgstr "重命名标签页"
+
+msgid "Clear tab"
+msgstr "清空标签页"
+
+msgid "Close tab"
+msgstr "关闭标签页"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "文件名无效。请使用 .txt、.md 或 .lst，且不要包含文件夹分隔符。"
+
+msgid "List sync is not ready."
+msgstr "列表同步尚未就绪。"
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "文件名，包含 .txt、.md 或 .lst"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Scroll tabs left"
+msgstr "向左滚动标签页"
+
+msgid "Scroll tabs right"
+msgstr "向右滚动标签页"

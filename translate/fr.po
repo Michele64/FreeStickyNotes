@@ -614,3 +614,66 @@ msgstr "Seul l'audio clair est traité - les vidéos et les sources inconnues so
 
 msgid "file next to it"
 msgstr "fichier à côté"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Les notes de liste ne peuvent contenir que du texte brut."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "La fermeture de cet onglet supprime également le fichier « %1 » dans Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Dernière synchronisation des listes : %1 – %2 envoyés, %3 reçus, %4 supprimés, %5 conflits"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Dossier de listes introuvable. Créez-le d’abord dans Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Les notes sont encore en cours de chargement ; aucune liste n’a été supprimée."
+
+msgid "List sync will be retried: %1"
+msgstr "La synchronisation des listes sera relancée : %1"
+
+msgid "List sync failed: %1"
+msgstr "Échec de la synchronisation des listes : %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Synchroniser les fichiers de liste avec Nextcloud (bidirectionnel)"
+
+msgid "List folder on server:"
+msgstr "Dossier de listes sur le serveur :"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Chaque fichier .txt, .md ou .lst directement dans ce dossier existant devient un onglet dans une même fenêtre de note adhésive pour le dossier. La modification fonctionne dans les deux sens. Utilisez le menu des onglets pour créer, renommer ou fermer des fichiers. Le dossier est séparé de la synchronisation normale des notes et de Notes. Les sous-dossiers, images et autres formats de fichier sont ignorés."
+
+msgid "List warnings: %1"
+msgstr "Avertissements de liste : %1"
+
+msgid "New tab"
+msgstr "Nouvel onglet"
+
+msgid "Rename tab"
+msgstr "Renommer l’onglet"
+
+msgid "Clear tab"
+msgstr "Vider l’onglet"
+
+msgid "Close tab"
+msgstr "Fermer l’onglet"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Nom de fichier non valide. Utilisez .txt, .md ou .lst sans séparateur de dossier."
+
+msgid "List sync is not ready."
+msgstr "La synchronisation des listes n’est pas encore prête."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Nom de fichier avec .txt, .md ou .lst"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Scroll tabs left"
+msgstr "Faire défiler les onglets vers la gauche"
+
+msgid "Scroll tabs right"
+msgstr "Faire défiler les onglets vers la droite"

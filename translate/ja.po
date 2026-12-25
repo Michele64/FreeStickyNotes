@@ -612,3 +612,66 @@ msgstr "明確な音声のみ処理されます - 動画と不明なソースは
 
 msgid "file next to it"
 msgstr "横のファイル"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "リストノートにはプレーンテキストのみ使用できます。"
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "このタブを閉じると、Nextcloud 上のファイル「%1」も削除されます。"
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "前回のリスト同期: %1 – 送信 %2、受信 %3、削除 %4、競合 %5"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "リストフォルダーが見つかりません。先に Nextcloud で作成してください。"
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "ノートをまだ読み込み中です。リストは削除されていません。"
+
+msgid "List sync will be retried: %1"
+msgstr "リスト同期を再試行します: %1"
+
+msgid "List sync failed: %1"
+msgstr "リスト同期に失敗しました: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "リストファイルを Nextcloud と双方向同期"
+
+msgid "List folder on server:"
+msgstr "サーバー上のリストフォルダー:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "この既存フォルダー直下の各 .txt、.md、.lst ファイルは、フォルダー用の一つの付箋ウィンドウ内のタブになります。双方向で編集できます。タブメニューでファイルの作成、名前変更、閉じる操作ができます。このフォルダーは通常のメモ同期および Notes アプリとは分離されています。サブフォルダー、画像、その他のファイル形式は無視されます。"
+
+msgid "List warnings: %1"
+msgstr "リストの警告: %1"
+
+msgid "New tab"
+msgstr "新しいタブ"
+
+msgid "Rename tab"
+msgstr "タブの名前を変更"
+
+msgid "Clear tab"
+msgstr "タブをクリア"
+
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "無効なファイル名です。フォルダー区切り記号なしで .txt、.md または .lst を使用してください。"
+
+msgid "List sync is not ready."
+msgstr "リストの同期はまだ準備できていません。"
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "ファイル名（.txt、.md または .lst）"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Scroll tabs left"
+msgstr "タブを左にスクロール"
+
+msgid "Scroll tabs right"
+msgstr "タブを右にスクロール"

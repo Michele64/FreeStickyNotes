@@ -616,3 +616,66 @@ msgstr "Przetwarzany jest tylko wyraźny dźwięk - filmy i nieznane źródła s
 
 msgid "file next to it"
 msgstr "plik obok"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Notatki list mogą zawierać wyłącznie zwykły tekst."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Zamknięcie tej karty spowoduje również usunięcie pliku „%1” w Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Ostatnia synchronizacja list: %1 – %2 wysłano, %3 odebrano, %4 usunięto, %5 konfliktów"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Nie znaleziono folderu list. Utwórz go najpierw w Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Notatki są nadal ładowane; nie usunięto żadnych list."
+
+msgid "List sync will be retried: %1"
+msgstr "Synchronizacja list zostanie ponowiona: %1"
+
+msgid "List sync failed: %1"
+msgstr "Błąd synchronizacji list: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Synchronizuj pliki list z Nextcloud (dwukierunkowo)"
+
+msgid "List folder on server:"
+msgstr "Folder list na serwerze:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Każdy plik .txt, .md lub .lst bezpośrednio w tym istniejącym folderze staje się kartą w jednym oknie notatki samoprzylepnej dla folderu. Edycja działa w obu kierunkach. Użyj menu kart, aby tworzyć, zmieniać nazwy lub zamykać pliki. Folder jest oddzielony od zwykłej synchronizacji notatek i aplikacji Notes. Podfoldery, obrazy i inne formaty plików są ignorowane."
+
+msgid "List warnings: %1"
+msgstr "Ostrzeżenia list: %1"
+
+msgid "New tab"
+msgstr "Nowa karta"
+
+msgid "Rename tab"
+msgstr "Zmień nazwę karty"
+
+msgid "Clear tab"
+msgstr "Wyczyść kartę"
+
+msgid "Close tab"
+msgstr "Zamknij kartę"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Nieprawidłowa nazwa pliku. Użyj .txt, .md lub .lst bez separatorów folderów."
+
+msgid "List sync is not ready."
+msgstr "Synchronizacja list nie jest jeszcze gotowa."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Nazwa pliku z .txt, .md lub .lst"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Scroll tabs left"
+msgstr "Przewiń karty w lewo"
+
+msgid "Scroll tabs right"
+msgstr "Przewiń karty w prawo"

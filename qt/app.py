@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.42.3
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.44.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import nc_sync
+import list_sync
 import lyrics
 from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
@@ -17,7 +18,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.42.3"
+APP_VERSION = "1.44.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -220,8 +221,15 @@ def win_command(cmd):
         tmp.write_bytes(base64.b64decode(m.group(1)))
         tmp.replace(target)
         return "", 0
-    if tag in ("RESTORE", "RESTORESET"):
-        f = DATA / ("settings.json" if tag == "RESTORESET" else "notes.json")
+    if tag == "RESTORE":
+        f = DATA / "notes.json"
+        if f.is_file():
+            return base64.b64encode(f.read_bytes()).decode("ascii"), 0
+        if not (DATA / "sync-state.json").exists() and not (DATA / "list-sync-state.json").exists():
+            return "FSN-FRESH-NO-STATE", 0
+        return "FSN-RESTORE-ERROR", 1
+    if tag == "RESTORESET":
+        f = DATA / "settings.json"
         if not f.is_file():
             return "", 1
         return base64.b64encode(f.read_bytes()).decode("ascii"), 0
@@ -729,13 +737,16 @@ class Backend(QObject):
 
     @Slot(str)
     def run(self, cmd):
-        if "# FSN-SYNC" in cmd:             # Nextcloud-Abgleich: direkt in Python (auf allen Systemen, ohne Shell)
+        if "# FSN-SYNC" in cmd or "# FSN-LIST-SYNC" in cmd or "# FSN-LIST-PROBE" in cmd:   # direkt in Python, auf allen Systemen ohne Shell
             m = re.search(r"printf %s '([^']*)'", cmd)
 
             def work(b64=m.group(1) if m else ""):
                 try:
                     payload = json.loads(base64.b64decode(b64).decode("utf-8"))
-                    res = nc_sync.sync(payload, DATA, DATA / "images")
+                    if "# FSN-LIST-" in cmd:
+                        res = list_sync.sync(payload, DATA)
+                    else:
+                        res = nc_sync.sync(payload, DATA, DATA / "images")
                 except Exception as e:
                     res = {"ok": False, "error": "error", "detail": str(e)}
                 out = base64.b64encode(json.dumps(res).encode("ascii")).decode("ascii")
@@ -970,7 +981,7 @@ def main():
     def update_sync_entry(*_):
         # Sichtbarkeit schon vorher setzen, nicht erst beim Öffnen: Qt misst die Größe des Tray-Menüs vor "aboutToShow";
         # ein dann eingeblendeter Eintrag führte dazu, dass das Menü zu klein war und scrollen musste
-        sync_action.setVisible(bool(cfg.value("syncEnabled")) and bool(cfg.value("syncUrl")) and bool(cfg.value("syncUser")))
+        sync_action.setVisible((bool(cfg.value("syncEnabled")) or bool(cfg.value("syncListsEnabled"))) and bool(cfg.value("syncUrl")) and bool(cfg.value("syncUser")))
     update_sync_entry()
     cfg.valueChanged.connect(lambda key, _v: update_sync_entry() if str(key).startswith("sync") else None)
     menu.addAction(tr(cat, "Show or hide notes")).triggered.connect(lambda: call("trayToggle"))

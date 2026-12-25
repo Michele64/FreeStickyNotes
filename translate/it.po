@@ -614,3 +614,66 @@ msgstr "Solo l'audio chiaro viene elaborato - video e fonti sconosciute vengono 
 
 msgid "file next to it"
 msgstr "file accanto"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Le note di elenco possono contenere solo testo semplice."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Chiudendo questa scheda viene eliminato anche il file «%1» in Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Ultima sincronizzazione degli elenchi: %1 – %2 inviati, %3 ricevuti, %4 rimossi, %5 conflitti"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Cartella degli elenchi non trovata. Creala prima in Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Le note sono ancora in caricamento; non è stato eliminato alcun elenco."
+
+msgid "List sync will be retried: %1"
+msgstr "La sincronizzazione degli elenchi verrà ripetuta: %1"
+
+msgid "List sync failed: %1"
+msgstr "Sincronizzazione degli elenchi non riuscita: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Sincronizza i file di elenco con Nextcloud (bidirezionale)"
+
+msgid "List folder on server:"
+msgstr "Cartella degli elenchi sul server:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Ogni file .txt, .md o .lst direttamente in questa cartella esistente diventa una scheda in un’unica finestra di nota adesiva per la cartella. La modifica funziona in entrambe le direzioni. Usa il menu delle schede per creare, rinominare o chiudere i file. La cartella è separata dalla sincronizzazione normale delle note e da Notes. Sottocartelle, immagini e altri formati di file vengono ignorati."
+
+msgid "List warnings: %1"
+msgstr "Avvisi di elenco: %1"
+
+msgid "New tab"
+msgstr "Nuova scheda"
+
+msgid "Rename tab"
+msgstr "Rinomina scheda"
+
+msgid "Clear tab"
+msgstr "Svuota scheda"
+
+msgid "Close tab"
+msgstr "Chiudi scheda"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Nome file non valido. Usa .txt, .md o .lst senza separatori di cartella."
+
+msgid "List sync is not ready."
+msgstr "La sincronizzazione degli elenchi non è ancora pronta."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Nome file con .txt, .md o .lst"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Scroll tabs left"
+msgstr "Scorri le schede a sinistra"
+
+msgid "Scroll tabs right"
+msgstr "Scorri le schede a destra"

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.42.3
+**Version:** 1.44.0
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -74,14 +74,14 @@ Rechtsklick auf das Symbol → *Freie Haftnotizen konfigurieren …*:
 | Mittelklick auf die Nadel | immer im Vordergrund ein/aus |
 | Kopfzeile ziehen | Notiz verschieben |
 | Ecke unten rechts ziehen | Größe ändern |
-| `+` in der Kopfzeile | neue Notiz neben der aktuellen |
+| `+` in der Kopfzeile | neue Notiz neben der aktuellen; im Listenfenster: neuer Datei-Tab |
 | Rechtsklick (Text oder Kopfzeile) / `⋯` | Menü: Bearbeiten, Schriftgröße, Farbe, Alle ausblenden, Löschen |
 | Rechtsklick aufs Symbol | Oben der Versionseintrag („Über – Version x.y.z“, bei neuer Version „Update verfügbar … – jetzt installieren“); darunter Neue Notiz / Alle ein- bzw. ausblenden / Positionen speichern / Positionen zurücksetzen. Der Versionseintrag öffnet die Einstellungen (die Seite „Updates“ zeigt den Update-Stand mit Installieren und „Automatisch nach Updates suchen“); bei neuer Version startet er stattdessen gleich die Installation |
 
 ## Sprachen
 
 Englisch (Quelltext), Deutsch, Dänisch, Italienisch, Französisch, Spanisch, Portugiesisch (Brasilien), Niederländisch, Polnisch, Japanisch, Chinesisch (vereinfacht).
-Quellen und Build-Skript: `translate/` (`python3 build_translations.py`; Texte der neueren Sprachen in `extra_langs.py`).
+Quellen und Build-Skript: `translate/` (`.po`-Dateien pflegen, mit `python3 translate/po2mo.py` kompilieren).
 
 ## Hinweise
 
@@ -137,6 +137,8 @@ Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgle
 * **Wann:** 20 s nach dem Start, nach Änderungen (gesammelt nach 45 s), in einstellbaren Abständen (Standard 10 Minuten, 0 = nur nach Änderungen und von Hand) und mit einer **Schnellabfrage alle 20 s** (nur solange ein Intervall > 0 eingestellt ist): sie fragt nur den Ordner-ETag auf dem Server ab; hat sich dort etwas geändert, folgt sofort ein Abgleich. Echtes Push gibt es bei WebDAV ohne Zusatz-App auf dem Server nicht, so erscheinen Änderungen vom anderen Rechner nach etwa 20 Sekunden und per „Jetzt synchronisieren“ (Rechtsklick auf das Plasmoid, im Menü der Notiz, im Tray-Menü der Qt-App und in den Einstellungen).
 * **Notes-App (optional, ab 1.36.0; in beide Richtungen ab 1.37.0):** Mit „Text mit der Notes-App abgleichen“ wird der Text der abgeglichenen Notizen als `.md`-Dateien nach `<Notes-Ordner>/FreeStickyNotes/` geschrieben (Standard-Notes-Ordner: `Notes`); die Nextcloud-Notes-App zeigt sie als Kategorie „FreeStickyNotes“. Der Stand (Notiz → Datei) liegt als `mirror.json` im Sync-Ordner, so teilen sich mehrere Rechner dieselben Dateien. Angefasst werden nur selbst angelegte Dateien: vorhandene Notes-App-Notizen und fremde Dateien bleiben unberührt, in der Notes-App geänderte Dateien werden nie überschrieben, sondern ihr Text wird zurück in die Haftnotiz übernommen (beide Seiten geändert: zusammengeführt; Umbenennen wird erkannt; neue Notizen aus der Notes-App werden nicht importiert). Farbe und Größe werden nicht übertragen, Bilder nur als relativer Link auf das Bild im Sync-Ordner (kopiert werden sie nicht).
 * **Technik:** `plasmoid/contents/scripts/nc_sync.py` (nur Python-Standardbibliothek, `python3` nötig); die Qt-App ruft denselben Code direkt auf (auch unter Windows/macOS ohne Shell). Stand des Abgleichs: `~/.local/share/freenotes[-qt]/sync-state.json`. Das App-Passwort liegt in der Plasma-Konfiguration bzw. in `config.json` (nur für den Benutzer lesbar); das Sync-Skript liest es von dort selbst über eine Instanz-Kennung (`syncInstanceTag`), es erscheint nicht mehr in Shell-Kommandos oder der Prozessliste. In `settings.json` ergänzt das Skript es selbst (ebenfalls nur für den Benutzer lesbar). Einen App-Passwort-Eintrag in Nextcloud kann man jederzeit widerrufen.
+* **Listen-Ordner (ab 1.43.0, Tabs ab 1.44.0):** Optional kann ein zweiter, bereits vorhandener Nextcloud-Ordner (Standard `ShoppingLists`) bidirektional eingebunden werden. Ab 1.44.0 erscheint **ein Haftnotizfenster pro Ordner**; jede `.txt`-, `.md`- oder `.lst`-Datei direkt in diesem Ordner wird ein **Tab** darin. Die Bearbeitung funktioniert in beide Richtungen; remote angelegte, umbenannte und gelöschte Dateien aktualisieren die Tabs. Über `+` in der Titelleiste (mit eigenem Neu-Tab-Icon) oder das Tab-Kontextmenü lassen sich Dateien ausdrücklich anlegen und umbenennen. Die Tabs sind alfabetisch sortiert; bei vielen Tabs erscheinen Pfeile an den Enden der Leiste, und das Mausrad scrollt horizontal. **Tab schließen** löscht die zugehörige Nextcloud-Datei erst nach einer zweiten Bestätigung. Ist ein Abgleich aktiv oder wird `notes.json` geladen, wird eine Neu-/Rename-Aktion mit Hinweis abgelehnt statt verzögert oder auf einem anderen Ordner auszuführen. Bestehende Listen aus 1.43.0 werden beim Laden automatisch in Tabs desselben Ordnerfensters überführt. Neue normale Haftnotizen werden nicht automatisch als Datei exportiert. Listen-Tabs sind bewusst reiner Text: keine Bilder, Rich-Text-Formatierung, Liedtexte oder Unterordner; andere Dateiformate werden ignoriert. Strict UTF-8, maximal 1 MiB pro Datei. Der Ordner muss in Nextcloud existieren und darf sich nicht mit dem normalen Sync- oder Notes-App-Ordner überschneiden.
+* **Trennung und Sicherheit der Listen:** Der separate `list_sync.py`-Kanal verwendet `list-sync-state.json` und greift niemals auf `notes/`, `images/`, `mirror.json` oder den Notes-App-Spiegel zu. Datei-IDs erkennen Umbenennungen; Schreib- und Löschzugriffe verwenden ETag-Vorbedingungen. Neues Anlegen verwendet ausschließlich `If-None-Match: *`, explizites Umbenennen speichert den aktuellen Text erst mit `If-Match` am Quellpfad und verwendet danach WebDAV `MOVE` mit `Overwrite: F`. Gleichzeitige Zeilenänderungen werden per 3-Wege-Merge verbunden, überlappende Änderungen mit `LOCAL`/`NEXTCLOUD`-Markern erhalten. Explizite Übernahmebestätigungen und Löschjournale bleiben bis zu ihrer verarbeiteten Bestätigung erhalten; Lösch-Tombsteine und explizit bestätigte Delete-Konflikte sowie Schutz vor fehlendem Ordner und unvollständig geladenen Notizen verhindern Datenverluste; schlägt das Laden von `notes.json` fehl, bleiben normaler Sync, Listen-Sync und alle Schreibzugriffe gesperrt, bis eine gültige Wiederherstellung vorliegt. HTTP 423 (`locked`) überspringt nur eindeutig zugeordnete Tabs und lässt deren Pending-Acks/Journale unangetastet; bei unklarer Identität nach einer Remote-Umbenennung bricht der Durchgang ohne Schreibzugriff ab. Beim Schließen eines Tabs warnt das Kontextmenü, dass auch die Nextcloud-Datei gelöscht wird.
 
 ## Qt-Version für Xfce, GNOME & Co.
 

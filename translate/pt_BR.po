@@ -614,3 +614,66 @@ msgstr "Somente áudio claro é processado - vídeos e fontes desconhecidas são
 
 msgid "file next to it"
 msgstr "arquivo ao lado"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "As notas de lista só podem conter texto simples."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Ao fechar esta aba, o arquivo “%1” também será excluído do Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Última sincronização de listas: %1 – %2 enviados, %3 recebidos, %4 removidos, %5 conflitos"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Pasta de listas não encontrada. Crie-a primeiro no Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "As notas ainda estão sendo carregadas; nenhuma lista foi excluída."
+
+msgid "List sync will be retried: %1"
+msgstr "A sincronização de listas será tentada novamente: %1"
+
+msgid "List sync failed: %1"
+msgstr "Falha na sincronização de listas: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Sincronizar arquivos de lista com o Nextcloud (bidirecional)"
+
+msgid "List folder on server:"
+msgstr "Pasta de listas no servidor:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Cada arquivo .txt, .md ou .lst diretamente nesta pasta existente se torna uma aba em uma única janela de nota adesiva para a pasta. A edição funciona nos dois sentidos. Use o menu de abas para criar, renomear ou fechar arquivos. A pasta é separada da sincronização normal de notas e do Notes. Subpastas, imagens e outros formatos de arquivo são ignorados."
+
+msgid "List warnings: %1"
+msgstr "Avisos de lista: %1"
+
+msgid "New tab"
+msgstr "Nova aba"
+
+msgid "Rename tab"
+msgstr "Renomear aba"
+
+msgid "Clear tab"
+msgstr "Limpar aba"
+
+msgid "Close tab"
+msgstr "Fechar aba"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Nome de arquivo inválido. Use .txt, .md ou .lst sem separadores de pasta."
+
+msgid "List sync is not ready."
+msgstr "A sincronização de listas ainda não está pronta."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Nome do arquivo com .txt, .md ou .lst"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Scroll tabs left"
+msgstr "Rolar abas para a esquerda"
+
+msgid "Scroll tabs right"
+msgstr "Rolar abas para a direita"

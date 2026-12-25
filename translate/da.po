@@ -614,3 +614,66 @@ msgstr "Kun tydelig lyd behandles - videoer og ukendte kilder ignoreres."
 
 msgid "file next to it"
 msgstr "fil ved siden af"
+
+msgid "Listen-Notizen enthalten nur reinen Text."
+msgstr "Listenotater må kun indeholde almindelig tekst."
+
+msgid "Closing this tab also deletes the file “%1” on Nextcloud."
+msgstr "Når denne fane lukkes, slettes filen „%1“ også i Nextcloud."
+
+msgid "Last list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Seneste listesynkronisering: %1 – %2 sendt, %3 modtaget, %4 fjernet, %5 konflikter"
+
+msgid "List folder not found. Create it in Nextcloud first."
+msgstr "Listenmappen blev ikke fundet. Opret den først i Nextcloud."
+
+msgid "Notes are still loading; no list deletions were made."
+msgstr "Noter indlæses stadig; ingen lister blev slettet."
+
+msgid "List sync will be retried: %1"
+msgstr "Listesynkroniseringen prøves igen: %1"
+
+msgid "List sync failed: %1"
+msgstr "Listesynkroniseringen mislykkedes: %1"
+
+msgid "Sync list files with Nextcloud (bidirectional)"
+msgstr "Synkroniser listefiler med Nextcloud (begge veje)"
+
+msgid "List folder on server:"
+msgstr "Listenmappe på serveren:"
+
+msgid "Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored."
+msgstr "Hver .txt-, .md- eller .lst-fil direkte i denne eksisterende mappe bliver en fane i ét klistermærkevindue for mappen. Redigering fungerer begge veje. Brug fanemenuen til at oprette, omdøbe eller lukke filer. Mappen er adskilt fra almindelig notesynkronisering og Notes-appen. Undermapper, billeder og andre filformater ignoreres."
+
+msgid "List warnings: %1"
+msgstr "Listeadvarsler: %1"
+
+msgid "New tab"
+msgstr "Ny fane"
+
+msgid "Rename tab"
+msgstr "Omdøb fane"
+
+msgid "Clear tab"
+msgstr "Ryd fane"
+
+msgid "Close tab"
+msgstr "Luk fane"
+
+msgid "Invalid filename. Use .txt, .md or .lst without folder separators."
+msgstr "Ugyldigt filnavn. Brug .txt, .md eller .lst uden mappeseparatorer."
+
+msgid "List sync is not ready."
+msgstr "Listesynkroniseringen er ikke klar endnu."
+
+msgid "Filename with .txt, .md or .lst"
+msgstr "Filnavn med .txt, .md eller .lst"
+
+msgid "Cancel"
+msgstr "Annuller"
+
+msgid "Scroll tabs left"
+msgstr "Rul faner til venstre"
+
+msgid "Scroll tabs right"
+msgstr "Rul faner til højre"

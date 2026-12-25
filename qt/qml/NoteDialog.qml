@@ -42,13 +42,130 @@ Window {
     property bool pinned: false
     property bool syncFlag: false            // Notiz wird mit Nextcloud abgeglichen
     property bool notesFlag: true            // ... und zusätzlich mit der Notes-App (nur wirksam bei aktivem Notes-App-Abgleich)
-    readonly property bool notesMirrored: syncFlag && notesFlag && controller.notesAppOn
+    property bool listNote: false            // ein Fenster pro Listen-Ordner, reine Textdateien in Tabs
+    property string listPath: ""             // Name des Listen-Ordners
+    property string listFolderKey: ""
+    property string listTabs: "[]"           // JSON: [{id, path, text}, ...]
+    property var tabModel: []
+    property int currentTab: -1
+    property string currentFileId: ""
+    property string currentFilePath: ""
+    property bool tabInputVisible: false
+    property string tabInputMode: "new"
+    property string tabInputValue: ""
+    property string tabInputFolderKey: ""
+    property string tabInputFileId: ""
+    property string tabInputFilePath: ""
+    property string menuFolderKey: ""
+    property string menuFileId: ""
+    property string menuFilePath: ""
+    property bool tabRebuild: false
+    property real tabScrollMemory: 0
+    readonly property bool notesMirrored: !listNote && syncFlag && notesFlag && controller.notesAppOn
     property bool alwaysTop: false           // immer im Vordergrund (dritter Zustand der Nadel)
     property int noteW: 280
     property int noteH: 260
     property string startText: ""      // Klartext-Spiegel (alte Notizen: Markdown)
     property string startHtml: ""      // Rich-Text der Notiz (ab 1.18.5)
     property string titleLine: MD.titleLine(startText)
+
+    onListTabsChanged: if (listNote) rebuildTabs()
+    function tabTitle(path) {
+        return String(path || "").replace(/\.(txt|md|lst)$/i, "");
+    }
+    function tabById(id) {
+        for (var i = 0; i < tabModel.length; ++i)
+            if (tabModel[i] && tabModel[i].id === id)
+                return tabModel[i];
+        return null;
+    }
+    function rebuildTabs() {
+        tabRebuild = true;
+        var tabs = [];
+        try { tabs = JSON.parse(listTabs || "[]"); } catch (e) { tabs = []; }
+        if (!Array.isArray(tabs))
+            tabs = [];
+        // Tabs alfabetisch nach Dateiname (ohne Endung); Gross-/Kleinschreibung nur als Tiebreak
+        tabs.sort(function (a, b) {
+            var ta = tabTitle(a ? a.path : ""), tb = tabTitle(b ? b.path : "");
+            return ta.toLowerCase().localeCompare(tb.toLowerCase()) || ta.localeCompare(tb);
+        });
+        var oldId = currentFileId, oldIndex = currentTab, found = -1;
+        for (var i = 0; i < tabs.length; ++i)
+            if (tabs[i] && tabs[i].id === oldId) { found = i; break; }
+        if (found < 0 && tabs.length > 0)
+            found = Math.max(0, Math.min(oldIndex < 0 ? 0 : oldIndex, tabs.length - 1));
+        tabModel = tabs;
+        currentTab = tabs.length ? found : -1;
+        currentFileId = currentTab >= 0 ? String(tabs[currentTab].id || "") : "";
+        currentFilePath = currentTab >= 0 ? String(tabs[currentTab].path || "") : "";
+        loadCurrentTab(false);
+        Qt.callLater(function () {
+            tabView.contentX = tabScrollMemory;
+            if (currentTab >= 0)
+                tabView.positionViewAtIndex(currentTab, ListView.Contain);   // aktiven Tab nicht ausserhalb der Sicht lassen
+            tabRebuild = false;
+        });
+    }
+    function loadCurrentTab(force) {
+        if (!listNote || !editor.ready)
+            return;
+        var tab = currentTab >= 0 && currentTab < tabModel.length ? tabModel[currentTab] : null;
+        var plain = tab ? String(tab.text || "") : "";
+        var pos = editor.cursorPosition;
+        if (force || editor.getText(0, editor.length) !== plain) {
+            fmtBusy = true;
+            editor.text = plain;                   // PlainText, niemals Markdown/HTML umwandeln
+            fmtBusy = false;
+            editor.cursorPosition = force ? 0 : Math.min(pos, editor.length);
+        }
+        titleLine = MD.titleLine(plain);
+    }
+    function selectTab(index) {
+        if (!listNote || index < 0 || index >= tabModel.length || index === currentTab)
+            return;
+        syncNote();                                // letzte Eingaben vor dem Wechsel ausdrücklich speichern
+        currentTab = index;
+        currentFileId = String(tabModel[index].id || "");
+        currentFilePath = String(tabModel[index].path || "");
+        loadCurrentTab(true);
+        editor.forceActiveFocus();
+    }
+    function applyListExternal(id, plain) {
+        if (listNote && id === currentFileId)
+            applyExternal("", plain);
+    }
+    function showTabInput(mode, targetId, targetPath, targetFolder) {
+        if (!listNote)
+            return;
+        ctx.visible = false;
+        tabInputMode = mode;
+        tabInputFileId = targetId !== undefined ? String(targetId || "") : currentFileId;
+        tabInputFilePath = targetPath !== undefined ? String(targetPath || "") : currentFilePath;
+        tabInputFolderKey = targetFolder !== undefined ? String(targetFolder || "") : listFolderKey;
+        tabInputValue = mode === "rename" ? tabInputFilePath : "";
+        tabInputVisible = true;
+        Qt.callLater(function () {
+            tabInputField.text = dlg.tabInputValue;
+            tabInputField.forceActiveFocus();
+            tabInputField.selectAll();
+        });
+    }
+    function acceptTabInput() {
+        var name = tabInputField.text.trim();
+        if (!controller.validListTabName(name)) {
+            showToast(T.i18n("Invalid filename. Use .txt, .md or .lst without folder separators."));
+            return;
+        }
+        var ok = tabInputMode === "new" ? controller.createListTab(tabInputFolderKey, name)
+                                        : controller.renameListTab(tabInputFolderKey, tabInputFileId, name);
+        if (!ok) {
+            showToast(T.i18n("List sync is not ready."));
+            return;
+        }
+        tabInputVisible = false;
+        editor.forceActiveFocus();
+    }
 
     function firstLineOf(t) {
         var lines = String(t).split("\n");
@@ -63,6 +180,21 @@ Window {
     readonly property int minW: 200
     readonly property int minH: 140
     readonly property color textColor: controller.textColor
+    // Icon-Raster (gilt fuer alle Titelleisten-Icons): 20x20-Buttons, Reihe-Abstand 2, rechts 4;
+    // alle Icons mittig in der Schaltflaeche; Strichstaerke ueberall 1,5 px (Referenz: Sync-Wolke
+    // mit 1,5 Einheiten bei 17 px Breite). Fuell-Punkte (Menue) 2,5 px.
+    // Neu-Tab-Icon (Klammer mit Plus) als SVG-Data-URL in Textfarbe – gleiches Muster wie die
+    // Sync-Wolke: skaliert scharf, ohne Shader auch auf Software-Renderern sichtbar.
+    // Eigens auf 54x31.5-Raster gezeichnet (Mitte 27,17; viewBox auf den Ink-Rahmen zugeschnitten):
+    // stroke-width 4,5 Einheiten = 1,5 px bei 18 px Breite; Klammer hoeher als breit flach, damit der
+    // Plus bei gleichem Pixel-Abstand groesser wird (Arme je 14 Einheiten = quadratisch).
+    readonly property string newTabIcon: "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="54" height="31.5" viewBox="0 1.25 54 31.5">'
+        + '<g fill="none" stroke="' + textColor + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M 2.5 30.5 L 4 30.5 Q 6 30.5 6 27.5 L 6 8.5 Q 6 3.5 11 3.5 L 43 3.5 Q 48 3.5 48 8.5 L 48 27.5 Q 48 30.5 50 30.5 L 51.5 30.5"/>'
+        + '<path d="M 27 10 L 27 24"/>'
+        + '<path d="M 20 17 L 34 17"/>'
+        + '</g></svg>')
     property bool confirmDelete: false
 
     // ---- Liedtext-Funktion (Plasmoid + Qt-App; die Engine sitzt in main.qml) ----
@@ -70,6 +202,8 @@ Window {
     readonly property bool lyricsActive: controller.lyricsNoteId === noteId
     onNoteColorChanged: if (lyricsActive) controller.lyricsSetColor(noteId, noteColor)   // Markierung folgt der Notizfarbe
     function toggleLyrics() {
+        if (dlg.listNote)
+            return;
         if (lyricsActive) { controller.lyricsToggle(noteId); return; }
         if (editor.getText(0, editor.length).trim() !== "") {
             showToast(T.i18n("Lyrics only start in an empty note"));
@@ -120,6 +254,7 @@ Window {
     onActiveChanged: {
         if (!active) {
             ctx.visible = false;          // Klick außerhalb der Notiz (anderes Fenster, Desktop) schließt das Menü
+            tabInputVisible = false;
             controller.readPositionsSoon();
         }
     }
@@ -179,12 +314,16 @@ Window {
     }
 
     function insertHtml(pos, html) {
+        if (dlg.listNote)
+            return;                            // Listen bleiben verlustfrei reiner Text, nie HTML
         fmtBusy = true;
         editor.insert(pos, html);
         fmtBusy = false;
     }
 
     function replaceRange(a, b, html) {
+        if (dlg.listNote)
+            return;
         fmtBusy = true;
         editor.remove(a, b);
         editor.insert(a, html);
@@ -197,7 +336,7 @@ Window {
 
     // Markdown beim Tippen sofort umsetzen
     function autoFormat() {
-        if (fmtBusy)
+        if (fmtBusy || dlg.listNote)
             return;
         var pos = editor.cursorPosition;
         var ln = lineAt(pos);
@@ -527,6 +666,17 @@ Window {
 
     // Inhalt von außen ersetzt (Abgleich mit Nextcloud): Editor neu füllen; das Modell ist bereits aktualisiert
     function applyExternal(html, plain) {
+        var pos = editor.cursorPosition;
+        if (dlg.listNote) {
+            if (editor.getText(0, editor.length) === plain)
+                return;
+            fmtBusy = true;
+            editor.text = plain;
+            fmtBusy = false;
+            editor.cursorPosition = Math.min(pos, editor.length);
+            dlg.titleLine = MD.titleLine(plain);
+            return;
+        }
         // No-op-Abgleich nicht in den Editor schreiben: Das Ersetzen des Textdokuments lässt scanAudio
         // die Player-Liste neu aufbauen – eine laufende Wiedergabe würde dabei zerstört.
         var curHtml = MD.cleanHtml(editor.text);
@@ -534,7 +684,6 @@ Window {
                 && JSON.stringify(audioUrlsOf(curHtml)) === JSON.stringify(audioUrlsOf(html))) {
             return;
         }
-        var pos = editor.cursorPosition;
         fmtBusy = true;
         editor.text = MD.fixHtml(html);
         fmtBusy = false;
@@ -574,6 +723,13 @@ Window {
 
     // Notiz speichern: HTML + Klartext-Spiegel (Titel, Export)
     function syncNote() {
+        if (dlg.listNote) {
+            var listPlain = editor.getText(0, editor.length).replace(/\r\n?/g, "\n");
+            dlg.titleLine = MD.titleLine(listPlain);
+            if (editor.ready && dlg.currentFileId !== "")
+                dlg.controller.updateListFile(dlg.listFolderKey, dlg.currentFileId, { text: listPlain });
+            return;
+        }
         var html = MD.cleanHtml(editor.text);
         var plain = MD.htmlToPlain(html, dlg.fontSize);
         dlg.titleLine = MD.titleLine(plain);
@@ -640,6 +796,10 @@ Window {
     property bool audioMissing: false
     onAudioMissingChanged: if (audioMissing) showToast(T.i18n("Audio needs the Qt Multimedia QML module (qml6-module-qtmultimedia)."))
     function scanAudio() {
+        if (dlg.listNote) {
+            audioItems = [];
+            return;
+        }
         var t = editor.getText(0, editor.length);
         var res = [], k = 0;
         for (var i = 0; i < t.length; ++i) {
@@ -693,6 +853,10 @@ Window {
     // markieren (Qt zählt ihn beim Zeilenumbruch vor dem Bild nicht mit). Daher Zeilenumbruch davor, Absatzende dahinter.
     // mode: "new" = frisch eingefügt/kopierte Datei, "move" = Bild aus einer anderen Notiz gezogen (Datei gehört dort weiter dazu), "same" = in derselben Notiz verschoben
     function insertImage(name, mode) {
+        if (dlg.listNote) {
+            showToast(T.i18n("Listen-Notizen enthalten nur reinen Text."));
+            return;
+        }
         if (mode !== "same" && notesMirrored) {      // Notes-App-Abgleich kann keine Bilder
             if (mode !== "move")
                 runCmd("rm -f -- " + shq(imgDirPath + "/" + name), function () {});     // nur die neu angelegte Datei verwerfen
@@ -733,6 +897,10 @@ Window {
 
     // Bild aus der Zwischenablage; falls keines vorhanden ist: normales Einfügen (nur wenn textFallback)
     function pasteSmart(textFallback) {
+        if (dlg.listNote) {
+            editor.paste();                          // nur Text, niemals ein Bild aus der Zwischenablage
+            return;
+        }
         runCmd("sh " + shq(scriptPath("paste_image.sh")) + " " + shq(imgDirPath) + " " + shq(newImageBase()), function (out) {
             var r = String(out).trim();
             if (r.indexOf("OK ") === 0) {
@@ -914,6 +1082,10 @@ Window {
 
     // Dateien per Drag & Drop: Bilder kopieren und einbetten, andere Dateien als Link
     function dropFiles(urls) {
+        if (dlg.listNote) {
+            showToast(T.i18n("Listen-Notizen enthalten nur reinen Text."));
+            return;
+        }
         focusEditor();
         for (var i = 0; i < urls.length; ++i) {
             var u = urls[i].toString();
@@ -1006,6 +1178,8 @@ Window {
         var p = clampPos(dlg.x, dlg.y);
         dlg.x = p.x;
         dlg.y = p.y;
+        if (dlg.listNote)
+            dlg.rebuildTabs();
     }
 
     // Hinweis: dlg.x/dlg.y sind nach dem Start nicht mehr die tatsächliche Fensterposition (KWin verschiebt das Fenster, Qt erfährt
@@ -1126,6 +1300,9 @@ Window {
 
     function openMenu(px, py) {
         closeColorPicker();
+        dlg.menuFolderKey = dlg.listFolderKey;
+        dlg.menuFileId = dlg.currentFileId;
+        dlg.menuFilePath = dlg.currentFilePath;
         dlg.confirmDelete = false;
         ctx.buildActions();
         // Menü immer vollständig anzeigen (ohne Scrollen): ist die Notiz zu niedrig,
@@ -1262,7 +1439,12 @@ Window {
         }
         Connections {                       // Abgleich mit Nextcloud hat den Inhalt dieser Notiz ersetzt
             target: dlg.controller
-            function onExternalNote(id, html, plain) { if (id === dlg.noteId) dlg.applyExternal(html, plain); }
+            function onExternalNote(id, html, plain) {
+                if (dlg.listNote)
+                    dlg.applyListExternal(id, plain);   // nur der betroffene Datei-Tab, nicht das Ordnerfenster
+                else if (id === dlg.noteId)
+                    dlg.applyExternal(html, plain);
+            }
         }
         Timer { id: toastTimer; interval: 3500; onTriggered: dlg.toast = "" }
 
@@ -1515,6 +1697,7 @@ Window {
 
                 // Liedtext-Funktion: Notensymbol startet/stoppt die Liedtext-Anzeige in dieser Notiz
                 Rectangle {
+                    visible: !dlg.listNote
                     width: 20; height: 20; radius: 3
                     color: lrBtnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"   // Hintergrund nur bei Hover
                     Item {
@@ -1549,12 +1732,12 @@ Window {
                 // Sync-Anzeige (Umriss-Wolke wie die anderen Symbole): Notiz wird abgeglichen; ruhig = in Ordnung, pulsierend = läuft gerade, rot = Fehler. Klick: Einstellungen
                 Rectangle {
                     id: syncInd
-                    visible: dlg.controller.syncOn && dlg.syncFlag
+                    visible: (dlg.controller.syncOn && dlg.syncFlag) || (dlg.listNote && dlg.controller.listSyncOn)
                     width: 20
                     height: 20
                     radius: 3
                     color: syncArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"
-                    readonly property string st: dlg.controller.syncState
+                    readonly property string st: dlg.listNote ? dlg.controller.listSyncState : dlg.controller.syncState
                     readonly property color tint: st === "error" ? "#c0392b" : dlg.textColor
                     property real pulse: 1.0
                     SequentialAnimation on pulse {
@@ -1593,7 +1776,7 @@ Window {
                         id: syncArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: dlg.controller.syncNow(true)
+                        onClicked: dlg.listNote ? dlg.controller.listSyncNow(true) : dlg.controller.syncNow(true)
                     }
                     QQC2.ToolTip.visible: syncArea.containsMouse
                     QQC2.ToolTip.delay: 500
@@ -1611,19 +1794,35 @@ Window {
                         height: 20
                         radius: 3
                         color: btnArea.containsMouse ? Qt.darker(dlg.paperColor, 1.2) : "transparent"
-                        // Symbole gezeichnet (statt Schriftzeichen), damit beide exakt auf einer Linie liegen
+                        // Symbole gezeichnet (statt Schriftzeichen), damit beide exakt auf einer Linie liegen;
+                        // fuer Listen-Fenster stattdessen das Neu-Tab-Icon (SVG-Data-URL dlg.newTabIcon) in Textfarbe
                         Item {
                             anchors.centerIn: parent
-                            width: 12; height: 12
-                            Rectangle { visible: modelData.tip === "new"; anchors.centerIn: parent; width: 10; height: 2; color: dlg.textColor }
-                            Rectangle { visible: modelData.tip === "new"; anchors.centerIn: parent; width: 2; height: 10; color: dlg.textColor }
+                            width: 20; height: 20
+                            Rectangle { visible: modelData.tip === "new" && !dlg.listNote; anchors.centerIn: parent; width: 10; height: 1.5; color: dlg.textColor }
+                            Rectangle { visible: modelData.tip === "new" && !dlg.listNote; anchors.centerIn: parent; width: 1.5; height: 10; color: dlg.textColor }
+                            Image {
+                                visible: modelData.tip === "new" && dlg.listNote
+                                anchors.centerIn: parent
+                                // Item-Verhaeltnis = Icon-Verhaeltnis (54:31.5 = 18:10.5) wie bei der Wolke
+                                // (17:12): so kann kein Qt-Build das Icon verzerren, auch wenn er die SVG
+                                // in Item-Groesse statt sourceSize rasterisiert.
+                                width: 18; height: 10.5
+                                source: dlg.newTabIcon
+                                // PreserveAspectFit noetig: Image streckt standardmaessig.
+                                fillMode: Image.PreserveAspectFit
+                                // sourceSize trifft das viewBox-Verhältnis exakt (54:31.5 = 216:126),
+                                // 4-fach rasterisiert für HiDPI.
+                                sourceSize: Qt.size(216, 126)
+                                smooth: true
+                            }
                             Row {
                                 visible: modelData.tip !== "new"
                                 anchors.centerIn: parent
                                 spacing: 2
                                 Repeater {
                                     model: 3
-                                    Rectangle { width: 3; height: 3; radius: 1.5; color: dlg.textColor }
+                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: dlg.textColor }
                                 }
                             }
                         }
@@ -1632,17 +1831,181 @@ Window {
                             anchors.fill: parent
                             hoverEnabled: true
                             onClicked: {
-                                if (modelData.tip === "new")
-                                    dlg.controller.addNote(dlg.noteIndex);
-                                else
+                                if (modelData.tip === "new") {
+                                    if (dlg.listNote)
+                                        dlg.showTabInput("new");
+                                    else
+                                        dlg.controller.addNote(dlg.noteIndex);
+                                } else {
                                     dlg.openMenu(bg.width - 200, header.height);
+                                }
                             }
                         }
                         QQC2.ToolTip.visible: btnArea.containsMouse
                         QQC2.ToolTip.delay: 500
-                        QQC2.ToolTip.text: modelData.tip === "new" ? T.i18n("New note") : ""
+                        QQC2.ToolTip.text: modelData.tip === "new" ? (dlg.listNote ? T.i18n("New tab") : T.i18n("New note")) : ""
                         
                     }
+                }
+            }
+        }
+
+        // ---- Datei-Tabs des Listen-Ordners; bei normalen Notizen Hoehe 0 ----
+        Rectangle {
+            id: tabStrip
+            anchors { left: parent.left; right: parent.right; top: header.bottom }
+            height: dlg.listNote ? 34 : 0
+            visible: dlg.listNote
+            clip: true
+            color: dlg.pa(Qt.darker(dlg.paperColor, 1.04))
+            // Schwellwert gegen die Streifenbreite (nicht die pfeilabhaengige TabView-Breite),
+            // damit sichtbarkeit <-> breite keine Binding-Loop bildet.
+            readonly property bool overflow: tabView.contentWidth > tabStrip.width - 60
+
+            // Pfeile an den Enden nur bei ueberlaufender Leiste; deaktiviert, wenn in die
+            // Richtung nichts mehr kommt. Der Neu-Tab-Plus sitzt in der Titelleiste.
+            Rectangle {
+                id: tabLeftBtn
+                objectName: "tabLeftBtn"
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; leftMargin: 2; topMargin: 3; bottomMargin: 3 }
+                width: 20
+                radius: 3
+                visible: tabStrip.overflow
+                // Gleiches Stilprinzip wie die Titelleisten-Icons: transparent, Hover-Hintergrund,
+                // gezeichneter Chevron in Textfarbe; deaktiviert nur blass statt grauem Button.
+                property bool enabled: tabView.contentX > 1
+                opacity: enabled ? 1.0 : 0.35
+                color: leftArea.containsMouse && enabled ? Qt.darker(dlg.paperColor, 1.2) : "transparent"
+                signal clicked()
+                onClicked: tabView.contentX = Math.max(0, tabView.contentX - Math.max(140, tabView.width * 0.7))
+                Shape {
+                    anchors.centerIn: parent
+                    width: 7; height: 12
+                    ShapePath {
+                        strokeColor: dlg.textColor
+                        strokeWidth: 1.5
+                        fillColor: "transparent"
+                        joinStyle: ShapePath.RoundJoin
+                        capStyle: ShapePath.RoundCap
+                        startX: 5.5; startY: 1.5
+                        PathLine { x: 1.5; y: 6 }
+                        PathLine { x: 5.5; y: 10.5 }
+                    }
+                }
+                MouseArea {
+                    id: leftArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: parent.enabled
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: parent.clicked()
+                }
+                QQC2.ToolTip.visible: leftArea.containsMouse
+                QQC2.ToolTip.delay: 500
+                QQC2.ToolTip.text: T.i18n("Scroll tabs left")
+            }
+            Rectangle {
+                id: tabRightBtn
+                objectName: "tabRightBtn"
+                anchors { right: parent.right; top: parent.top; bottom: parent.bottom; rightMargin: 2; topMargin: 3; bottomMargin: 3 }
+                width: 20
+                radius: 3
+                visible: tabStrip.overflow
+                property bool enabled: tabView.contentX < tabView.contentWidth - tabView.width - 1
+                opacity: enabled ? 1.0 : 0.35
+                color: rightArea.containsMouse && enabled ? Qt.darker(dlg.paperColor, 1.2) : "transparent"
+                signal clicked()
+                onClicked: tabView.contentX = Math.min(tabView.contentWidth - tabView.width, tabView.contentX + Math.max(140, tabView.width * 0.7))
+                Shape {
+                    anchors.centerIn: parent
+                    width: 7; height: 12
+                    ShapePath {
+                        strokeColor: dlg.textColor
+                        strokeWidth: 1.5
+                        fillColor: "transparent"
+                        joinStyle: ShapePath.RoundJoin
+                        capStyle: ShapePath.RoundCap
+                        startX: 1.5; startY: 1.5
+                        PathLine { x: 5.5; y: 6 }
+                        PathLine { x: 1.5; y: 10.5 }
+                    }
+                }
+                MouseArea {
+                    id: rightArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: parent.enabled
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: parent.clicked()
+                }
+                QQC2.ToolTip.visible: rightArea.containsMouse
+                QQC2.ToolTip.delay: 500
+                QQC2.ToolTip.text: T.i18n("Scroll tabs right")
+            }
+
+            ListView {
+                id: tabView
+                objectName: "tabView"
+                x: tabLeftBtn.visible ? tabLeftBtn.x + tabLeftBtn.width + 2 : 4
+                y: 3
+                width: parent.width - x - (tabRightBtn.visible ? tabRightBtn.width + 4 : 4)
+                height: parent.height - 6
+                orientation: ListView.Horizontal
+                spacing: 2
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                onContentXChanged: if (!dlg.tabRebuild) dlg.tabScrollMemory = contentX
+                model: dlg.tabModel
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: 128
+                    height: 26
+                    radius: 3
+                    color: dlg.currentTab === index ? Qt.darker(dlg.paperColor, 1.18) : "transparent"
+                    border.width: dlg.currentTab === index ? 1 : 0
+                    border.color: Qt.darker(dlg.paperColor, 1.35)
+                    Text {
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
+                                  leftMargin: 6; rightMargin: 6 }
+                        text: dlg.tabTitle(modelData.path)
+                        elide: Text.ElideRight
+                        color: dlg.textColor
+                        font.pixelSize: 12
+                        font.bold: dlg.currentTab === index
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                dlg.selectTab(index);
+                                var p = mapToItem(bg, mouse.x, mouse.y);
+                                dlg.openMenu(p.x, p.y);
+                            } else {
+                                dlg.selectTab(index);
+                            }
+                        }
+                        QQC2.ToolTip.visible: containsMouse
+                        QQC2.ToolTip.delay: 500
+                        QQC2.ToolTip.text: modelData.path
+                    }
+                }
+            }
+
+            // Mausrad scrollt die Tab-Leiste horizontal; NoButton lässt Klicks zu den Tabs durch.
+            MouseArea {
+                anchors.fill: tabView
+                acceptedButtons: Qt.NoButton
+                hoverEnabled: false
+                onWheel: wheel => {
+                    var step = wheel.angleDelta.y !== 0 ? -wheel.angleDelta.y : wheel.angleDelta.x;
+                    if (step === 0)
+                        return;
+                    tabView.contentX = Math.max(0, Math.min(tabView.contentWidth - tabView.width, tabView.contentX + step));
+                    wheel.accepted = true;
                 }
             }
         }
@@ -1674,7 +2037,7 @@ Window {
             layer.enabled: bg.cut && GraphicsInfo.api !== GraphicsInfo.Software   // Shader-Maske nur mit GPU/RHI-Backend
             layer.effect: MultiEffect { maskEnabled: true; maskSource: textMask }
             onWidthChanged: fitTimer.restart()
-            anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom
+            anchors { left: parent.left; right: parent.right; top: tabStrip.bottom; bottom: parent.bottom
                       leftMargin: 4; rightMargin: 4; bottomMargin: 0 }   // Text reicht bis zum unteren Rand (unter die Papierecke)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -1688,8 +2051,9 @@ Window {
 
             QQC2.TextArea.flickable: QQC2.TextArea {
                 id: editor
+                objectName: "noteEditor"
                 property bool ready: false
-                textFormat: TextEdit.RichText
+                textFormat: dlg.listNote ? TextEdit.PlainText : TextEdit.RichText
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 persistentSelection: true
@@ -1710,37 +2074,43 @@ Window {
                     onActiveChanged: if (!active) colorTimer.restart()
                 }
                 Component.onCompleted: {
-                    var h = MD.fixHtml(dlg.startHtml);
-                    if (h === "" && dlg.startText !== "") {
-                        // alte Notiz (Markdown/Klartext) -> Editor-HTML
-                        h = MD.toHtml(dlg.startText, { editable: true, fontSize: dlg.fontSize, imgDirUrl: dlg.imgDirUrl,
-                                                       maxWidth: dlg.imgMaxWidth(),
-                                                       sizeOf: dlg.imageSize, textColor: dlg.textColor, linkColor: "#0b5cad" });
+                    if (dlg.listNote) {
+                        dlg.rebuildTabs();          // .txt/.md/.lst unverändert als Klartext anzeigen
+                    } else {
+                        var h = MD.fixHtml(dlg.startHtml);
+                        if (h === "" && dlg.startText !== "") {
+                            // alte Notiz (Markdown/Klartext) -> Editor-HTML
+                            h = MD.toHtml(dlg.startText, { editable: true, fontSize: dlg.fontSize, imgDirUrl: dlg.imgDirUrl,
+                                                           maxWidth: dlg.imgMaxWidth(),
+                                                           sizeOf: dlg.imageSize, textColor: dlg.textColor, linkColor: "#0b5cad" });
+                        }
+                        if (h !== "")
+                            text = h;
+                        dlg.updateImgRefs(dlg.startText);
                     }
-                    if (h !== "")
-                        text = h;
-                    dlg.updateImgRefs(dlg.startText);
                     ready = true;
+                    if (dlg.listNote)
+                        dlg.loadCurrentTab(true);
                     dlg.scanAudio();
                     fitTimer.restart();
-                    if (dlg.startText === "" && dlg.startHtml === "")
+                    if ((dlg.listNote && dlg.currentFileId === "") || (!dlg.listNote && dlg.startText === "" && dlg.startHtml === ""))
                         forceActiveFocus();
                 }
                 Keys.onPressed: event => {
                     var ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
-                    if ((ctrl && event.key === Qt.Key_V) || ((event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Insert)) {
+                    if (!dlg.listNote && ((ctrl && event.key === Qt.Key_V) || ((event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Insert))) {
                         event.accepted = true;
                         dlg.pasteSmart(true);
-                    } else if (ctrl && event.key === Qt.Key_B) {
+                    } else if (!dlg.listNote && ctrl && event.key === Qt.Key_B) {
                         event.accepted = true;
                         dlg.fmtWrap("**");
-                    } else if (ctrl && event.key === Qt.Key_I) {
+                    } else if (!dlg.listNote && ctrl && event.key === Qt.Key_I) {
                         event.accepted = true;
                         dlg.fmtWrap("*");
                     } else if (ctrl && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_D) {
                         event.accepted = true;
                         dlg.debugRects = !dlg.debugRects;
-                    } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !ctrl) {
+                    } else if (!dlg.listNote && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !ctrl) {
                         Qt.callLater(function () { dlg.afterEnter(); });
                     }
                 }
@@ -1858,6 +2228,11 @@ Window {
             onDropped: drop => {
                 dlg.dropActive = false;
                 followCaret(drop);
+                if (dlg.listNote && (drop.formats.indexOf("application/x-fsn") >= 0 || drop.hasUrls)) {
+                    showToast(T.i18n("Listen-Notizen enthalten nur reinen Text."));
+                    drop.accept(Qt.CopyAction);
+                    return;
+                }
                 if (drop.formats.indexOf("application/x-fsn") >= 0) {
                     var pl = null;
                     try { pl = JSON.parse(drop.getDataAsString("application/x-fsn")); } catch (e) { pl = null; }
@@ -1913,6 +2288,8 @@ Window {
             property rect hoverRect: Qt.rect(0, 0, 0, 0)
             property var pending: null
             function hit(x, y) {
+                if (dlg.listNote)
+                    return null;                 // links normal markieren; rechts bleibt das Kontextmenü aktiv
                 var p = mapToItem(editor, x, y);
                 var l = dlg.linkUnder(p.x, p.y);
                 if (l !== "" && l.indexOf("audio:") !== 0)
@@ -2048,6 +2425,53 @@ Window {
             }
         }
 
+        // ---- Dateiname für neuen/umbenannten Tab (ebenfalls kein separates Popup-Fenster) ----
+        MouseArea {
+            anchors.fill: parent
+            visible: dlg.tabInputVisible
+            z: 110
+            acceptedButtons: Qt.AllButtons
+            onPressed: dlg.tabInputVisible = false
+        }
+        Rectangle {
+            visible: dlg.tabInputVisible
+            z: 111
+            anchors.centerIn: parent
+            width: Math.min(380, Math.max(180, bg.width - 24))
+            height: 118
+            radius: 5
+            color: dlg.pa(dlg.paperColor)
+            border.width: 1
+            border.color: Qt.darker(dlg.paperColor, 1.5)
+
+            Column {
+                anchors { fill: parent; margins: 12 }
+                spacing: 8
+                Text {
+                    width: parent.width
+                    text: dlg.tabInputMode === "new" ? T.i18n("New tab") : T.i18n("Rename tab")
+                    color: dlg.textColor
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+                QQC2.TextField {
+                    id: tabInputField
+                    objectName: "tabInputField"
+                    width: parent.width
+                    text: dlg.tabInputValue
+                    placeholderText: T.i18n("Filename with .txt, .md or .lst")
+                    selectByMouse: true
+                    onAccepted: dlg.acceptTabInput()
+                }
+                Row {
+                    anchors.right: parent.right
+                    spacing: 6
+                    QQC2.Button { text: "OK"; onClicked: dlg.acceptTabInput() }
+                    QQC2.Button { text: T.i18n("Cancel"); onClicked: dlg.tabInputVisible = false }
+                }
+            }
+        }
+
         // ---- Kontextmenü (eigenes Overlay, funktioniert unter Wayland ohne Popup-Fenster) ----
         MouseArea {
             // Klick daneben schließt das Menü
@@ -2081,15 +2505,23 @@ Window {
                 var ta = editor;
                 var a = [];
                 a.push({ text: T.i18n("New note"), run: function () { dlg.controller.addNote(dlg.noteIndex); } });
+                if (dlg.listNote) {
+                    a.push({ text: T.i18n("New tab"), enabled: dlg.controller.listSyncOn,
+                             run: function () { dlg.showTabInput("new", "", "", dlg.menuFolderKey); } });
+                    a.push({ text: T.i18n("Rename tab"), enabled: dlg.controller.listSyncOn && dlg.tabById(dlg.menuFileId) !== null,
+                             run: function () { dlg.showTabInput("rename", dlg.menuFileId, dlg.menuFilePath, dlg.menuFolderKey); } });
+                }
                 a.push({ sep: true });
                 a.push({ edit: true });
                 a.push({ sep: true });
-                a.push({ fmt: true });
-                a.push({ sep: true });
+                if (!dlg.listNote) {
+                    a.push({ fmt: true });
+                    a.push({ sep: true });
+                }
                 a.push({ size: true });
                 a.push({ colors: true });
                 a.push({ sep: true });
-                if (dlg.controller.syncOn) {
+                if (dlg.controller.syncOn && !dlg.listNote) {
                     a.push({ text: (dlg.syncFlag ? "\u2713 " : "\u2003 ") + T.i18n("Sync note"), keepOpen: true,
                              run: function () { dlg.controller.updateNote(dlg.noteIndex, { sync: !dlg.syncFlag }); ctx.buildActions(); } });
                     if (dlg.controller.notesAppOn && dlg.syncFlag)
@@ -2098,17 +2530,37 @@ Window {
                     a.push({ text: dlg.controller.syncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
                              run: function () { dlg.controller.syncNow(true); } });
                 }
-                if (dlg.controller.syncOn)
+                if (dlg.listNote && dlg.controller.listSyncOn)
+                    a.push({ text: dlg.controller.listSyncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: !dlg.controller.listSyncBusy,
+                             run: function () { dlg.controller.listSyncNow(true); } });
+                if ((dlg.controller.syncOn && !dlg.listNote) || (dlg.listNote && dlg.controller.listSyncOn))
                     a.push({ sep: true });
-                a.push({ text: T.i18n("Clear note"), enabled: ta.length > 0, run: function () { ta.remove(0, ta.length); ta.forceActiveFocus(); } });
+                a.push({ text: dlg.listNote ? T.i18n("Clear tab") : T.i18n("Clear note"),
+                         enabled: dlg.listNote ? dlg.tabById(dlg.menuFileId) !== null : ta.length > 0,
+                         run: function () {
+                             if (dlg.listNote)
+                                 dlg.controller.clearListFile(dlg.menuFolderKey, dlg.menuFileId);
+                             else {
+                                 ta.remove(0, ta.length);
+                                 ta.forceActiveFocus();
+                             }
+                         } });
                 a.push({
-                    text: dlg.confirmDelete ? T.i18n("Click again to delete") : T.i18n("Delete note"),
+                    text: dlg.confirmDelete ? T.i18n("Click again to delete")
+                        : (dlg.listNote ? T.i18n("Close tab") : T.i18n("Delete note")),
                     danger: true,
-                    tip: dlg.syncFlag && dlg.controller.syncOn ? T.i18n("This note is synced: deleting it removes it on ALL devices and in the Notes app.") : "",
+                    enabled: !dlg.listNote || dlg.tabById(dlg.menuFileId) !== null,
+                    tip: dlg.listNote ? T.i18n("Closing this tab also deletes the file “%1” on Nextcloud.", dlg.menuFilePath)
+                        : (dlg.syncFlag && dlg.controller.syncOn ? T.i18n("This note is synced: deleting it removes it on ALL devices and in the Notes app.") : ""),
                     keepOpen: !dlg.confirmDelete,
                     run: function () {
                         if (dlg.confirmDelete) {
-                            dlg.controller.removeNote(dlg.noteIndex);
+                            if (dlg.listNote) {
+                                dlg.controller.removeListFile(dlg.menuFolderKey, dlg.menuFileId);
+                                dlg.confirmDelete = false;
+                            } else {
+                                dlg.controller.removeNote(dlg.noteIndex);
+                            }
                         } else {
                             dlg.confirmDelete = true;
                             ctx.buildActions();

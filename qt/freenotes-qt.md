@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.4
+**Version:** 1.45.5
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.5** – Wie Plasmoid: Getimte Online-Lyrics werden bevorzugt – lieferte /api/get nur Ungetimtes (z. B. der Boomania-Treffer bei „Betty Boo – Where Are You Baby?“), sucht `online_lyrics` in `qt/scripts/lyrics_online.py` jetzt in /api/search nach getimten Treffern mit passender Dauer (Toleranz max(3 s, 2 %), nächstgelegene Dauer gewinnt); ohne passenden Getimmten bleibt das bisherige Verhalten, die Plausibilitätsprüfung ist unverändert. Live verifiziert (53 getimte Zeilen bis 253,8 s in der 256,4-s-Aufnahme), 24 neue Checks plus Bestands-Suiten grün.
 
 - **1.45.4** – Wie Plasmoid: MPRIS-Metadaten mit Apostrophen (Titel/Dateipfade wie „Il giorno dell'indipendenza“) liefert gdbus im GVariant-Textformat in doppelten statt einfachen Anführungszeichen; `get_metadata` in `qt/scripts/lyrics.py` las nur einfache – URL und Titel blieben leer, `is_audio` schlug fehl („Kein Audio-Player gefunden“). Parser jetzt für beide Anführungszeichen-Arten, die Escape-Auflösung verarbeitet alle GVariant-Escapes; mit Live-gdbus-Ausgabe (Python-Tests, vorher 9 Fehlschläge) und End-to-End gegen den laufenden DeaDBeeF verifiziert, alle Bestands-Suiten grün.
 

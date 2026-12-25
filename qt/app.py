@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.44.0
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.44.1
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -18,7 +18,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.44.0"
+APP_VERSION = "1.44.1"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -541,6 +541,7 @@ class Backend(QObject):
     updateAvailable = Signal(str)                  # nur von der automatischen Prüfung: neue Version, noch nicht gemeldet
     updateClicked = Signal()                       # Klick auf die Benachrichtigung (aus dem Hintergrund-Thread)
     updateFailed = Signal(str)                     # Update-Skript endete mit Fehler: letzte Zeilen des Protokolls
+    updateFinished = Signal()                      # Update-Skript endete ohne Fehler, aber ohne Neustart (z. B. „bereits aktuell“)
 
     def setup_auto_update(self, cfg, tray, cat, save, tray_action=None, show_about=None):
         """Automatische Prüfung: 15 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
@@ -552,6 +553,7 @@ class Backend(QObject):
             tray_action.triggered.connect(self._tray_action_clicked)
         self.updateInfo.connect(self._on_update_info)
         self.updateFailed.connect(self._on_update_failed)
+        self.updateFinished.connect(self._on_update_finished)
         self._last_check = 0.0
         menu = tray.contextMenu()
         if menu is not None:                        # Tray-Menü geöffnet: Update-Stand erneuern, wenn die letzte Prüfung länger als 5 Minuten her ist
@@ -627,10 +629,21 @@ class Backend(QObject):
         self._show_message(tr(self._cat, "Update failed"), tr(self._cat, "Details: %1").replace("%1", "/tmp/fsn-update.log") + ("\n" + tail if tail else ""))
 
     @Slot()
+    def _on_update_finished(self):
+        # update.sh endete mit rc 0, aber ohne die App neu zu starten (z. B. „bereits die neueste Version“):
+        # nicht in „running“ hängen bleiben, sondern zurück zur Prüfung
+        if self._upd_state == "running":
+            self._upd_state = "checking"
+            self._refresh_tray_action()
+            self.checkUpdate()
+
+    @Slot()
     def _tray_action_clicked(self):
         if self._upd_state in ("newer", "failed"):
             self._upd_state = "running"
-            self.startUpdate()
+            if not self.startUpdate():       # Skript fehlt o. ä. (Release-Seite wurde bereits geöffnet): nicht in „running“ hängen bleiben
+                self._upd_state = "unknown"
+                self._refresh_tray_action()
         elif self._upd_state == "current":
             if self._show_about:
                 self._show_about()
@@ -706,7 +719,7 @@ class Backend(QObject):
             log = open("/tmp/fsn-update.log", "w")
             proc = subprocess.Popen(["bash", str(script), "--download", "qt"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                     start_new_session=True, close_fds=True)
-            def watch():                    # bei Erfolg beendet der Installer die App; kommt das Skript mit Fehler zurück, wird das gemeldet
+            def watch():                    # bei Erfolg beendet der Installer die App; Fehler werden gemeldet, ein Ende ohne Neustart (rc 0) zurückgemeldet
                 rc = proc.wait()
                 if rc != 0:
                     try:
@@ -715,6 +728,8 @@ class Backend(QObject):
                     except Exception:
                         tail = ""
                     self.updateFailed.emit(tail)
+                else:
+                    self.updateFinished.emit()
             threading.Thread(target=watch, daemon=True).start()
             return True
         except Exception as e:

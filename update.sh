@@ -53,23 +53,29 @@ inst_qt() {
 
 REPO="Michele64/FreeStickyNotes"
 
-# neuestes veröffentlichtes Release einer Komponente: gibt "Version URL-des-ZIPs" aus
+# neuesten veröffentlichtes Release einer Komponente: gibt "Version URL-des-ZIPs" aus.
+# Atom-Feed UND GitHub-API werden beide abgefragt und das Maximum genommen: Der Feed allein
+# hinkt bei frischen Releases hinterher und meldete dann faelschlich "bereits die neueste Version".
 remote_info() {
     python3 - "$1" "${FSN_RELEASE_API:-https://api.github.com/repos/$REPO/releases?per_page=30}" <<'PY'
 import json, re, sys, urllib.request
 comp, api = sys.argv[1], sys.argv[2]        # api: Test-Hook FSN_RELEASE_API
+feed_best = None                               # bestes Release aus dem Atom-Feed (kann veraltet sein)
 import os
-if "FSN_RELEASE_API" not in os.environ and "api.github.com/repos/" in api:
+feed_url = os.environ.get("FSN_RELEASE_FEED", "")   # Test-Hook: Feed-URL überschreiben (z. B. file:// für Mocks)
+if not feed_url and "FSN_RELEASE_API" not in os.environ and "api.github.com/repos/" in api:
+    feed_url = "https://github.com/%s/releases.atom" % api.split("api.github.com/repos/")[1].split("/releases")[0]
+if feed_url:
     # Zuerst der Atom-Feed der Release-Seite: zählt nicht gegen das Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung)
     try:
-        repo = api.split("api.github.com/repos/")[1].split("/releases")[0]
-        feed = urllib.request.urlopen(urllib.request.Request("https://github.com/%s/releases.atom" % repo, headers={"User-Agent": "freenotes-update"}), timeout=20).read().decode("utf-8", "replace")
+        base = feed_url.rsplit("/releases.atom", 1)[0]
+        feed = urllib.request.urlopen(urllib.request.Request(feed_url, headers={"User-Agent": "freenotes-update"}), timeout=20).read().decode("utf-8", "replace")
         pat = r"/releases/tag/(qt-v(\d+\.\d+\.\d+))\"" if comp == "qt" else r"/releases/tag/(v(\d+\.\d+\.\d+))\""
         found = [(tuple(int(x) for x in m.group(2).split(".")), m.group(2), m.group(1)) for m in re.finditer(pat, feed)]
         if not found and comp == "qt":
             # qt-v-Releases fehlen im Feed teils: v-Versionen per HEAD auf die Qt-Datei prüfen (gleiche Versionsnummer wie das Plasmoid)
             for m in sorted(set(re.findall(r"/releases/tag/v(\d+\.\d+\.\d+)", feed)), key=lambda x: tuple(int(i) for i in x.split(".")), reverse=True)[:6]:
-                u = "https://github.com/%s/releases/download/qt-v%s/FreeStickyNotes-Qt-%s.zip" % (repo, m, m)
+                u = "%s/releases/download/qt-v%s/FreeStickyNotes-Qt-%s.zip" % (base, m, m)
                 try:
                     urllib.request.urlopen(urllib.request.Request(u, method="HEAD", headers={"User-Agent": "freenotes-update"}), timeout=20)
                     found = [(tuple(int(i) for i in m.split(".")), m, "qt-v" + m)]
@@ -77,18 +83,22 @@ if "FSN_RELEASE_API" not in os.environ and "api.github.com/repos/" in api:
                 except Exception:
                     continue
         if found:
+            # Nur vormerken, nicht sofort ausgeben: Der Feed hinkt bei frischen Releases
+            # hinterher – die API wird immer mit abgefragt und das Maximum genommen.
             v, ver, tag = max(found)
             name = ("FreeStickyNotes-Qt-%s.zip" if comp == "qt" else "FreeStickyNotes-%s.zip") % ver
-            print(ver, "https://github.com/%s/releases/download/%s/%s" % (repo, tag, name))
-            sys.exit(0)
+            feed_best = (v, ver, "%s/releases/download/%s/%s" % (base, tag, name))
     except SystemExit:
         raise
     except Exception:
         pass
 req = urllib.request.Request(api,
                              headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
-rels = json.load(urllib.request.urlopen(req, timeout=20))
-best = None
+try:
+    rels = json.load(urllib.request.urlopen(req, timeout=20))
+except Exception:
+    rels = []                                   # API nicht erreichbar: Feed-Ergebnis behalten
+best = feed_best                                # Maximum aus Feed und API gewinnen
 for r in rels:
     if r.get("draft") or r.get("prerelease"):
         continue
@@ -151,7 +161,7 @@ if [[ $DOWNLOAD -eq 1 ]]; then
         if [[ "$CUR" == "$RV" && $FORCE -eq 0 ]]; then echo "Bereits die neueste Version installiert."; continue; fi
         TMP=$(mktemp -d /tmp/fsn-update.XXXXXX)
         echo "[2/4] Herunterladen nach $TMP"
-        if command -v curl >/dev/null; then curl -fL --progress-bar -o "$TMP/release.zip" "$URL" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }
+        if command -v curl >/dev/null; then curl -fL --progress-bar --connect-timeout 20 --max-time 300 --speed-limit 1024 --speed-time 30 -o "$TMP/release.zip" "$URL" || { echo "Download fehlgeschlagen oder Zeit überschritten." >&2; rm -rf "$TMP"; FAILED=1; continue; }
         else python3 -c "import sys,urllib.request;urllib.request.urlretrieve(sys.argv[1],sys.argv[2])" "$URL" "$TMP/release.zip" || { echo "Download fehlgeschlagen." >&2; rm -rf "$TMP"; FAILED=1; continue; }; fi
         echo "[3/4] Entpacken"
         python3 -m zipfile -e "$TMP/release.zip" "$TMP/x" >/dev/null 2>&1 || { echo "Entpacken fehlgeschlagen (kein gültiges ZIP)." >&2; rm -rf "$TMP"; FAILED=1; continue; }

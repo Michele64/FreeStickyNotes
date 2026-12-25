@@ -400,6 +400,16 @@ QQC2.ApplicationWindow {
                         function onUpdateFailed(tail) { updLabel.state = "failed"; }
                     }
                     Connections {
+                        target: backend
+                        function onUpdateFinished() {
+                            // Skript endete ohne Neustart (z. B. „bereits aktuell“): nicht in „running“ hängen bleiben
+                            if (updLabel.state === "running") {
+                                updLabel.state = "checking";
+                                backend.checkUpdate();
+                            }
+                        }
+                    }
+                    Connections {
                         target: win
                         function onVisibleChanged() {
                             if (win.visible && updLabel.state !== "running") {

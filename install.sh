@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes 1.44.0 - Installation für KDE Plasma 6
+# Free Sticky Notes 1.44.1 - Installation für KDE Plasma 6
 # Aufruf:  ./install.sh                 installieren/aktualisieren und Plasma-Shell neu starten
 #          ./install.sh --no-restart    ohne Neustart der Plasma-Shell
 #          ./install.sh --remove        deinstallieren (entfernt auch das Widget aus Panel/Systemabschnitt!)
@@ -11,9 +11,9 @@ CFG="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 restart_plasmashell() {
     echo "Starte Plasma-Shell neu (unabhängig vom Terminal) ..."
     if systemctl --user cat plasma-plasmashell.service >/dev/null 2>&1; then
-        systemctl --user restart plasma-plasmashell.service
+        timeout 25 systemctl --user restart plasma-plasmashell.service || echo "Hinweis: systemctl meldet nach 25 s noch kein Ende – Plasma startet ggf. gleich selbst neu."
     else
-        kquitapp6 plasmashell >/dev/null 2>&1 || true
+        timeout 10 kquitapp6 plasmashell >/dev/null 2>&1 || true
         sleep 1
         setsid nohup plasmashell >/dev/null 2>&1 < /dev/null &
         disown || true

@@ -12,7 +12,7 @@ KCM.SimpleKCM {
 
     property alias cfg_autoUpdateCheck: autoUpdateBox.checked
 
-    readonly property string appVersion: "1.44.0"
+    readonly property string appVersion: "1.44.1"
     readonly property string releasesUrl: Upd.RELEASES_URL
 
     function shq(str) {
@@ -49,11 +49,25 @@ KCM.SimpleKCM {
         connectedSources: []
         onNewData: (source, data) => {
             disconnectSource(source);
+            if (source.indexOf("FSN-UPDWATCH") !== -1) {
+                // Watchdog: Skript beendet, Zustand aber noch „running“ (kein Plasma-Neustart erfolgt) → neu prüfen
+                if (String(data["stdout"] || "").indexOf("DEAD") !== -1 && updLabel.updState === "running")
+                    page.checkUpdate();
+                return;
+            }
             if (source.indexOf("FSN-UPDATE") !== -1 && String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1) {
                 updLabel.updState = "error";                         // update.sh nicht installiert (z. B. per .plasmoid-Datei): Release-Seite öffnen
                 Qt.openUrlExternally(page.releasesUrl);
             }
         }
+    }
+
+    // Watchdog: Alle 20 s solange „running“ prüfen, ob update.sh noch läuft (pgrep; die Klammer verhindert den Selbst-Treffer)
+    Timer {
+        interval: 20000
+        running: updLabel.updState === "running"
+        repeat: true
+        onTriggered: exec.connectSource("pgrep -f 'update[.]sh --download' >/dev/null 2>&1 && echo ALIVE || echo DEAD # FSN-UPDWATCH")
     }
 
     Kirigami.FormLayout {

@@ -100,11 +100,28 @@ Item {
         connectedSources: []
         onNewData: (source, data) => {
             disconnectSource(source);
+            if (source.indexOf("FSN-UPDWATCH") !== -1) {
+                // Watchdog: update.sh läuft nicht mehr, aber der Zustand steht noch auf „running“
+                // (Skript endete ohne Plasma-Neustart, z. B. „bereits die neueste Version“) → zurücksetzen und neu prüfen
+                if (String(data["stdout"] || "").indexOf("DEAD") !== -1 && un.updState === "running") {
+                    un.updState = "unknown";
+                    un.query(false);
+                }
+                return;
+            }
             if (source.indexOf("FSN-UPDATE") !== -1 && String(data["stdout"] || "").indexOf("NOSCRIPT") !== -1) {
                 un.updState = "newer";
                 Qt.openUrlExternally(Upd.RELEASES_URL);
             }
         }
+    }
+
+    // Watchdog: Alle 20 s solange „running“ prüfen, ob update.sh noch läuft (pgrep; die Klammer verhindert den Selbst-Treffer)
+    Timer {
+        interval: 20000
+        running: un.updState === "running"
+        repeat: true
+        onTriggered: exec.connectSource("pgrep -f 'update[.]sh --download' >/dev/null 2>&1 && echo ALIVE || echo DEAD # FSN-UPDWATCH")
     }
 
     Timer { interval: 15000; running: un.enabled; repeat: false; onTriggered: un.check() }

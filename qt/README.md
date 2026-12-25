@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.45.3
+**Version:** 1.45.4
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,

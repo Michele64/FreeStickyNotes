@@ -62,7 +62,11 @@ def players():
 
 
 def _unquote(s):
-    return s.replace("\\'", "'").replace("\\\\", "\\")
+    """GVariant-Escapes aufloesen (\\\\, \\', \\", \\n, \\r, \\t)."""
+    def rep(m):
+        c = m.group(1)
+        return {"n": "\n", "r": "\r", "t": "\t"}.get(c, c)
+    return re.sub(r"\\(.)", rep, s)
 
 
 def get_status(dest):
@@ -94,14 +98,18 @@ def get_metadata(dest):
     meta = {}
 
     def str_prop(key):
-        m = re.search(r"'" + key + r"':\s*<'((?:[^'\\]|\\.)*)'>", out)
-        return _unquote(m.group(1)) if m else ""
+        # GVariant-Textformat: Werte mit Apostroph stehen in doppelten Anfuehrungszeichen
+        m = re.search(r"'" + key + r"':\s*<(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")>", out)
+        if not m:
+            return ""
+        return _unquote(m.group(1) if m.group(1) is not None else m.group(2))
 
     meta["title"] = str_prop("xesam:title")
     meta["album"] = str_prop("xesam:album")
     meta["url"] = str_prop("xesam:url")
     m = re.search(r"'xesam:artist':\s*<\[((?:[^\]]*))\]", out)
-    meta["artist"] = ", ".join(_unquote(a) for a in re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1))) if m else ""
+    meta["artist"] = ", ".join(_unquote(a or b) for a, b in
+                               re.findall(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"", m.group(1))) if m else ""
     m = re.search(r"'mpris:length':\s*<(?:int64|uint64)?\s*(\d+)>", out)
     meta["length_ms"] = int(m.group(1)) // 1000 if m else None
     meta["contentType"] = str_prop("xesam:contentType")

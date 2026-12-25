@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.45.3
+    * Version 1.45.4
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.3"
+    readonly property string appVersion: "1.45.4"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -497,7 +497,7 @@ PlasmoidItem {
                // zusaetzlich URL + Content-Type je Player fuer die Audio-Erkennung (nur eindeutiges Audio)
                "gdbus call --session --dest \"$n\" --object-path /org/mpris/MediaPlayer2 " +
                "--method org.freedesktop.DBus.Properties.Get org.mpris.MediaPlayer2.Player Metadata 2>/dev/null | " +
-               "grep -oE \"'xesam:(url|contentType)': *<'[^']*'\"; done";
+               "grep -oE \"'xesam:(url|contentType)': *<.[^>]*>\"; done";
     }
 
     function lyricsMetaCmd(dest) {

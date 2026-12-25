@@ -34,7 +34,10 @@ function parseLrc(text) {
 
 // ---------------------------------------------------------------- MPRIS-Parsing (gdbus-Ausgaben)
 function unquote(s) {
-    return s.replace(/\\'/g, "'").replace(/\\\\/g, "\\");
+    // GVariant-Escapes aufloesen (\' \" \\ \n \r \t)
+    return s.replace(/\\(.)/g, function (m, c) {
+        return c === "n" ? "\n" : c === "r" ? "\r" : c === "t" ? "\t" : c;
+    });
 }
 
 // Ausgabe des Namen+Status-Kommandos:
@@ -51,13 +54,14 @@ function parseNamesStatuses(out) {
             cur = { name: line.substring(3).trim(), status: "", url: "", contentType: "" };
             res.push(cur);
         } else if (cur) {
-            // Status nur aus der PlaybackStatus-Zeile ('Playing',) – nicht aus Metadaten-Zeilen
-            var m = /^\s*\('(\w+)'/.exec(line);
+            // Status nur aus der PlaybackStatus-Zeile ((<'Playing'>,) bzw. ('Playing',)) – nicht aus Metadaten-Zeilen
+            var m = /^\s*\(<?'(\w+)'/.exec(line);
             if (m) cur.status = m[1];
-            var u = /'xesam:url':\s*<'((?:[^'\\]|\\.)*)'>?/.exec(line);
-            if (u) cur.url = unquote(u[1]);
-            var c = /'xesam:contentType':\s*<'((?:[^'\\]|\\.)*)'>?/.exec(line);
-            if (c) cur.contentType = unquote(c[1]);
+            // GVariant-Textformat: Werte mit Apostroph stehen in doppelten Anfuehrungszeichen
+            var u = /'xesam:url':\s*<(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")>?/.exec(line);
+            if (u) cur.url = unquote(u[1] !== undefined ? u[1] : u[2]);
+            var c = /'xesam:contentType':\s*<(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")>?/.exec(line);
+            if (c) cur.contentType = unquote(c[1] !== undefined ? c[1] : c[2]);
         }
     }
     return res;
@@ -67,16 +71,18 @@ function parseNamesStatuses(out) {
 function parseMetadata(out) {
     out = String(out);
     function strProp(key) {
-        var re = new RegExp("'" + key + "':\\s*<'((?:[^'\\\\]|\\\\.)*)'>");
+        // GVariant-Textformat: Werte mit Apostroph stehen in doppelten Anfuehrungszeichen
+        var re = new RegExp("'" + key + "':\\s*<(?:'((?:[^'\\\\]|\\\\.)*)'|\"((?:[^\"\\\\]|\\\\.)*)\")>");
         var m = re.exec(out);
-        return m ? unquote(m[1]) : "";
+        if (!m) return "";
+        return unquote(m[1] !== undefined ? m[1] : m[2]);
     }
     var meta = { title: strProp("xesam:title"), album: strProp("xesam:album"), url: strProp("xesam:url"),
                  artist: "", length_ms: null, contentType: strProp("xesam:contentType") };
     var m = /'xesam:artist':\s*<\[((?:[^\]]*))\]/.exec(out);
     if (m) {
-        var artists = [], re = /'((?:[^'\\]|\\.)*)'/g, a;
-        while ((a = re.exec(m[1])) !== null) artists.push(unquote(a[1]));
+        var artists = [], re = /'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g, a;
+        while ((a = re.exec(m[1])) !== null) artists.push(unquote(a[1] !== undefined ? a[1] : a[2]));
         meta.artist = artists.join(", ");
     }
     m = /'mpris:length':\s*<(?:int64|uint64)?\s*(\d+)>/.exec(out);

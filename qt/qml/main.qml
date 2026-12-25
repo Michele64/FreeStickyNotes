@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.45.0
+  * Version 1.45.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -642,6 +642,8 @@ Item {
         listPayloadFolderKey = folderKey;
         for (var i = 0; i < listFilesModel.count; ++i) {
             var o = listFilesModel.get(i);
+            if (isLocalListKey(o.folderKey))
+                continue;                           // Tabs des lokalen Kanals gehören nicht in den Nextcloud-Payload
             // Kein Raw-String-Filter: Der Backend-State schluesselt kanonisch über dav.base und
             // erkennt echten Ordnerwechsel per reset. So führen /ShoppingLists/ oder eine
             // URL mit abschliessendem Slash nicht zu einem leeren, löschenden Payload.

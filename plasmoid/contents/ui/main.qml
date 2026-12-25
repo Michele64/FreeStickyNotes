@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
- * Version 1.45.0
+  * Version 1.45.1
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.0"
+    readonly property string appVersion: "1.45.1"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -1092,6 +1092,8 @@ PlasmoidItem {
         listPayloadFolderKey = folderKey;
         for (var i = 0; i < listFilesModel.count; ++i) {
             var o = listFilesModel.get(i);
+            if (isLocalListKey(o.folderKey))
+                continue;                           // Tabs des lokalen Kanals gehören nicht in den Nextcloud-Payload
             // Kein Raw-String-Filter: Der Backend-State schluesselt kanonisch über dav.base und
             // erkennt echten Ordnerwechsel per reset. So führen /ShoppingLists/ oder eine
             // URL mit abschliessendem Slash nicht zu einem leeren, löschenden Payload.

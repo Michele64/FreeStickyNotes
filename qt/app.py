@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.44.1
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.45.0
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import nc_sync
 import list_sync
+import local_lists
 import lyrics
 from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
@@ -18,7 +19,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.44.1"
+APP_VERSION = "1.45.0"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -752,13 +753,15 @@ class Backend(QObject):
 
     @Slot(str)
     def run(self, cmd):
-        if "# FSN-SYNC" in cmd or "# FSN-LIST-SYNC" in cmd or "# FSN-LIST-PROBE" in cmd:   # direkt in Python, auf allen Systemen ohne Shell
+        if "# FSN-SYNC" in cmd or "# FSN-LIST-SYNC" in cmd or "# FSN-LIST-PROBE" in cmd or "# FSN-LOCAL-" in cmd:   # direkt in Python, auf allen Systemen ohne Shell
             m = re.search(r"printf %s '([^']*)'", cmd)
 
             def work(b64=m.group(1) if m else ""):
                 try:
                     payload = json.loads(base64.b64decode(b64).decode("utf-8"))
-                    if "# FSN-LIST-" in cmd:
+                    if "# FSN-LOCAL-" in cmd:
+                        res = local_lists.handle(payload, DATA)
+                    elif "# FSN-LIST-" in cmd:
                         res = list_sync.sync(payload, DATA)
                     else:
                         res = nc_sync.sync(payload, DATA, DATA / "images")

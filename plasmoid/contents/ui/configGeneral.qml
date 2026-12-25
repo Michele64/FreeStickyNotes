@@ -64,6 +64,38 @@ KCM.SimpleKCM {
         return out.join("");
     }
 
+    // Gegenstück zu utf8Base64 (Grund siehe dort): Base64 -> UTF-8 von Hand, auf allen Qt-Versionen identisch.
+    function utf8FromBase64(b64) {
+        var T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        var s = String(b64).replace(/\s/g, "");
+        var bytes = [];
+        for (var i = 0; i < s.length; i += 4) {
+            var c0 = T.indexOf(s[i]), c1 = T.indexOf(s[i + 1]);
+            if (c0 < 0 || c1 < 0) break;
+            var c2 = (i + 2 < s.length && s[i + 2] !== "=") ? T.indexOf(s[i + 2]) : 0;
+            var c3 = (i + 3 < s.length && s[i + 3] !== "=") ? T.indexOf(s[i + 3]) : 0;
+            if (c2 < 0 || c3 < 0) break;
+            var n = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+            bytes.push((n >> 16) & 255);
+            if (i + 2 < s.length && s[i + 2] !== "=") bytes.push((n >> 8) & 255);
+            if (i + 3 < s.length && s[i + 3] !== "=") bytes.push(n & 255);
+        }
+        var out = "", j = 0;
+        while (j < bytes.length) {
+            var b = bytes[j];
+            if (b < 0x80) { out += String.fromCharCode(b); j += 1; }
+            else if (b < 0xE0) { out += String.fromCharCode(((b & 31) << 6) | (bytes[j + 1] & 63)); j += 2; }
+            else if (b < 0xF0) { out += String.fromCharCode(((b & 15) << 12) | ((bytes[j + 1] & 63) << 6) | (bytes[j + 2] & 63)); j += 3; }
+            else {
+                var cp = ((b & 7) << 18) | ((bytes[j + 1] & 63) << 12) | ((bytes[j + 2] & 63) << 6) | (bytes[j + 3] & 63);
+                cp -= 0x10000;
+                out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023));
+                j += 4;
+            }
+        }
+        return out;
+    }
+
     readonly property string imgDirUrl: StandardPaths.writableLocation(StandardPaths.HomeLocation).toString() + "/.local/share/freenotes/images/"
 
     function formatNotes(arr, path) {
@@ -92,11 +124,15 @@ KCM.SimpleKCM {
     function finishExport(out) {
         var arr = [];
         try {
-            var raw = Qt.atob(out);
+            var raw = utf8FromBase64(out);
             try {
-                arr = JSON.parse(decodeURIComponent(escape(raw)));   // Sicherungsdatei des Widgets (intern doppelt kodiert)
+                arr = JSON.parse(raw);                                 // aktuelles Format: notes.json = JSON-Text
             } catch (e1) {
-                arr = JSON.parse(raw);                                // normal kodierte Datei (z. B. nach manueller Wiederherstellung)
+                try {
+                    arr = JSON.parse(utf8FromBase64(raw));             // Altformat: doppelt Base64-kodiert
+                } catch (e2) {
+                    arr = JSON.parse(decodeURIComponent(escape(raw))); // sehr altes Format
+                }
             }
             for (var i = 0; i < arr.length; ++i)
                 arr[i].text = MD.demojibake(arr[i].text || "");

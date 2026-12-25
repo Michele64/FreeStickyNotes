@@ -677,3 +677,32 @@ msgstr "Faire défiler les onglets vers la gauche"
 
 msgid "Scroll tabs right"
 msgstr "Faire défiler les onglets vers la droite"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Synchroniser les fichiers de liste avec un dossier local (bidirectionnel)"
+
+msgid "Local list folder:"
+msgstr "Dossier de liste local :"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Chaque fichier .txt, .md ou .lst directement dans ce dossier local existant devient un onglet dans une fenêtre de note adhésive pour le dossier. L'édition fonctionne dans les deux sens : les modifications sont écrites directement dans les fichiers et les modifications externes sont fusionnées. Utilisez le menu des onglets pour créer, renommer ou fermer des fichiers. Les sous-dossiers, images et autres formats de fichiers sont ignorés. Ce canal fonctionne sans Nextcloud et en parallèle de celui-ci."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Dernière synchronisation de liste locale : %1 – %2 envoyés, %3 reçus, %4 supprimés, %5 conflits"
+
+msgid "Please choose a local folder."
+msgstr "Veuillez choisir un dossier local."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Dossier de liste local introuvable. Créez-le d'abord ou choisissez un autre chemin."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "Le fichier a été modifié en externe – il sera fusionné lors de la prochaine synchronisation : %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "Un fichier portant ce nom existe déjà : %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Échec de la synchronisation de liste locale : %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "La fermeture de cet onglet supprime également le fichier « %1 » dans le dossier local."

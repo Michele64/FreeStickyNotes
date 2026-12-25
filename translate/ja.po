@@ -675,3 +675,32 @@ msgstr "タブを左にスクロール"
 
 msgid "Scroll tabs right"
 msgstr "タブを右にスクロール"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "リストファイルをローカルフォルダーと同期（双方向）"
+
+msgid "Local list folder:"
+msgstr "ローカルリストフォルダー:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "この既存のローカルフォルダーに直接ある .txt、.md、.lst ファイルはそれぞれ、フォルダー用の付箋ウィンドウのタブになります。編集は双方向で機能します。変更は直接ファイルに書き込まれ、外部の変更はマージされます。タブメニューでファイルの作成、名前変更、閉じるができます。サブフォルダー、画像、その他のファイル形式は無視されます。このチャネルは Nextcloud なしで、かつ Nextcloud と並行して動作します。"
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "最後のローカルリスト同期: %1 – 送信 %2、受信 %3、削除 %4、競合 %5"
+
+msgid "Please choose a local folder."
+msgstr "ローカルフォルダーを選択してください。"
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "ローカルリストフォルダーが見つかりません。先に作成するか、別のパスを選択してください。"
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "ファイルが外部で変更されました – 次回の同期でマージされます: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "この名前のファイルはすでに存在します: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "ローカルリスト同期に失敗しました: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "このタブを閉じると、ローカルフォルダー内のファイル「%1」も削除されます。"

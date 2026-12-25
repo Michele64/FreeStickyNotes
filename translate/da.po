@@ -677,3 +677,32 @@ msgstr "Rul faner til venstre"
 
 msgid "Scroll tabs right"
 msgstr "Rul faner til højre"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Synkroniser listefiler med en lokal mappe (tovejs)"
+
+msgid "Local list folder:"
+msgstr "Lokal listmappe:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Hver .txt-, .md- eller .lst-fil direkte i denne eksisterende lokale mappe bliver et faneblad i et sticky note-vindue for mappen. Redigering fungerer begge veje: ændringer skrives direkte til filerne, og eksterne ændringer flettes sammen. Brug fanebladmenuen til at oprette, omdøbe eller lukke filer. Undermapper, billeder og andre filformater ignoreres. Denne kanal fungerer uden Nextcloud og parallelt med den."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Sidste lokale listesynkronisering: %1 – %2 sendt, %3 modtaget, %4 fjernet, %5 konflikter"
+
+msgid "Please choose a local folder."
+msgstr "Vælg venligst en lokal mappe."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Lokal listmappe blev ikke fundet. Opret den først, eller vælg en anden sti."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "Filen blev ændret eksternt – den flettes ved næste synkronisering: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "En fil med dette navn findes allerede: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Lokal listesynkronisering mislykkedes: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "Lukning af dette faneblad sletter også filen „%1“ i den lokale mappe."

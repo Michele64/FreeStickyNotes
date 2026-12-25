@@ -677,3 +677,32 @@ msgstr "Tabs nach links scrollen"
 
 msgid "Scroll tabs right"
 msgstr "Tabs nach rechts scrollen"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Listen-Dateien mit einem lokalen Ordner abgleichen (bidirektional)"
+
+msgid "Local list folder:"
+msgstr "Lokaler Listen-Ordner:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Jede .txt-, .md- oder .lst-Datei direkt in diesem vorhandenen lokalen Ordner wird ein Tab in einem Haftnotizfenster für den Ordner. Die Bearbeitung funktioniert in beide Richtungen: Änderungen werden direkt in die Dateien geschrieben, externe Änderungen werden zusammengeführt. Über das Tab-Menü lassen sich Dateien anlegen, umbenennen oder schließen. Unterordner, Bilder und andere Dateiformate werden ignoriert. Dieser Kanal funktioniert ohne Nextcloud und parallel dazu."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Letzter lokaler Listen-Abgleich: %1 – %2 gesendet, %3 empfangen, %4 entfernt, %5 Konflikte"
+
+msgid "Please choose a local folder."
+msgstr "Bitte einen lokalen Ordner auswählen."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Lokaler Listen-Ordner nicht gefunden. Bitte zuerst anlegen oder einen anderen Pfad wählen."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "Datei wurde extern geändert – wird beim nächsten Abgleich zusammengeführt: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "Eine Datei mit diesem Namen existiert bereits: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Lokaler Listen-Abgleich fehlgeschlagen: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "Beim Schließen dieses Tabs wird auch die Datei „%1“ im lokalen Ordner gelöscht."

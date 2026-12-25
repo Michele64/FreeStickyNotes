@@ -677,3 +677,32 @@ msgstr "Rolar abas para a esquerda"
 
 msgid "Scroll tabs right"
 msgstr "Rolar abas para a direita"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Sincronizar arquivos de lista com uma pasta local (bidirecional)"
+
+msgid "Local list folder:"
+msgstr "Pasta de lista local:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Cada arquivo .txt, .md ou .lst diretamente nesta pasta local existente se torna uma aba em uma janela de nota adesiva para a pasta. A edição funciona nos dois sentidos: as alterações são gravadas diretamente nos arquivos e as alterações externas são mescladas. Use o menu de abas para criar, renomear ou fechar arquivos. Subpastas, imagens e outros formatos de arquivo são ignorados. Este canal funciona sem Nextcloud e em paralelo a ele."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Última sincronização de lista local: %1 – %2 enviados, %3 recebidos, %4 removidos, %5 conflitos"
+
+msgid "Please choose a local folder."
+msgstr "Escolha uma pasta local."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Pasta de lista local não encontrada. Crie-a primeiro ou escolha outro caminho."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "O arquivo foi alterado externamente – será mesclado na próxima sincronização: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "Já existe um arquivo com este nome: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Falha na sincronização de lista local: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "Ao fechar esta aba, o arquivo \"%1\" na pasta local também será excluído."

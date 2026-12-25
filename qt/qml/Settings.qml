@@ -100,6 +100,31 @@ QQC2.ApplicationWindow {
         }
     }
 
+    function localStatusText(st) {
+        var p = String(st || "").split("|");
+        if (p[0] === "")
+            return "";
+        var when = p[2] ? new Date(Number(p[2]) * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            var txt = T.i18n("Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            if (p[1].indexOf(";") >= 0)
+                txt += "\n" + T.i18n("List warnings: %1", p[1].substring(p[1].indexOf(";") + 1));
+            return txt;
+        }
+        case "running": return T.i18n("Syncing …");
+        case "config": return T.i18n("Please choose a local folder.");
+        case "noscript": return T.i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return T.i18n("Sync took too long.");
+        case "folder_missing": return T.i18n("Local list folder not found. Create it first or choose another path.");
+        case "incomplete": return T.i18n("Notes are still loading; no list deletions were made.");
+        case "conflict": return T.i18n("File was changed externally – it is merged on the next sync: %1", p[1] || "");
+        case "exists": return T.i18n("A file with this name already exists: %1", p[1] || "");
+        default: return T.i18n("Local list sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
+
     function showAbout() { tabs.currentIndex = 2; }
     function showSync() { tabs.currentIndex = 1; }
 
@@ -326,6 +351,40 @@ QQC2.ApplicationWindow {
                 opacity: 0.8
                 visible: text !== ""
                 text: win.listStatusText(cfg.syncListsStatus)
+            }
+
+            Item { Layout.columnSpan: 2; height: 8 }
+            QQC2.CheckBox {
+                Layout.columnSpan: 2
+                text: T.i18n("Sync list files with a local folder (bidirectional)")
+                checked: cfg.localListsEnabled
+                onToggled: win.setv("localListsEnabled", checked)
+            }
+            QQC2.Label { text: T.i18n("Local list folder:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.localListsEnabled }
+            QQC2.TextField {
+                Layout.fillWidth: true
+                enabled: cfg.localListsEnabled
+                placeholderText: "~/Listen"
+                text: cfg.localListsFolder
+                onEditingFinished: win.setv("localListsFolder", text.trim())
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
+                }
+            }
+            Item { width: 1; height: 1 }
+            RowLayout {
+                enabled: cfg.localListsEnabled
+                QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
+            }
+            Item { Layout.columnSpan: 2; height: 1; visible: win.localStatusText(cfg.localListsStatus) !== "" }
+            QQC2.Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.8
+                visible: text !== ""
+                text: win.localStatusText(cfg.localListsStatus)
             }
 
             Item { Layout.columnSpan: 2; height: 8 }

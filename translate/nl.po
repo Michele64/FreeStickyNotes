@@ -677,3 +677,32 @@ msgstr "Tabs naar links scrollen"
 
 msgid "Scroll tabs right"
 msgstr "Tabs naar rechts scrollen"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Lijstbestanden synchroniseren met een lokale map (tweerichtingsverkehr)"
+
+msgid "Local list folder:"
+msgstr "Lokale lijstmap:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Elk .txt-, .md- of .lst-bestand direct in deze bestaande lokale map wordt een tabblad in één plaknotitievenster voor de map. Bewerken werkt in beide richtingen: wijzigingen worden direct naar de bestanden geschreven en externe wijzigingen worden samengevoegd. Gebruik het tabbladmenu om bestanden aan te maken, te hernoemen of te sluiten. Submappen, afbeeldingen en andere bestandsformaten worden genegeerd. Dit kanaal werkt zonder Nextcloud en parallel daran."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Laatste lokale lijstsynchronisatie: %1 – %2 verzonden, %3 ontvangen, %4 verwijderd, %5 conflicten"
+
+msgid "Please choose a local folder."
+msgstr "Kies een lokale map."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Lokale lijstmap niet gevonden. Maak deze eerst aan of kies een ander pad."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "Bestand is extern gewijzigd – wordt bij de volgende synchronisatie samengevoegd: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "Er bestaat al een bestand met deze naam: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Lokale lijstsynchronisatie mislukt: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "Als u dit tabblad sluit, wordt ook het bestand „%1“ in de lokale map verwijderd."

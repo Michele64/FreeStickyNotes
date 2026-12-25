@@ -2530,9 +2530,13 @@ Window {
                     a.push({ text: dlg.controller.syncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: dlg.syncFlag && !dlg.controller.syncBusy,
                              run: function () { dlg.controller.syncNow(true); } });
                 }
-                if (dlg.listNote && dlg.controller.listSyncOn)
+                if (dlg.listNote && dlg.controller.listSyncOn && String(dlg.listFolderKey).indexOf("local|") !== 0)
                     a.push({ text: dlg.controller.listSyncBusy ? T.i18n("Syncing …") : T.i18n("Sync now"), enabled: !dlg.controller.listSyncBusy,
                              run: function () { dlg.controller.listSyncNow(true); } });
+                if (dlg.listNote && dlg.controller.localListSyncOn && String(dlg.listFolderKey).indexOf("local|") === 0)
+                    a.push({ text: (dlg.controller.localScanBusy || dlg.controller.localBusy) ? T.i18n("Syncing …") : T.i18n("Sync now"),
+                             enabled: !dlg.controller.localScanBusy && !dlg.controller.localBusy,
+                             run: function () { dlg.controller.localSyncNow(true); } });
                 if ((dlg.controller.syncOn && !dlg.listNote) || (dlg.listNote && dlg.controller.listSyncOn))
                     a.push({ sep: true });
                 a.push({ text: dlg.listNote ? T.i18n("Clear tab") : T.i18n("Clear note"),
@@ -2550,7 +2554,9 @@ Window {
                         : (dlg.listNote ? T.i18n("Close tab") : T.i18n("Delete note")),
                     danger: true,
                     enabled: !dlg.listNote || dlg.tabById(dlg.menuFileId) !== null,
-                    tip: dlg.listNote ? T.i18n("Closing this tab also deletes the file “%1” on Nextcloud.", dlg.menuFilePath)
+                    tip: dlg.listNote ? (String(dlg.listFolderKey).indexOf("local|") === 0
+                                         ? T.i18n("Closing this tab also deletes the file “%1” in the local folder.", dlg.menuFilePath)
+                                         : T.i18n("Closing this tab also deletes the file “%1” on Nextcloud.", dlg.menuFilePath))
                         : (dlg.syncFlag && dlg.controller.syncOn ? T.i18n("This note is synced: deleting it removes it on ALL devices and in the Notes app.") : ""),
                     keepOpen: !dlg.confirmDelete,
                     run: function () {

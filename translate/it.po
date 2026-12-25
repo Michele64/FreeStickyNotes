@@ -677,3 +677,32 @@ msgstr "Scorri le schede a sinistra"
 
 msgid "Scroll tabs right"
 msgstr "Scorri le schede a destra"
+msgid "Sync list files with a local folder (bidirectional)"
+msgstr "Sincronizza i file di elenco con una cartella locale (bidirezionale)"
+
+msgid "Local list folder:"
+msgstr "Cartella elenco locale:"
+
+msgid "Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it."
+msgstr "Ogni file .txt, .md o .lst direttamente in questa cartella locale esistente diventa una scheda in una finestra di nota adesiva per la cartella. La modifica funziona in entrambe le direzioni: le modifiche vengono scritte direttamente nei file e le modifiche esterne vengono unite. Usa il menu delle schede per creare, rinominare o chiudere i file. Sottocartelle, immagini e altri formati di file vengono ignorati. Questo canale funziona senza Nextcloud e in parallelo ad esso."
+
+msgid "Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts"
+msgstr "Ultima sincronizzazione elenco locale: %1 – %2 inviati, %3 ricevuti, %4 rimossi, %5 conflitti"
+
+msgid "Please choose a local folder."
+msgstr "Scegli una cartella locale."
+
+msgid "Local list folder not found. Create it first or choose another path."
+msgstr "Cartella elenco locale non trovata. Creala prima o scegli un altro percorso."
+
+msgid "File was changed externally – it is merged on the next sync: %1"
+msgstr "Il file è stato modificato esternamente – verrà unito alla prossima sincronizzazione: %1"
+
+msgid "A file with this name already exists: %1"
+msgstr "Esiste già un file con questo nome: %1"
+
+msgid "Local list sync failed: %1"
+msgstr "Sincronizzazione elenco locale non riuscita: %1"
+
+msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr "Chiudendo questa scheda viene eliminato anche il file «%1» nella cartella locale."

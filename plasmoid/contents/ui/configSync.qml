@@ -15,12 +15,15 @@ KCM.SimpleKCM {
     property alias cfg_syncFolder: syncFolderField.text
     property alias cfg_syncListsEnabled: listsBox.checked
     property alias cfg_syncListsFolder: listsFolderField.text
+    property alias cfg_localListsEnabled: localListsBox.checked
+    property alias cfg_localListsFolder: localListsFolderField.text
     property alias cfg_syncNotesApp: notesAppBox.checked
     property alias cfg_syncNotesFolder: notesFolderField.text
     property alias cfg_syncInterval: syncIntervalSpin.value
     property int cfg_syncRequest: 0
     property string cfg_syncStatus: ""
     property string cfg_syncListsStatus: ""
+    property string cfg_localListsStatus: ""
 
     // Letzter Stand des Abgleichs ("code|detail|zeit"), wie beim Öffnen des Dialogs gespeichert
     function syncStatusText() {
@@ -74,6 +77,31 @@ KCM.SimpleKCM {
         case "incomplete": return i18n("Notes are still loading; no list deletions were made.");
         case "retry": return i18n("List sync will be retried: %1", p[1] || "");
         default: return i18n("List sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
+        }
+    }
+
+    function localStatusText() {
+        var p = String(cfg_localListsStatus).split("|");
+        if (p[0] === "" || p[0] === undefined)
+            return "";
+        var when = p[2] ? Qt.formatDateTime(new Date(Number(p[2]) * 1000), Qt.DefaultLocaleShortDate) : "";
+        switch (p[0]) {
+        case "ok": {
+            var n = (p[1] || "0,0,0,0").split(",");
+            var txt = i18n("Last local list sync: %1 – %2 sent, %3 received, %4 removed, %5 conflicts", when, n[0], n[1], n[2], n[3]);
+            if (p[1].indexOf(";") >= 0)
+                txt += "\n" + i18n("List warnings: %1", p[1].substring(p[1].indexOf(";") + 1));
+            return txt;
+        }
+        case "running": return i18n("Syncing …");
+        case "config": return i18n("Please choose a local folder.");
+        case "noscript": return i18n("Sync script did not answer (python3 installed?).");
+        case "timeout": return i18n("Sync took too long.");
+        case "folder_missing": return i18n("Local list folder not found. Create it first or choose another path.");
+        case "incomplete": return i18n("Notes are still loading; no list deletions were made.");
+        case "conflict": return i18n("File was changed externally – it is merged on the next sync: %1", p[1] || "");
+        case "exists": return i18n("A file with this name already exists: %1", p[1] || "");
+        default: return i18n("Local list sync failed: %1", (p[0] + " " + (p[1] || "")).trim());
         }
     }
 
@@ -213,6 +241,46 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             text: page.listStatusText()
+            opacity: 0.8
+        }
+
+        Item { height: Kirigami.Units.smallSpacing * 2 }
+
+        QQC2.CheckBox {
+            id: localListsBox
+            text: i18n("Sync list files with a local folder (bidirectional)")
+        }
+
+        QQC2.TextField {
+            id: localListsFolderField
+            Kirigami.FormData.label: i18n("Local list folder:")
+            enabled: localListsBox.checked
+            placeholderText: "~/Listen"
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+            QQC2.ToolTip {
+                visible: parent.hovered; delay: 400; timeout: 30000
+                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
+            }
+        }
+
+        RowLayout {
+            enabled: localListsBox.checked
+            QQC2.Button {
+                text: i18n("Sync now")
+                icon.name: "view-refresh"
+                onClicked: page.cfg_syncRequest = page.cfg_syncRequest + 1
+            }
+            QQC2.Label {
+                text: page.cfg_syncRequest > 0 && page.localStatusText() === "" ? i18n("Click Apply to start.") : ""
+                opacity: 0.7
+            }
+        }
+
+        QQC2.Label {
+            visible: text !== ""
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            text: page.localStatusText()
             opacity: 0.8
         }
     }

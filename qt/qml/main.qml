@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
- * Version 1.44.1
+ * Version 1.45.0
  */
 import QtQuick
 import QtQuick.Shapes
@@ -117,6 +117,12 @@ Item {
                 root.applyListProbe(out);
             else if (source.indexOf("FSN-LIST-SYNC") !== -1)
                 root.applyListSync(out);
+            else if (source.indexOf("FSN-LOCAL-SCAN") !== -1)
+                root.applyLocalScan(out);
+            else if (source.indexOf("FSN-LOCAL-WRITE") !== -1)
+                root.applyLocalWrite(out);
+            else if (source.indexOf("FSN-LOCAL-ACTION") !== -1)
+                root.applyLocalAction(out);
             else if (source.indexOf("FSN-SYNC-PROBE") !== -1)
                 root.applyProbe(out);
             else if (source.indexOf("FSN-SYNC") !== -1)
@@ -160,10 +166,23 @@ Item {
     property var listRename: null                    // einmaliger, ausdrücklicher MOVE-Auftrag
     signal externalNote(string id, string html, string plain)
 
-    onSyncReqChanged: if (syncReq > 0) { syncNow(true); listSyncNow(true); }
+    // ---- Lokaler Listen-Ordner (paralleler Kanal ohne Nextcloud, Backend: scripts/local_lists.py) ----
+    readonly property bool localListSyncOn: cfg.localListsEnabled
+        && String(cfg.localListsFolder || "").trim() !== ""
+    property bool localBusy: false                  // ein Kommando (write/action) läuft
+    property bool localScanBusy: false              // ein Scan läuft
+    property var localDirty: ({})                   // noteId -> true: Tab hat ungespeicherte Änderungen
+    property string localPayloadFolderKey: ""       // Ordnerstand des laufenden Scans
+    property var localPendingAction: null           // { cmd, folderKey, ... } des laufenden create/rename/delete
+
+    onSyncReqChanged: if (syncReq > 0) { syncNow(true); listSyncNow(true); localSyncNow(true); }
     onListSyncOnChanged: if (listSyncOn && loaded && !backupRestorePending && !restoreFailed) {
         ensureListContainer(currentListFolderKey());
         saveTimer.restart();
+    }
+    onLocalListSyncOnChanged: if (localListSyncOn && loaded && !backupRestorePending && !restoreFailed) {
+        ensureListContainer(currentLocalListFolderKey());
+        localSyncNow(false);
     }
 
     function setSyncStatus(code, detail) {
@@ -226,6 +245,24 @@ Item {
             encoded.push(listQuote(parts[i], false));
         return base + "/" + encoded.join("/") + "|" + user + "|list-v2";
     }
+    function isListSrc(src) {
+        return src === "nc-list-folder" || src === "local-list-folder";
+    }
+    function isLocalListKey(key) {
+        return String(key || "").indexOf("local|") === 0;
+    }
+    function currentLocalListFolderKey() {
+        // Bewusst einfach: der Backend-State normalisiert den Pfad selbst; der Schlüssel muss
+        // nur stabil und vom Nextcloud-Schlüssel unterscheidbar sein.
+        var p = String(cfg.localListsFolder || "").trim().replace(/\/+$/, "");
+        return "local|" + p;
+    }
+    function localFolderCfg() {
+        return { folder: String(cfg.localListsFolder || "").trim() };
+    }
+    function setLocalStatus(code, detail) {
+        cfg.localListsStatus = code + "|" + String(detail || "").replace(/\|/g, "/") + "|" + Math.floor(Date.now() / 1000);
+    }
     function indexOfListFile(id, folderKey) {
         for (var i = 0; i < listFilesModel.count; ++i) {
             var o = listFilesModel.get(i);
@@ -239,7 +276,7 @@ Item {
         for (var i = 0; i < listFilesModel.count; ++i) {
             var o = listFilesModel.get(i);
             if (o.folderKey === folderKey)
-                tabs.push({ id: o.noteId, path: o.path, text: o.text });
+                tabs.push({ id: o.noteId, path: o.path, text: o.text, baseHash: o.baseHash || "" });
         }
         return JSON.stringify(tabs);
     }
@@ -247,7 +284,7 @@ Item {
         listFilesModel.clear();
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
-            if (o.src !== "nc-list-folder")
+            if (!isListSrc(o.src))
                 continue;
             var tabs = [];
             try { tabs = JSON.parse(o.listTabs || "[]"); } catch (e) { tabs = []; }
@@ -258,7 +295,8 @@ Item {
                 if (!t || !t.id || !t.path)
                     continue;
                 listFilesModel.append({ noteId: String(t.id), path: String(t.path),
-                                        text: String(t.text || ""), folderKey: o.listFolderKey });
+                                        text: String(t.text || ""), baseHash: String(t.baseHash || ""),
+                                        folderKey: o.listFolderKey });
             }
         }
     }
@@ -266,36 +304,49 @@ Item {
         var json = listTabsJson(folderKey);
         for (var i = 0; i < notesModel.count; ++i) {
             var o = notesModel.get(i);
-            if (o.src === "nc-list-folder" && o.listFolderKey === folderKey && o.listTabs !== json)
+            if (isListSrc(o.src) && o.listFolderKey === folderKey && o.listTabs !== json)
                 notesModel.setProperty(i, "listTabs", json);
         }
     }
     function ensureListContainer(folderKey) {
         var key = folderKey || currentListFolderKey();
         for (var i = 0; i < notesModel.count; ++i)
-            if (notesModel.get(i).src === "nc-list-folder" && notesModel.get(i).listFolderKey === key)
+            if (isListSrc(notesModel.get(i).src) && notesModel.get(i).listFolderKey === key)
                 return i;
+        var local = isLocalListKey(key);
         var n = notesModel.count, pos = 200 + (n % 8) * 32;
         notesModel.append({
             noteId: newId(), text: "", html: "", noteColor: noteColors[0],
             nx: pos, ny: pos, nw: cfg.defaultWidth, nh: cfg.defaultHeight,
             fontSize: 15, pinned: false, alwaysTop: false, sync: false, notesFlag: false,
-            src: "nc-list-folder", listFolderKey: key,
-            listPath: cfg.syncListsFolder || "ShoppingLists", listTabs: "[]"
+            src: local ? "local-list-folder" : "nc-list-folder", listFolderKey: key,
+            listPath: local ? String(cfg.localListsFolder || "").trim()
+                            : (cfg.syncListsFolder || "ShoppingLists"), listTabs: "[]"
         });
         return notesModel.count - 1;
     }
     function syncListContainers() {
         if (backupRestorePending || restoreFailed)
             return false;                            // Restore nicht durch einen leeren Container „erledigt“ melden
-        var changed = false, keys = {};
-        for (var i = 0; i < listFilesModel.count; ++i)
-            keys[listFilesModel.get(i).folderKey] = true;
+        var changed = false, keys = {}, localKey = currentLocalListFolderKey();
+        for (var i = listFilesModel.count - 1; i >= 0; --i) {
+            var fk = listFilesModel.get(i).folderKey;
+            if (localListSyncOn && isLocalListKey(fk) && fk !== localKey) {
+                // Lokaler Ordner gewechselt: Tabs des alten Ordners verwerfen (Dateien auf Disk bleiben unangetastet)
+                delete localDirty[listFilesModel.get(i).noteId];
+                listFilesModel.remove(i);
+                changed = true;
+            } else {
+                keys[fk] = true;
+            }
+        }
         if (listSyncOn)
             keys[currentListFolderKey()] = true;       // auch ein leerer Ordner braucht ein Fenster für den ersten Tab
+        if (localListSyncOn)
+            keys[localKey] = true;
         for (var r = notesModel.count - 1; r >= 0; --r) {
             var old = notesModel.get(r);
-            if (old.src === "nc-list-folder" && !keys[old.listFolderKey]) {
+            if (isListSrc(old.src) && !keys[old.listFolderKey]) {
                 notesModel.remove(r);
                 changed = true;
             }
@@ -308,7 +359,7 @@ Item {
             var json = listTabsJson(key);
             for (var k = 0; k < notesModel.count; ++k) {
                 var o = notesModel.get(k);
-                if (o.src === "nc-list-folder" && o.listFolderKey === key && o.listTabs !== json) {
+                if (isListSrc(o.src) && o.listFolderKey === key && o.listTabs !== json) {
                     notesModel.setProperty(k, "listTabs", json);
                     changed = true;
                 }
@@ -466,7 +517,7 @@ Item {
         probeWatchdog.stop();
         probeBusy = false;
         var res = null;
-        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
         if (res && res.ok && res.changed && !syncBusy)
             syncNow(false);
     }
@@ -475,7 +526,7 @@ Item {
         syncWatchdog.stop();
         syncBusy = false;
         var res = null;
-        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }      // Antwort ist reines ASCII (\uXXXX)
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }      // Antwort ist reines ASCII (\uXXXX)
         if (!res) {
             setSyncStatus("noscript", "");
             return;
@@ -627,7 +678,7 @@ Item {
         listProbeWatchdog.stop();
         listProbeBusy = false;
         var res = null;
-        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
         if (res && !res.ok)
             setListStatus(res.error || "error", res.detail || "");
         else if (res && res.changed && !listSyncBusy)
@@ -637,7 +688,7 @@ Item {
     function appendListFile(a, folderKey) {
         if (indexOfListFile(a.id) >= 0)
             return false;
-        listFilesModel.append({ noteId: a.id, path: a.path, text: a.text,
+        listFilesModel.append({ noteId: a.id, path: a.path, text: a.text, baseHash: a.baseHash || "",
                                 folderKey: folderKey || currentListFolderKey() });
         return true;
     }
@@ -648,11 +699,17 @@ Item {
                 && /\.(txt|md|lst)$/i.test(n) && !/[\u0000-\u001f]/.test(n);
     }
     function listActionReady(folderKey) {
+        if (isLocalListKey(folderKey))
+            return localListSyncOn && loaded && listSnapshotComplete && !backupRestorePending && !restoreFailed
+                    && !localBusy && !localScanBusy && !localPendingAction
+                    && folderKey === currentLocalListFolderKey();
         return listSyncOn && loaded && listSnapshotComplete && !backupRestorePending && !restoreFailed
                 && !listSyncBusy && !applyingListSync && !listCreate && !listRename
                 && folderKey === currentListFolderKey();
     }
     function createListTab(folderKey, name) {
+        if (isLocalListKey(folderKey))
+            return localCreateTab(folderKey, name);
         if (!listActionReady(folderKey) || !validListTabName(name))
             return false;                            // bei Busy/Restore/Ordnerwechsel bewusst nicht deferred
         ensureListContainer(folderKey);
@@ -661,6 +718,8 @@ Item {
         return true;
     }
     function renameListTab(folderKey, noteId, name) {
+        if (isLocalListKey(folderKey))
+            return localRenameTab(folderKey, noteId, name);
         var i = indexOfListFile(noteId, folderKey);
         if (!listActionReady(folderKey) || i < 0 || !validListTabName(name))
             return false;
@@ -672,6 +731,18 @@ Item {
         var i = indexOfListFile(noteId, folderKey);
         if (i < 0)
             return;
+        if (isLocalListKey(folderKey)) {
+            var changedText = props.text !== undefined && String(props.text) !== String(listFilesModel.get(i).text || "");
+            var changedPath = props.path !== undefined && String(props.path) !== String(listFilesModel.get(i).path || "");
+            for (var k in props)
+                listFilesModel.setProperty(i, k, props[k]);
+            if (changedText || changedPath) {
+                localDirty[noteId] = true;           // nur echte Änderungen: syncNote() meldet auch Unverändertes
+                localWriteTimer.restart();
+            }
+            saveTimer.restart();
+            return;
+        }
         var o = listFilesModel.get(i);
         if (!applyingListSync && (props.text !== undefined || props.path !== undefined)) {
             listDirty = true;
@@ -691,6 +762,8 @@ Item {
         refreshListContainer(folderKey);             // sofort auch tabModel aktualisieren, kein alter Text beim Tab-Wechsel
     }
     function removeListFile(folderKey, noteId) {
+        if (isLocalListKey(folderKey))
+            return localRemoveTab(folderKey, noteId);
         if (indexOfListFile(noteId, folderKey) < 0)
             return;
         Qt.callLater(function () {                  // ID festhalten: der Index kann sich bis dahin ändern
@@ -756,7 +829,7 @@ Item {
         listWatchdog.stop();
         listSyncBusy = false;
         var res = null;
-        try { res = JSON.parse(Qt.atob(out)); } catch (e) { res = null; }
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
         if (!res) {
             setListStatus("noscript", "");
             return;
@@ -831,6 +904,268 @@ Item {
         }
     }
 
+    // ---- Lokaler Listen-Ordner: Maschinerie (parallel zum Nextcloud-Kanal, schlanker: kein Ack-Protokoll) ----
+    property var localWriteSnap: ({})              // Textstand der dirty Tabs beim Absenden (Race-Schutz)
+    property var localScanSnap: ({})
+    property var localPendingDelete: null           // Löschauftrag, der auf ein freies Kommando wartet
+
+    function localSend(payload, marker) {
+        var script = decodeURIComponent(String(Qt.resolvedUrl("../scripts/local_lists.py")).replace(/^file:\/\//, ""));
+        execCounter++;
+        localWatchdog.restart();
+        exec.connectSource("printf %s '" + asciiBase64(payload) + "' | python3 \"" + script
+            + "\" --data-dir \"$HOME/.local/share/freenotes-qt\" # " + marker + " " + execCounter);
+    }
+
+    function localSyncNow(manual) {
+        if (!loaded || !listSnapshotComplete || backupRestorePending || restoreFailed)
+            return;
+        if (!localListSyncOn) {
+            if (manual)
+                setLocalStatus("config", "");
+            return;
+        }
+        if (localBusy || localScanBusy || localPendingAction || localPendingDelete)
+            return;                               // ausstehendes Löschen zuerst: sonst taucht die Datei im Scan wieder auf
+        var folderKey = currentLocalListFolderKey();
+        ensureListContainer(folderKey);
+        localScanBusy = true;
+        localPayloadFolderKey = folderKey;
+        setLocalStatus("running", "");
+        var arr = [], snap = {};
+        for (var i = 0; i < listFilesModel.count; ++i) {
+            var o = listFilesModel.get(i);
+            if (o.folderKey !== folderKey)
+                continue;
+            arr.push({ id: o.noteId, path: o.path || "", text: o.text, dirty: localDirty[o.noteId] === true });
+            if (localDirty[o.noteId])
+                snap[o.noteId] = o.text;
+        }
+        localScanSnap = snap;
+        localSend({ cmd: "scan", complete: true, cfg: localFolderCfg(), notes: arr }, "FSN-LOCAL-SCAN");
+    }
+
+    function applyLocalScan(out) {
+        localWatchdog.stop();
+        localScanBusy = false;
+        var res = null;
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
+        if (!res) {
+            setLocalStatus("noscript", "");
+            return;
+        }
+        if (!res.ok) {
+            setLocalStatus(res.error || "error", res.detail || "");
+            return;
+        }
+        var folderKey = localPayloadFolderKey || currentLocalListFolderKey();
+        var hashes = {};
+        for (var f = 0; f < (res.files || []).length; ++f)
+            hashes[res.files[f].id] = res.files[f].baseHash;
+        var changed = false, k, i;
+        for (i = 0; i < listFilesModel.count; ++i) {   // Base-Hashes nachführen (Vorbedingung fürs Durchschreiben)
+            var o = listFilesModel.get(i);
+            if (o.folderKey === folderKey && hashes[o.noteId] !== undefined && o.baseHash !== hashes[o.noteId]) {
+                listFilesModel.setProperty(i, "baseHash", hashes[o.noteId]);
+                changed = true;
+            }
+        }
+        var updated = res.updated || [];
+        for (k = 0; k < updated.length; ++k) {
+            var u = updated[k];
+            i = indexOfListFile(u.id, folderKey);
+            if (i < 0 || localDirty[u.id])
+                continue;                          // währenddessen lokal bearbeitet: nächster Schreiblauf führt zusammen
+            listFilesModel.setProperty(i, "text", u.text);
+            listFilesModel.setProperty(i, "path", u.path);
+            refreshListContainer(folderKey);
+            root.externalNote(u.id, "", u.text);
+            changed = true;
+        }
+        var written = res.written || [];
+        for (k = 0; k < written.length; ++k) {
+            i = indexOfListFile(written[k], folderKey);
+            if (i >= 0 && (localScanSnap[written[k]] === undefined
+                           || listFilesModel.get(i).text === localScanSnap[written[k]]))
+                delete localDirty[written[k]];      // Backend hat durchgeschrieben; nur bei unverändertem Text
+        }
+        var added = res.added || [];
+        for (k = 0; k < added.length; ++k) {
+            var a = added[k];
+            a.baseHash = hashes[a.id] || "";
+            if (appendListFile(a, folderKey))
+                changed = true;
+        }
+        var removed = res.removed || [];
+        for (k = 0; k < removed.length; ++k) {
+            var rid = typeof removed[k] === "string" ? removed[k] : removed[k].id;
+            i = indexOfListFile(rid, folderKey);
+            if (i >= 0 && !localDirty[rid]) {
+                listFilesModel.remove(i);
+                delete localDirty[rid];
+                refreshListContainer(folderKey);
+                changed = true;
+            }
+        }
+        if (syncListContainers())
+            changed = true;
+        if (changed) {
+            if (notesModel.count === 0)
+                allowEmptyBackup = true;
+            notesModel.countPinned();
+            saveNow();
+        }
+        var st = res.stats || {};
+        var detail = (st.up || 0) + "," + (st.down || 0) + "," + (st.removed || 0) + "," + (st.conflicts || 0);
+        if (res.warnings && res.warnings.length)
+            detail += ";" + res.warnings.slice(0, 3).join(";");
+        setLocalStatus("ok", detail);
+    }
+
+    function localWriteNow() {
+        if (!localListSyncOn || localBusy || localScanBusy || localPendingAction || localPendingDelete
+                || !loaded || !listSnapshotComplete || backupRestorePending || restoreFailed)
+            return;
+        var folderKey = currentLocalListFolderKey(), files = [], snap = {};
+        for (var i = 0; i < listFilesModel.count; ++i) {
+            var o = listFilesModel.get(i);
+            if (o.folderKey !== folderKey || !localDirty[o.noteId])
+                continue;
+            files.push({ id: o.noteId, path: o.path, text: o.text, baseHash: o.baseHash || "" });
+            snap[o.noteId] = o.text;
+        }
+        if (files.length === 0)
+            return;
+        localBusy = true;
+        localWriteSnap = snap;
+        localSend({ cmd: "write", cfg: localFolderCfg(), files: files }, "FSN-LOCAL-WRITE");
+    }
+
+    function applyLocalWrite(out) {
+        localWatchdog.stop();
+        localBusy = false;
+        var res = null;
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
+        if (!res || !res.ok) {
+            setLocalStatus(res && res.error ? (res.error || "error") : "noscript", res ? (res.detail || "") : "");
+            return;                              // dirty bleibt: Scan oder nächster Schreiblauf versucht es erneut
+        }
+        var folderKey = currentLocalListFolderKey();
+        var written = res.written || [];
+        for (var k = 0; k < written.length; ++k) {
+            var w = written[k], i = indexOfListFile(w.id, folderKey);
+            if (i < 0)
+                continue;
+            listFilesModel.setProperty(i, "baseHash", w.hash);
+            if (localWriteSnap[w.id] === undefined || listFilesModel.get(i).text === localWriteSnap[w.id])
+                delete localDirty[w.id];         // währenddessen bearbeitet: dirty bleibt, Timer läuft bereits
+        }
+        var conflicts = res.conflicts || [];
+        if (conflicts.length)
+            setLocalStatus("conflict", conflicts[0].path || "");   // nächster Scan führt zusammen (merge3)
+    }
+
+    function localCreateTab(folderKey, name) {
+        if (!listActionReady(folderKey) || !validListTabName(name))
+            return false;
+        ensureListContainer(folderKey);
+        localPendingAction = { cmd: "create", folderKey: folderKey, path: String(name) };
+        localBusy = true;
+        localSend({ cmd: "create", cfg: localFolderCfg(), path: String(name), text: "" }, "FSN-LOCAL-ACTION");
+        return true;
+    }
+
+    function localRenameTab(folderKey, noteId, name) {
+        var i = indexOfListFile(noteId, folderKey);
+        if (!listActionReady(folderKey) || i < 0 || !validListTabName(name))
+            return false;
+        var o = listFilesModel.get(i);
+        localPendingAction = { cmd: "rename", folderKey: folderKey, id: noteId, from: o.path, to: String(name) };
+        localBusy = true;
+        localSend({ cmd: "rename", cfg: localFolderCfg(), id: noteId, from: o.path, to: String(name),
+                    text: o.text, baseHash: o.baseHash || "" }, "FSN-LOCAL-ACTION");
+        return true;
+    }
+
+    function localRemoveTab(folderKey, noteId) {
+        var i = indexOfListFile(noteId, folderKey);
+        if (i < 0)
+            return;
+        var o = listFilesModel.get(i);
+        listFilesModel.remove(i);                 // Tab sofort aus dem Fenster nehmen (wie Nextcloud-Kanal)
+        delete localDirty[noteId];
+        refreshListContainer(folderKey);
+        allowEmptyBackup = true;
+        saveNow();
+        if (!localListSyncOn)
+            return;                               // Kanal aus: nur aus dem Fenster nehmen, die Datei bleibt bestehen
+        localPendingDelete = { folderKey: folderKey, id: noteId, path: o.path, baseHash: o.baseHash || "" };
+        flushLocalDelete();
+    }
+
+    function flushLocalDelete() {
+        if (!localPendingDelete || localBusy || localScanBusy || localPendingAction)
+            return;                               // Retry-Timer übernimmt, sobald ein Kommando frei ist
+        var d = localPendingDelete;
+        localPendingDelete = null;
+        localPendingAction = { cmd: "delete", folderKey: d.folderKey, id: d.id, path: d.path };
+        localBusy = true;
+        localSend({ cmd: "delete", cfg: localFolderCfg(), id: d.id, path: d.path, baseHash: d.baseHash }, "FSN-LOCAL-ACTION");
+    }
+
+    function applyLocalAction(out) {
+        localWatchdog.stop();
+        localBusy = false;
+        var act = localPendingAction;
+        localPendingAction = null;
+        var res = null;
+        try { res = JSON.parse(utf8FromBase64(out)); } catch (e) { res = null; }
+        if (!res || !res.ok) {
+            setLocalStatus(res && res.error ? (res.error || "error") : "noscript", res ? (res.detail || "") : "");
+            if (act && act.cmd === "delete")
+                localSyncNow(false);             // Datei blieb bestehen: Fensterstand angleichen (Tab taucht wieder auf)
+            return;
+        }
+        var folderKey = act ? act.folderKey : currentLocalListFolderKey();
+        if (act && act.cmd === "create") {
+            if (appendListFile({ id: res.id, path: res.path, text: res.text, baseHash: res.hash }, folderKey)) {
+                refreshListContainer(folderKey);
+                syncListContainers();
+                saveNow();
+            }
+        } else if (act && act.cmd === "rename") {
+            var i = indexOfListFile(act.id, folderKey);
+            if (i >= 0) {
+                listFilesModel.setProperty(i, "path", res.path);
+                listFilesModel.setProperty(i, "baseHash", res.hash);
+                refreshListContainer(folderKey);
+                saveNow();
+            }
+        }
+        setLocalStatus("ok", "");
+    }
+
+    Timer { id: localWriteTimer; interval: 2500; repeat: false; onTriggered: root.localWriteNow() }
+    Timer {
+        interval: 20000
+        running: root.localListSyncOn && root.loaded && root.listSnapshotComplete && cfg.syncInterval > 0
+        repeat: true
+        onTriggered: root.localSyncNow(false)
+    }
+    Timer {
+        interval: Math.max(1, cfg.syncInterval) * 60000
+        running: root.localListSyncOn && root.loaded && root.listSnapshotComplete && cfg.syncInterval > 0
+        repeat: true
+        triggeredOnStart: false
+        onTriggered: root.localSyncNow(false)
+    }
+    Timer {
+        id: localWatchdog
+        interval: 60000
+        onTriggered: { root.localBusy = false; root.localScanBusy = false; root.localPendingAction = null; root.setLocalStatus("timeout", ""); }
+    }
+    Timer { id: localDeleteRetry; interval: 1500; repeat: true; running: root.localPendingDelete !== null; onTriggered: root.flushLocalDelete() }
+
     Timer { id: listRetry; interval: 15000; onTriggered: root.listSyncNow(false) }
     Timer { id: listSyncSoon; interval: 45000; onTriggered: root.listSyncNow(false) }
     Timer {
@@ -897,7 +1232,7 @@ Item {
         if (i < 0 || i >= notesModel.count)
             return;
         var noteId = notesModel.get(i).noteId;       // Index kann bis callLater neu belegt sein
-        if (notesModel.get(i).src === "nc-list-folder")
+        if (isListSrc(notesModel.get(i).src))
             return;                                  // Ordnerfenster werden über ihre einzelnen Tabs geschlossen
         Qt.callLater(function () {
             var current = indexOfId(noteId);
@@ -1049,12 +1384,12 @@ Item {
     function snapshotJson() {
         var arr = [];
         for (var i = 0; i < notesModel.count; ++i) {
-            var o = notesModel.get(i), container = o.src === "nc-list-folder";
+            var o = notesModel.get(i), container = isListSrc(o.src);
             arr.push({
                 id: o.noteId, text: container || o.noteId === root.lyricsNoteId ? "" : o.text,
                 html: container || o.noteId === root.lyricsNoteId ? "" : o.html, color: o.noteColor,
                 x: o.nx, y: o.ny, w: o.nw, h: o.nh, fs: o.fontSize, pin: o.pinned, top: o.alwaysTop === true, sy: o.noteId === root.lyricsNoteId ? (root.lyricsPrevSync[o.noteId] === true) : (o.sync === true), sn: o.notesFlag !== false,
-                src: container ? "nc-list-folder" : "local", lp: container ? (o.listPath || "") : "",
+                src: container ? o.src : "local", lp: container ? (o.listPath || "") : "",
                 lf: container ? (o.listFolderKey || "") : "", tabs: container ? listTabsJson(o.listFolderKey) : ""
             });
         }
@@ -1085,11 +1420,69 @@ Item {
     signal settingsRequested()
     function openSettings() { settingsRequested(); }
 
+    // Base64 von Hand (UTF-8 <-> Base64), ohne Qt.btoa()/Qt.atob(): Die Qt-Funktionen behandeln
+    // Zeichenketten je nach Qt-Version unterschiedlich (Latin-1 vs. UTF-8) – Nicht-ASCII-Inhalt
+    // (Umlaute, ’, Emoji) wurde so doppelt kodiert bzw. beim Dekodieren mit URIError verworfen.
+    // Diese Implementierung ist auf allen Qt-Versionen identisch.
     function utf8Base64(str) {
-        var bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (m, h) {
-            return String.fromCharCode(parseInt(h, 16));
-        });
-        return Qt.btoa(bin);
+        var bytes = [];
+        for (var i = 0; i < str.length; ++i) {
+            var c = str.charCodeAt(i);
+            if (c >= 0xD800 && c < 0xDC00 && i + 1 < str.length) {
+                var d = str.charCodeAt(i + 1);
+                if (d >= 0xDC00 && d < 0xE000) {
+                    c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00);
+                    i++;
+                }
+            }
+            if (c < 0x80) {
+                bytes.push(c);
+            } else if (c < 0x800) {
+                bytes.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+            } else if (c < 0x10000) {
+                bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+            } else {
+                bytes.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+            }
+        }
+        var T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        var out = [];
+        for (var j = 0; j < bytes.length; j += 3) {
+            var n = (bytes[j] << 16) | ((bytes[j + 1] || 0) << 8) | (bytes[j + 2] || 0);
+            out.push(T[(n >> 18) & 63] + T[(n >> 12) & 63] + (j + 1 < bytes.length ? T[(n >> 6) & 63] : "=") + (j + 2 < bytes.length ? T[n & 63] : "="));
+        }
+        return out.join("");
+    }
+
+    function utf8FromBase64(b64) {
+        var T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        var s = String(b64).replace(/\s/g, "");
+        var bytes = [];
+        for (var i = 0; i < s.length; i += 4) {
+            var c0 = T.indexOf(s[i]), c1 = T.indexOf(s[i + 1]);
+            if (c0 < 0 || c1 < 0) break;
+            var c2 = (i + 2 < s.length && s[i + 2] !== "=") ? T.indexOf(s[i + 2]) : 0;
+            var c3 = (i + 3 < s.length && s[i + 3] !== "=") ? T.indexOf(s[i + 3]) : 0;
+            if (c2 < 0 || c3 < 0) break;
+            var n = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+            bytes.push((n >> 16) & 255);
+            if (i + 2 < s.length && s[i + 2] !== "=") bytes.push((n >> 8) & 255);
+            if (i + 3 < s.length && s[i + 3] !== "=") bytes.push(n & 255);
+        }
+        var out = "", j = 0;
+        while (j < bytes.length) {
+            var b = bytes[j];
+            if (b < 0x80) { out += String.fromCharCode(b); j += 1; }
+            else if (b < 0xE0) { out += String.fromCharCode(((b & 31) << 6) | (bytes[j + 1] & 63)); j += 2; }
+            else if (b < 0xF0) { out += String.fromCharCode(((b & 15) << 12) | ((bytes[j + 1] & 63) << 6) | (bytes[j + 2] & 63)); j += 3; }
+            else {
+                var cp = ((b & 7) << 18) | ((bytes[j + 1] & 63) << 12) | ((bytes[j + 2] & 63) << 6) | (bytes[j + 3] & 63);
+                cp -= 0x10000;
+                out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023));
+                j += 4;
+            }
+        }
+        return out;
     }
 
     // Sicherung: ~/.local/share/freenotes-qt/notes.json (+ notes.json.prev = vorheriger Stand)
@@ -1114,7 +1507,7 @@ Item {
 
     // Einstellungen zusätzlich außerhalb der Plasma-Konfiguration sichern: Legt Plasma das Widget beim Update/Neustart neu an
     // (z. B. im Systemabschnitt), wären sonst alle Einstellungen wieder auf Standard.
-    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncListsEnabled", "syncListsFolder", "syncListsAck", "syncListsDeleted", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart", "lyricsNote"]
+    readonly property var settingKeys: ["defaultWidth", "defaultHeight", "textColor", "colorIntensity", "paperTransparency", "syncEnabled", "syncUrl", "syncUser", "syncPassword", "syncFolder", "syncNotesApp", "syncNotesFolder", "syncListsEnabled", "syncListsFolder", "syncListsAck", "syncListsDeleted", "localListsEnabled", "localListsFolder", "localListsStatus", "syncInterval", "showShadow", "showCorner", "topModifier", "fileIcons", "pinNew", "showOnStart", "lyricsNote"]
     property bool freshInstance: false
     function writeSettings() {
         var o = {};
@@ -1134,7 +1527,7 @@ Item {
     }
     function applySettings(out) {
         var o = null;
-        try { o = JSON.parse(decodeURIComponent(escape(Qt.atob(out)))); } catch (e) { o = null; }
+        try { o = JSON.parse(utf8FromBase64(out)); } catch (e) { o = null; }
         if (o) {
             for (var i = 0; i < settingKeys.length; ++i) {
                 var k = settingKeys[i];
@@ -1197,11 +1590,16 @@ Item {
             arr = [];
         var legacyTabs = [], legacyMeta = null;
         var canonicalListKey = currentListFolderKey(), listContainerIndex = -1;
-        for (var ci0 = 0; ci0 < notesModel.count; ++ci0)
-            if (notesModel.get(ci0).src === "nc-list-folder" && notesModel.get(ci0).listFolderKey === canonicalListKey) {
+        var canonicalLocalKey = String(cfg.localListsFolder || "").trim() !== ""
+                                ? currentLocalListFolderKey() : "", localContainerIndex = -1;
+        for (var ci0 = 0; ci0 < notesModel.count; ++ci0) {
+            var c0 = notesModel.get(ci0);
+            if (c0.src === "nc-list-folder" && c0.listFolderKey === canonicalListKey && listContainerIndex < 0)
                 listContainerIndex = ci0;       // vorhandene Container beim Import mit zusammenführen
-                break;
-            }
+            else if (c0.src === "local-list-folder" && canonicalLocalKey !== ""
+                     && c0.listFolderKey === canonicalLocalKey && localContainerIndex < 0)
+                localContainerIndex = ci0;
+        }
         for (var i = 0; i < arr.length; ++i) {
             var o = arr[i];
             if (o.src === "nc-list") {                  // Migration 1.43: eine Datei war noch ein eigenes Fenster
@@ -1210,30 +1608,38 @@ Item {
                 legacyTabs.push({ id: o.id || newId(), path: o.lp || "", text: o.text || "" });
                 continue;
             }
-            var container = o.src === "nc-list-folder";
+            var container = o.src === "nc-list-folder" || o.src === "local-list-folder";
             if (container) {
-                if (listContainerIndex < 0) {
+                var isLocal = o.src === "local-list-folder";
+                // Lokaler Schlüssel: konfigurierten Ordner kanonisieren, sonst den gesicherten behalten
+                var key = isLocal ? (canonicalLocalKey !== "" ? canonicalLocalKey : String(o.lf || "")) : canonicalListKey;
+                var idx = isLocal ? localContainerIndex : listContainerIndex;
+                if (idx < 0) {
                     notesModel.append({
                         noteId: o.id || newId(), text: "", html: "",
                         noteColor: o.color || noteColors[0],
                         nx: o.x !== undefined ? o.x : 200, ny: o.y !== undefined ? o.y : 200,
                         nw: o.w || 280, nh: o.h || 260, fontSize: o.fs || 15,
                         pinned: o.pin === true, alwaysTop: o.top === true,
-                        sync: false, notesFlag: false, src: "nc-list-folder",
+                        sync: false, notesFlag: false, src: isLocal ? "local-list-folder" : "nc-list-folder",
                         listPath: o.lp || "",
                         // Alten/dev-Schlüssel kanonisieren: Der Backend-State schlüsselt ohnehin
                         // über dav.base; ein echter Server-/Ordnerwechsel löst dort per reset aus.
-                        listFolderKey: canonicalListKey, listTabs: "[]"
+                        listFolderKey: key, listTabs: "[]"
                     });
-                    listContainerIndex = notesModel.count - 1;
+                    idx = notesModel.count - 1;
+                    if (isLocal)
+                        localContainerIndex = idx;
+                    else
+                        listContainerIndex = idx;
                 }
                 // Tabs aller Container desselben Ordners in das eine Fenster übernehmen.
                 var mergedTabs = [], seenTabIds = {}, divergentTabs = [], existingTabs = [], incomingTabs = [];
-                try { existingTabs = JSON.parse(notesModel.get(listContainerIndex).listTabs || "[]"); } catch (e) { existingTabs = []; }
+                try { existingTabs = JSON.parse(notesModel.get(idx).listTabs || "[]"); } catch (e) { existingTabs = []; }
                 try { incomingTabs = JSON.parse(o.tabs || "[]"); } catch (e) { incomingTabs = []; }
                 absorbListTabs(existingTabs, mergedTabs, seenTabIds, divergentTabs);
                 absorbListTabs(incomingTabs, mergedTabs, seenTabIds, divergentTabs);
-                notesModel.setProperty(listContainerIndex, "listTabs", JSON.stringify(mergedTabs));
+                notesModel.setProperty(idx, "listTabs", JSON.stringify(mergedTabs));
                 for (var d = 0; d < divergentTabs.length; ++d)
                     rescueDivergentTab(divergentTabs[d]);
                 continue;
@@ -1289,8 +1695,8 @@ Item {
             restoreOk = true;                       // neue Installation: weder Backup noch irgendein Sync-State
         } else if (out !== "FSN-RESTORE-ERROR") {
             try {
-                // Base64 -> UTF-8 (unabhängig von der Locale von plasmashell)
-                arr = JSON.parse(decodeURIComponent(escape(Qt.atob(out))));
+                // Base64 -> UTF-8 (versionsunabhängig, siehe utf8FromBase64)
+                arr = JSON.parse(utf8FromBase64(out));
                 restoreOk = Array.isArray(arr);
             } catch (e) {
                 restoreOk = false;
@@ -1378,7 +1784,7 @@ Item {
             alwaysTop: model.alwaysTop
             syncFlag: model.sync
             notesFlag: model.notesFlag !== false
-            listNote: model.src === "nc-list-folder"
+            listNote: isListSrc(model.src)
             listPath: model.listPath || ""
             listFolderKey: model.listFolderKey || ""
             listTabs: model.listTabs || "[]"

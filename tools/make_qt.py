@@ -280,6 +280,7 @@ def main():
     shutil.copy(ROOT / "plasmoid/contents/scripts/paste_image.sh", ROOT / "qt/scripts/paste_image.sh")
     shutil.copy(ROOT / "plasmoid/contents/scripts/nc_sync.py", ROOT / "qt/scripts/nc_sync.py")      # Nextcloud-Abgleich (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/list_sync.py", ROOT / "qt/scripts/list_sync.py")  # separater Listen-Dateien-Abgleich
+    shutil.copy(ROOT / "plasmoid/contents/scripts/local_lists.py", ROOT / "qt/scripts/local_lists.py")  # lokaler Listen-Ordner (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/natural-scroll.sh", ROOT / "qt/scripts/natural-scroll.sh")      # Scrollrichtungs-Erkennung (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/write_settings.py", ROOT / "qt/scripts/write_settings.py")      # Settings-Spiegel (gemeinsamer Code)
     shutil.copy(ROOT / "plasmoid/contents/scripts/lyrics_online.py", ROOT / "qt/scripts/lyrics_online.py")      # Online-Lyrics-Suche (gemeinsamer Code)

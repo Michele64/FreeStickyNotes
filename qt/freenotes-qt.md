@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.44.1
+**Version:** 1.45.0
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.0** – **Lokaler Listen-Ordner** auch in der Qt-App (parallel zum Nextcloud-Listen-Ordner, wie Plasmoid): Neue Einstellung „Sync list files with a local folder (bidirectional)“ mit Pfadangabe; jede `.txt`-, `.md`- und `.lst`-Datei direkt im Ordner wird ein Tab. Gemeinsames Backend `scripts/local_lists.py` (von `tools/make_qt.py` nach `qt/scripts/` kopiert), in `app.py` direkt in Python über die Marker `FSN-LOCAL-SCAN/WRITE/ACTION` ausgeführt (ohne Shell, auch Windows/macOS). Eigene Änderungen werden nach ~2,5 s atomar durchgeschrieben, externe Änderungen übernimmt der 20-s-Scan, beidseitige Bearbeitungen werden über `merge3` zusammengeführt; nur bestätigte Änderungen werden geschrieben, sonst hat die Disk-Datei Vorrang. State in `local-lists-state.json` im App-Datenordner. Neue Oberflächentexte in allen 10 Sprachen. 31 Backend-Tests plus End-to-End-Läufe der App in isoliertem Fake-HOME bestanden.
 
 - **1.44.1** – Fix (Update-Hänger, wie Plasmoid): `update.sh` fragt jetzt Atom-Feed und GitHub-API parallel ab und nimmt die höhere Version (der Feed allein hinkte bei frischen Releases hinterher und meldete fälschlich „bereits die neueste Version“, woraufhin der Status dauerhaft auf „running“ hängen blieb). Endet das Skript ohne Fehler, aber ohne App-Neustart, meldet der Watch-Thread das neue Signal `updateFinished`; Tray-Eintrag und Einstellungsdialog springen dann zurück zur Prüfung statt dauerhaft „Wird heruntergeladen …“ zu zeigen. Der Tray-Klick wertet außerdem den Rückgabewert von `startUpdate()` aus (fehlendes Skript → nicht in „running“ hängen bleiben). Download mit Timeouts (20 s Verbindungsaufbau, 300 s gesamt). Mock-Tests für Feed-/API-Kombinationen und Real-Abfrage gegen GitHub bestanden.
 

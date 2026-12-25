@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-   * Version 1.45.2
+    * Version 1.45.3
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.2"
+    readonly property string appVersion: "1.45.3"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -472,7 +472,7 @@ PlasmoidItem {
 
     Timer {
         id: lyricsPoll
-        interval: 2000
+        interval: 1000                     // MPRIS-Abtastung (externe Player); interner Player meldet alle 250 ms direkt
         repeat: true
         onTriggered: root.lyricsTick()
     }

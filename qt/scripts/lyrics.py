@@ -39,7 +39,7 @@ from PySide6.QtCore import QObject, QTimer, Signal, Slot
 # (dieses Verzeichnis liegt bei allen Import-Kontexten auf sys.path).
 from lyrics_online import online_lyrics, titles_plausible  # noqa: F401
 
-POLL_MS = 2000  # Abfrageintervall, nur während eine Notiz aktiv ist
+POLL_MS = 1000  # Abfrageintervall, nur während eine Notiz aktiv ist (interner Player meldet alle 250 ms direkt)
 
 
 # ---------------------------------------------------------------- MPRIS über gdbus

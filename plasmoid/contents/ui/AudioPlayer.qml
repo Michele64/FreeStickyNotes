@@ -44,7 +44,7 @@ Item {
             title: p.title, artist: artist, album: album, dur: player.duration }));
     }
     Timer {
-        interval: 500; repeat: true
+        interval: 250; repeat: true        // Positions-Schübe an die Liedtext-Engine (feiner: Markierung folgt näher am Gesang)
         running: p.playing
         onTriggered: p.pushInternal()
     }

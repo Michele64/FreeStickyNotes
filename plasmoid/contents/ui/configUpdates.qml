@@ -12,7 +12,7 @@ KCM.SimpleKCM {
 
     property alias cfg_autoUpdateCheck: autoUpdateBox.checked
 
-    readonly property string appVersion: "1.45.2"
+    readonly property string appVersion: "1.45.3"
     readonly property string releasesUrl: Upd.RELEASES_URL
 
     function shq(str) {

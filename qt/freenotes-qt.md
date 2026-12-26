@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.8
+**Version:** 1.45.9
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.9** – Notiz-Editor: **Volles Schrift-Hinting** (`font.hintingPreference: Font.PreferFullHinting`) für schärfere Glyphen – Qt ignoriert auf Ubuntu/Kubuntu die Subpixel-Einstellung der Systemeinstellungen (KCM setzt nur Xft-Ressourcen; ein fontconfig-Graustufen-Override ließ das Rendering pixelgleich), Hinting ist dagegen per QML wirksam (NoHinting vs. FullHinting: 4090 geänderte Pixel). Wirkt auch auf die Listen-Tabs (gemeinsame NoteDialog.qml).
 
 - **1.45.8** – Liedtext-Notiz: Text **zentriert** (Liedtext-Zeilen, Hinweis- und Info-Zeilen; die **Kopfzeile bleibt linksbündig**) – `_lyric_rows` und die Info-/Kein-Player-Zweige in `scripts/lyrics.py` setzen `text-align:center` auf alle Text-Absätze, Plasmoid-Pendant in `ui/lyrics.js`. Markierung der aktuellen Zeile und Klartext-Offsets (Teleprompter) unverändert. Geprüft: Absatz-Alignment über `QTextDocument` (Kopf links, Zeilen `AlignHCenter`), Offsets und Klartext identisch zu vorher, `lyrics.js`-Bauer über QJSEngine.
 

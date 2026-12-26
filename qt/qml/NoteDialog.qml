@@ -2064,6 +2064,7 @@ Window {
                 placeholderText: T.i18n("Write something…")
                 placeholderTextColor: Qt.darker(dlg.paperColor, 1.7)
                 font.pixelSize: dlg.fontSize
+                font.hintingPreference: Font.PreferFullHinting   // schärfere Glyphen (Qt ignoriert die System-Subpixel-Einstellung)
                 bottomPadding: 0          // nicht erhöhen: Qt schneidet den Text sonst genau um diesen Betrag über dem unteren Rand ab (Platz am Ende: scroll.bottomMargin)
                 background: null
                 onSelectionStartChanged: if (ready) colorTimer.restart()

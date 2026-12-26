@@ -198,7 +198,6 @@ Window {
     property bool confirmDelete: false
 
     // ---- Liedtext-Funktion (Plasmoid + Qt-App; die Engine sitzt in main.qml) ----
-    property bool lyricsGuard: false
     readonly property bool lyricsActive: controller.lyricsNoteId === noteId
     onNoteColorChanged: if (lyricsActive) controller.lyricsSetColor(noteId, noteColor)   // Markierung folgt der Notizfarbe
     function toggleLyrics() {
@@ -212,21 +211,24 @@ Window {
         controller.lyricsToggle(noteId);
     }
     function applyLyrics(html, plain, lineOffset) {
-        lyricsGuard = true;
-        editor.text = html;
-        lyricsGuard = false;
+        // Eigener Text-Renderer (Glyph-Cache, Graustufen) statt TextArea: glattere Darstellung.
+        // Der Editor bleibt unberührt und ist während der Anzeige ausgeblendet; die Notiz
+        // bleibt im Modell leer (wie bisher).
+        lyricsText.text = html;
+        // Geometrie-Orakel: Text kennt kein positionToRectangle, der unsichtbare TextEdit
+        // schon (gleiches QTextDocument-Layout, gleiche Breite/Schrift/Innenabstände).
+        // Text hier explizit zuweisen – ein Binding würde erst im nächsten Event-Loop greifen.
+        lyricsMeasure.text = html;
         titleLine = MD.titleLine(plain);   // Binding ist nach dem ersten syncNote gebrochen, daher explizit setzen
-        if (lineOffset >= 0) {
-            editor.cursorPosition = Math.min(lineOffset, editor.length);
-            var y = editor.cursorRectangle.y;
-            if (y - scroll.contentY > scroll.height / 3)
-                scroll.contentY = Math.max(0, y - scroll.height / 3);
+        if (lineOffset >= 0 && lyricsMeasure.width > 0) {
+            var y = lyricsMeasure.positionToRectangle(Math.min(lineOffset, lyricsMeasure.length)).y;
+            if (y - lyricsScroll.contentY > lyricsScroll.height / 3)
+                lyricsScroll.contentY = Math.max(0, y - lyricsScroll.height / 3);
         }
     }
     function clearLyrics() {
-        lyricsGuard = true;
-        editor.text = "";
-        lyricsGuard = false;
+        lyricsText.text = "";
+        lyricsMeasure.text = "";
         titleLine = "";
     }
 
@@ -2034,6 +2036,7 @@ Window {
         }
         Flickable {
             id: scroll
+            visible: !dlg.lyricsActive                   // während der Liedtext-Anzeige übernimmt lyricsScroll
             layer.enabled: bg.cut && GraphicsInfo.api !== GraphicsInfo.Software   // Shader-Maske nur mit GPU/RHI-Backend
             layer.effect: MultiEffect { maskEnabled: true; maskSource: textMask }
             onWidthChanged: fitTimer.restart()
@@ -2116,8 +2119,8 @@ Window {
                     }
                 }
                 onTextChanged: {
-                    if (dlg.lyricsGuard || dlg.fmtBusy || !ready)   // programmatische Ersetzungen nicht zurückmelden
-                        return;                                     // (applyExternal & Co. rufen syncNote/scanAudio selbst)
+                    if (dlg.fmtBusy || !ready)   // programmatische Ersetzungen nicht zurückmelden
+                        return;                  // (applyExternal & Co. rufen syncNote/scanAudio selbst)
                     dlg.autoFormat();
                     dlg.syncNote();
                     dlg.scanAudio();
@@ -2190,6 +2193,46 @@ Window {
                     else if (ready)
                         dlg.convertTables();
                 }
+            }
+        }
+
+        // Liedtext-Anzeige: eigener Text-Renderer (Glyph-Cache/Graustufen) statt TextArea –
+        // der Editor zeichnet über QTextDocument/FreeType (LCD-Subpixel) und wirkt dadurch
+        // unruhiger. Die Notiz ist während der Anzeige ohnehin schreibgeschützt und bleibt im
+        // Modell leer; gescrollt wird per Teleprompter über die Zeilenposition (positionToRectangle).
+        Flickable {
+            id: lyricsScroll
+            visible: dlg.lyricsActive
+            anchors { left: parent.left; right: parent.right; top: tabStrip.bottom; bottom: parent.bottom
+                      leftMargin: 4; rightMargin: 4; bottomMargin: 0 }
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            contentWidth: width
+            contentHeight: lyricsText.implicitHeight
+            bottomMargin: 34   // Platz am Textende über Ecke/Anfasser (wie beim Editor)
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar {
+                opacity: (active || hovered || pressed) ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 250 } }
+            }
+            Text {
+                id: lyricsText
+                width: parent.width
+                leftPadding: 6; rightPadding: 6; topPadding: 6
+                textFormat: Text.RichText
+                wrapMode: Text.WordWrap
+                font.pixelSize: dlg.fontSize
+                color: dlg.textColor
+            }
+            // Unsichtbarer Zwilling zu lyricsText, nur zum Ausmessen der Zeilenposition
+            // (positionToRectangle gibt es auf TextEdit, nicht auf Text). Wird nie gezeichnet.
+            TextEdit {
+                id: lyricsMeasure
+                visible: false
+                width: lyricsText.width
+                leftPadding: 6; rightPadding: 6; topPadding: 6
+                textFormat: TextEdit.RichText
+                font.pixelSize: dlg.fontSize
             }
         }
 

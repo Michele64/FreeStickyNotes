@@ -247,10 +247,10 @@ function buildLyrics(head, text, synced, status, posMs, bg) {
         var shown = disp ? esc(disp) : "&nbsp;";
         if (hit && relOffset < 0) {
             relOffset = pos;
-            rows.push([disp, "<p style='margin:0'><b><span style='background-color:" + bg + "'>" +
+            rows.push([disp, "<p style='margin:0;text-align:center'><b><span style='background-color:" + bg + "'>" +
                        shown + "</span></b></p>"]);
         } else {
-            rows.push([disp, "<p style='margin:0'>" + shown + "</p>"]);
+            rows.push([disp, "<p style='margin:0;text-align:center'>" + shown + "</p>"]);
         }
         pos += (disp ? disp.length : 1) + 1;   // leere Zeile = &nbsp; = 1 Zeichen
     }
@@ -263,13 +263,13 @@ function buildLyrics(head, text, synced, status, posMs, bg) {
 // Info-Anzeige ohne Lyrics (Zeilen sind bereits uebersetzt): {plain, html}
 function buildInfo(head, infoText, rows) {
     var plain = head + "\n" + infoText + (rows.length ? "\n" + rows.join("\n") : "");
-    var html = "<p>" + esc(head) + "</p><p><i>" + esc(infoText) + "</i></p>" +
-               rows.map(function (r) { return "<p>" + esc(r) + "</p>"; }).join("");
+    var html = "<p>" + esc(head) + "</p><p style='text-align:center'><i>" + esc(infoText) + "</i></p>" +
+               rows.map(function (r) { return "<p style='text-align:center'>" + esc(r) + "</p>"; }).join("");
     return { plain: plain, html: html };
 }
 
 // Kein Player: {plain, html}
 function buildNoPlayer(head, sub) {
     return { plain: head + "\n" + sub,
-             html: "<p>" + esc(head) + "</p><p>" + esc(sub) + "</p>" };
+             html: "<p>" + esc(head) + "</p><p style='text-align:center'>" + esc(sub) + "</p>" };
 }

@@ -549,7 +549,7 @@ class LyricsController(QObject):
             html, plain, offset, key, embed = self._build()
         except Exception as e:  # Fehler lieber als Inhalt zeigen als abstürzen
             msg = str(e)
-            html, plain, offset, key, embed = ("<p>%s</p>" % _esc(msg), msg, -1, ("err", msg), None)
+            html, plain, offset, key, embed = ("<p style='text-align:center'>%s</p>" % _esc(msg), msg, -1, ("err", msg), None)
         if key != self._last_key:
             self._last_key = key
             self.updated.emit(self.active_id, html, plain, offset)
@@ -624,7 +624,7 @@ class LyricsController(QObject):
                 sub = self.tr("No media player on the session bus (MPRIS).")
                 key = ("noplayer",)
             plain = head + "\n" + sub
-            return ("<p>%s</p><p>%s</p>" % (_esc(head), _esc(sub)), plain, -1, key, None)
+            return ("<p>%s</p><p style='text-align:center'>%s</p>" % (_esc(head), _esc(sub)), plain, -1, key, None)
 
         status, meta, path, pos_ms = src
         title = meta["title"] or "(?)"
@@ -695,8 +695,8 @@ class LyricsController(QObject):
         if path:
             rows.append(self.tr("File:") + " " + Path(path).name)
         plain = head + "\n" + info + ("\n" + "\n".join(rows) if rows else "")
-        html = ("<p>%s</p><p><i>%s</i></p>" % (_esc(head), _esc(info))
-                + "".join("<p>%s</p>" % _esc(r) for r in rows))
+        html = ("<p>%s</p><p style='text-align:center'><i>%s</i></p>" % (_esc(head), _esc(info))
+                + "".join("<p style='text-align:center'>%s</p>" % _esc(r) for r in rows))
         return (html, plain, -1, (tkey, suffix, "info", tuple(rows)), embed)
 
     def _lyric_rows(self, text, synced, status, pos_ms):
@@ -733,9 +733,9 @@ class LyricsController(QObject):
                     j += 1
             if hit and rel_offset < 0:
                 rel_offset = pos
-                rows.append((disp, "<p style='margin:0'><b><span style='background-color:%s'>%s</span></b></p>"
+                rows.append((disp, "<p style='margin:0;text-align:center'><b><span style='background-color:%s'>%s</span></b></p>"
                              % (self._highlight_bg(), _esc(disp) if disp else "&nbsp;")))
             else:
-                rows.append((disp, "<p style='margin:0'>%s</p>" % (_esc(disp) if disp else "&nbsp;")))
+                rows.append((disp, "<p style='margin:0;text-align:center'>%s</p>" % (_esc(disp) if disp else "&nbsp;")))
             pos += len(disp if disp else "\xa0") + 1
         return rows, rel_offset

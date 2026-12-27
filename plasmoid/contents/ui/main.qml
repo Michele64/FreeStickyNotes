@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.45.13
+    * Version 1.45.14
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.13"
+    readonly property string appVersion: "1.45.14"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -463,6 +463,8 @@ PlasmoidItem {
     property var lyricsFTagsCache: ({})       // path -> {artist, title, album, length_ms} aus der Datei (Fallback)
     property string lyricsLastKey: ""
     property var lyricsChain: null           // laufende Async-Kette: {meta, path, tkey, status, pos, head}
+    property var lyricsDisplay: null          // letzte Anzeige-Grundlage {head, text, synced, words, bg,
+                                              //   status, posMs, posTime, tkey, suffix} fuer die Zwischenablesung
     property bool lyricsBusy: false
     property double lyricsBusySince: 0
     property int lyricsReq: 0                 // Ketten-Generation; veraltete Antworten werden verworfen
@@ -476,6 +478,30 @@ PlasmoidItem {
         interval: 1000                     // MPRIS-Abtastung (externe Player); interner Player meldet alle 250 ms direkt
         repeat: true
         onTriggered: root.lyricsTick()
+    }
+
+    // Zwischenablesung: MPRIS liefert die Position nur 1×/s, Wortwechsel passieren aber alle
+    // 200–400 ms. Die Position wird aus der letzten Probe hochgerechnet und nur die Anzeige
+    // neu gebaut (kein gdbus-Aufruf) – Wörter werden dadurch nicht mehr uebersprungen.
+    Timer {
+        id: lyricsWordPoll
+        interval: 100
+        repeat: true
+        running: !!root.lyricsDisplay && root.lyricsDisplay.status === "Playing" && root.lyricsNoteId !== ""
+        onTriggered: root.lyricsRenderWords()
+    }
+
+    function lyricsRenderWords() {
+        var d = lyricsDisplay;
+        if (!d || !d.text || !d.synced) return;
+        var pos = d.posMs;
+        if (pos === null || pos === undefined) return;
+        pos += Math.max(0, Date.now() - d.posTime);        // Position seit der letzten Probe
+        var disp = Lyrics.buildLyrics(d.head, d.text, d.synced, d.status, pos, d.bg, d.words);
+        var key = JSON.stringify([d.tkey, d.suffix, disp.offset, d.status, disp.word]);
+        if (key === lyricsLastKey) return;
+        lyricsLastKey = key;
+        applyLyricsUpdate(lyricsNoteId, disp.html, disp.plain, disp.offset);
     }
 
     function lyricsShellQuote(s) {
@@ -619,7 +645,7 @@ PlasmoidItem {
         var path = url.indexOf("file://") === 0 ? decodeURIComponent(url.replace(/^file:\/\//, "")) : null;
         meta = Lyrics.cleanMeta(meta, path);   // Platzhalter ('Unknown Artist' u. ä.) als leer behandeln
         var head = (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)");
-        lyricsChain = { meta: meta, path: path, status: status, pos: pos, head: head,
+        lyricsChain = { meta: meta, path: path, status: status, pos: pos, posTime: Date.now(), head: head,
                         tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
         lyricsContinueChain();
     }
@@ -756,8 +782,11 @@ PlasmoidItem {
                 || (cached.synced && cached.words && cached.words.length
                     && Lyrics.lyricsMatch(cached.text, text)));   // gleicher Text: Wortdaten
             if (usable) {
+                // Quelle nur dann als "online" kennzeichnen, wenn der Text wirklich von dort
+                // kommt; bei eigenen getimten Datei-Lyrics werden nur die Wortzeiten geliehen.
+                var replaced = !text || !synced;
                 text = cached.text; synced = cached.synced; words = cached.words || null;
-                suffix = " · " + i18n("online");
+                if (replaced) suffix = " · " + i18n("online");
                 if (c.path && (!fileLyrics || localUntimed))
                     embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new",
                               ha: cached.ha || "", ht: cached.ht || "",
@@ -776,6 +805,10 @@ PlasmoidItem {
         if (text) {
             disp = Lyrics.buildLyrics(head, text, synced, c.status, c.pos, bg, words);
             key = JSON.stringify([c.tkey, suffix, disp.offset, c.status, disp.word]);
+            // Grundlage fuer die Zwischenablesung (Wortmarkierung zwischen den MPRIS-Proben)
+            lyricsDisplay = { head: head, text: text, synced: synced, words: words || null, bg: bg,
+                              status: c.status, posMs: c.pos, posTime: c.posTime || Date.now(),
+                              tkey: c.tkey, suffix: suffix };
         } else {
             var rows = [];
             if (c.meta.album) rows.push(i18n("Album:") + " " + c.meta.album);
@@ -787,6 +820,7 @@ PlasmoidItem {
             if (c.path) rows.push(i18n("File:") + " " + c.path.replace(/^.*\//, ""));
             disp = Lyrics.buildInfo(head, i18n("No lyrics found (neither local nor online)."), rows);
             key = JSON.stringify([c.tkey, suffix, "info", rows]);
+            lyricsDisplay = null;
         }
         lyricsFinishDisplay(disp, key, embed);
     }
@@ -862,7 +896,7 @@ PlasmoidItem {
                                        length_ms: it.dur || null }, path);
         lyricsChain = { meta: meta,
                         path: path, status: it.state === "playing" ? "Playing" : "Paused",
-                        pos: it.pos_ms,
+                        pos: it.pos_ms, posTime: Date.now(),
                         head: (meta.artist ? meta.artist + " – " : "") + (meta.title || "(?)"),
                         tkey: [meta.artist, meta.title, meta.album, meta.length_ms].join("|") };
         lyricsContinueChain();
@@ -897,6 +931,7 @@ PlasmoidItem {
         lyricsChain = null;
         lyricsLastKey = "";
         applyLyricsCleared(noteId);
+        lyricsDisplay = null;   // Zwischenablesung einstellen
     }
 
     function lyricsSetColor(noteId, color) {

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.45.13
+**Version:** 1.45.14
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -40,7 +40,8 @@ Audiodatei, eine .lrc/.txt-Datei mit gleichem Namen daneben, optional die Online
 (überträgt Interpret/Titel/Album/Dauer; in den Einstellungen abschaltbar) und optional das Schreiben
 gefundener Texte in die Audiodatei (ebenfalls einstellbar, standardmäßig aus; vorhandene
 ungetimte Liedtexte werden nur nach einem Inhaltsabgleich durch getimte ersetzt). Bei synchronisierten Texten wird die aktuelle Zeile fett in der Komplementärfarbe der Notiz markiert und die Notiz scrollt
-mit (Teleprompter, oberes Drittel). Haben die gefundenen Lyrics Zeitstempel, steht hinter der Quelle zusätzlich
+mit (Teleprompter, oberes Drittel). Die Position wird zwischen den MPRIS-Abtastungen (1×/s) hochgerechnet, damit die
+Markierung – besonders das aktuelle Wort – nicht nachhinkt und keine Wörter überspringt. Haben die gefundenen Lyrics Zeitstempel, steht hinter der Quelle zusätzlich
 „timed“ (z. B. „eingebettet · timed“). Liefert lrclib zusätzlich Wort-Zeitstempel, ist in der markierten
 Zeile außerdem das gerade gesungene Wort unterstrichen und hinter der Quelle steht „word“ statt „timed“
 (die Online-Suche wird dafür einmal pro Titel auch dann gefragt, wenn die Datei schon getimte Lyrics hat –

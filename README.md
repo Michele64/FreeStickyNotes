@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.45.13
+**Version:** 1.45.14
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 

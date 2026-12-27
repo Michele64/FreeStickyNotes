@@ -30,6 +30,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -463,6 +464,10 @@ class LyricsController(QObject):
         self.fetcher.result.connect(self._on_online)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
+        self._disp = None          # Grundlage der Zwischenablesung (siehe _render_words)
+        self.word_timer = QTimer(self)
+        self.word_timer.setInterval(100)     # MPRIS liefert 1×/s, Wortwechsel alle 200–400 ms
+        self.word_timer.timeout.connect(self._render_words)
 
     def _opt(self, key, default=False):
         try:
@@ -558,6 +563,8 @@ class LyricsController(QObject):
         if self.active_id == noteId:
             self.active_id = None
             self.timer.stop()
+            self.word_timer.stop()
+            self._disp = None
             self._last_key = None
             self._cleared_on_stop = False
             self.cleared.emit(noteId)
@@ -568,6 +575,27 @@ class LyricsController(QObject):
         if self.active_id:
             self._last_key = None     # Ergebnis neu anzeigen
             self._tick()
+
+    def _render_words(self):
+        """Zwischenablesung: Position aus der letzten Probe hochrechnen und nur die Anzeige
+        neu bauen. MPRIS liefert die Position 1×/s, Wortwechsel passieren alle ~200–400 ms –
+        ohne diese Hochrechnung werden Wörter übersprungen und die Markierung hinkt nach."""
+        d = self._disp
+        if not d or not self.active_id or d["status"] != "Playing" or not d["synced"]:
+            return
+        pos = d["pos_ms"]
+        if pos is None:
+            return
+        pos += int((time.monotonic() - d["pos_time"]) * 1000)
+        rows, rel_offset, cur_word = self._lyric_rows(d["text"], d["synced"], d["status"], pos, d["words"])
+        plain = d["head"] + "\n" + "\n".join(r[0] for r in rows)
+        html = "<p>%s</p>" % _esc(d["head"]) + "".join(r[1] for r in rows)
+        offset = (len(d["head"]) + 1 + rel_offset) if rel_offset >= 0 else -1
+        key = (d["tkey"], d["suffix"], offset, d["status"], cur_word)
+        if key == self._last_key:
+            return
+        self._last_key = key
+        self.updated.emit(self.active_id, html, plain, offset)
 
     def _tick(self):
         if not self.active_id:
@@ -692,8 +720,12 @@ class LyricsController(QObject):
                 or (osynced and not synced)                         # ungetimt: getimt bevorzugen
                 or (osynced and owords and _lyrics_match(otext, text)))   # gleicher Text: Wortdaten
             if usable:
+                # Quelle nur dann als "online" kennzeichnen, wenn der Text wirklich von dort
+                # kommt; bei eigenen getimten Datei-Lyrics werden nur die Wortzeiten geliehen.
+                replaced = not text or not synced
                 text, synced, words = otext, osynced, owords
-                suffix = " · " + self.tr("online")
+                if replaced:
+                    suffix = " · " + self.tr("online")
                 if path and (not file_lyrics or local_untimed):
                     # "new": Datei hat keine eigenen Lyrics; "upgrade": vorhandene ungetimte
                     # werden nach Inhaltsabgleich durch die getimten ersetzt. Passen Künstler/
@@ -716,6 +748,16 @@ class LyricsController(QObject):
             html = "<p>%s</p>" % _esc(head) + "".join(r[1] for r in rows)
             offset = (len(head) + 1 + rel_offset) if rel_offset >= 0 else -1
             key = (tkey, suffix, offset, status, cur_word)
+            # Grundlage der Zwischenablesung: Position dieser Probe plus Zeitstempel, damit
+            # die Wortmarkierung zwischen den MPRIS-Abtastungen weiterläuft.
+            self._disp = {"head": head, "text": text, "synced": synced, "words": words,
+                          "status": status, "pos_ms": pos_ms, "pos_time": time.monotonic(),
+                          "tkey": tkey, "suffix": suffix}
+            if status == "Playing" and synced:
+                if not self.word_timer.isActive():
+                    self.word_timer.start()
+            else:
+                self.word_timer.stop()
             return (html, plain, offset, key, embed)
 
         # 4: keine Lyrics - Titel-Infos, damit die Notiz nicht leer bleibt
@@ -731,6 +773,8 @@ class LyricsController(QObject):
         plain = head + "\n" + info + ("\n" + "\n".join(rows) if rows else "")
         html = ("<p>%s</p><p style='text-align:center'><i>%s</i></p>" % (_esc(head), _esc(info))
                 + "".join("<p style='text-align:center'>%s</p>" % _esc(r) for r in rows))
+        self._disp = None
+        self.word_timer.stop()
         return (html, plain, -1, (tkey, suffix, "info", tuple(rows)), embed)
 
     def _lyric_rows(self, text, synced, status, pos_ms, words=None):

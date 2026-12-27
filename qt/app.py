@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.46.3
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.46.4
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -19,7 +19,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.46.3"
+APP_VERSION = "1.46.4"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -327,9 +327,8 @@ def set_autostart(on):
                     winreg.DeleteValue(k, "FreieHaftnotizen")
                 except OSError:
                     pass
-        if not on:
-            for p in _autostart_paths():                         # Verknüpfung aus install_win.ps1 -Autostart
-                p.unlink(missing_ok=True)
+        for p in _autostart_paths():                             # älteren Installer-Link durch den Registry-Eintrag ersetzen
+            p.unlink(missing_ok=True)
         return
     if PUPPY:                                            # Puppy Linux: Skript im Startordner statt .desktop in ~/.config/autostart
         path = _autostart_paths()[0]
@@ -919,7 +918,23 @@ class Backend(QObject):
         p.start()
 
 
+def _configure_windows_qt():
+    """Vor QApplication: Workaround gegen den beobachteten Windows-Menüabsturz und fremde QML-Importpfade."""
+    if sys.platform != "win32":
+        return
+    os.environ.pop("QML_IMPORT_PATH", None)
+    os.environ.pop("QML2_IMPORT_PATH", None)
+    current = os.environ.get("QT_QPA_PLATFORM", "")
+    platform_parts = current.split(":") if current else ["windows"]
+    if platform_parts[0] != "windows":                       # explizite Testplattformen wie "offscreen" bleiben erhalten
+        return
+    options = [option for option in platform_parts[1:] if option and not option.startswith("menus=")]
+    options.append("menus=none")
+    os.environ["QT_QPA_PLATFORM"] = ":".join(["windows"] + options)
+
+
 def main():
+    _configure_windows_qt()
     DATA.mkdir(parents=True, exist_ok=True)
     if WIN:
         # Der native Windows-Stil zeichnet Schaltflächen/Auswahlfelder selbst (hell, ignoriert die Palette) - im Dark Mode weiße Schrift auf weiß.

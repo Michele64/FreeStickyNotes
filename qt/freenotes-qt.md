@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.46.3
+**Version:** 1.46.4
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -55,6 +55,8 @@ In der App selbst:
 * Systemabschnitt: Bei Puppy laufen die `~/Startup`-Skripte vor der Leiste, beim Autostart fehlt der Abschnitt also noch. `main()` prüft ihn alle 4 s (`shelf_sync`), meldet das Symbol beim Auftauchen mit `tray.setVisible(False)`/`tray.show()` neu an und blendet das Ersatz-Symbol (`corner_widget()`) aus; ohne Abschnitt bleibt es sichtbar und rutscht nach, wenn die Leiste Platz reserviert. Testhilfe: `--shelf-test`.
 
 ## Änderungsprotokoll
+
+- **1.46.4** – Windows: Für den beobachteten Absturz des Tray-Kontextmenüs mit `STATUS_STACK_OVERFLOW` (`0xC00000FD`) setzt `_configure_windows_qt()` vor der `QApplication` zentral `QT_QPA_PLATFORM=windows:menus=none` und leert `QML_IMPORT_PATH` sowie `QML2_IMPORT_PATH`. Die Option und der Auto-Modus für native Menüs bei `QQuickApplicationWindow` sind im Qt-6.12.1-Quelltext bestätigt; ohne native Menüs verwendet das Tray-Icon sein klassisches `QMenu`. Die zuvor vermutete gemeinsame `QWindowsPopupMenu`-Instanz von Haupt- und Untermenü existiert dort nicht (`createSubMenu()` erzeugt ein neues `QWindowsMenu`), die genaue Ursache bleibt daher offen. Der zentrale Workaround gilt für direkte Starts, Startmenü, Updates und Autostart. `install_win.ps1` migriert vorhandene Registry- oder Startordner-Autostarts in den einheitlichen Registry-Eintrag `FreieHaftnotizen`, entfernt alte Links und beim Deinstallieren auch den Registry-Eintrag. Der manuelle Test der vollständigen App unter Windows ist erfolgt.
 
 - **1.46.3** – Puppy Linux, dritter echter Lauf: Beim Autostart blieb das Symbol im Systemabschnitt weg (aus dem Menü gestartet war es da). Ursache: `~/Startup` läuft vor der Leiste, `isSystemTrayAvailable()` war zu diesem Zeitpunkt falsch, und Qt meldet das Symbol danach nicht von selbst an. `main()` prüft den Abschnitt jetzt alle 4 s (`shelf_sync`), meldet das Symbol beim Auftauchen mit `setVisible(False)`/`show()` neu an und blendet das Ersatz-Symbol aus; verschwindet der Abschnitt, kommt es zurück, und es rutscht nach, sobald die Leiste Platz reserviert. Neu: Testhilfe `--shelf-test` (gibt alle 4 s aus, was die App vom Abschnitt hält). Geprüft auf einem X-Server ohne Leiste und mit isoliertem D-Bus: vorher „nein | Ersatz-Symbol sichtbar“, nach dem Start von `stalonetray` „ja | Ersatz-Symbol aus“. Auf echter Puppy-Hardware noch nicht nachgestellt. Zusätzlich in derselben Version: Unter Windows 11 stürzte das Öffnen der Einstellungen mit `STATUS_STACK_OVERFLOW` (`0xC00000FD`) ab. Die drei ScrollViews in `qml/Settings.qml` setzen die vertikale Scrollbar jetzt auf `AlwaysOn`, um die vermutete rekursive Rückkopplung zwischen `availableWidth`, Inhaltshöhe und Grid-Breite zu unterbrechen. QML-Lint, Offscreen-Start und UI-Checks für Linksbündigkeit, Ordnerbutton und Pfadkonvertierung bestanden; auf dem betroffenen Windows-System noch nicht nachgestellt.
 

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.46.3
+**Version:** 1.46.4
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE, Puppy Linux und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -94,7 +94,7 @@ Ab 1.43.0 kann zusätzlich ein vorhandener **Listen-Ordner** (Standard `Shopping
 
 Dateien in Notizen erhalten ein Symbol je Dateityp. Unter Einstellungen → „Dateisymbole“ wählbar: **Systemsymbole** (aus dem Symbolthema des Desktops; Standard) oder **Textsymbole** (▶ ▤ ☰ … ohne Symbolthema). Das Thema wird automatisch erkannt (gsettings, xfconf, KDE); mit `FSN_ICON_THEME=<Name>` lässt es sich vorgeben.
 
-## Windows (ab 1.9.0, ungetestet auf echter Hardware)
+## Windows (ab 1.9.0)
 
 Voraussetzung: Python 3.10 oder neuer (python.org mit Haken bei „Add python.exe to PATH“, oder `winget install Python.Python.3.12`) und Internet für die einmalige PySide6-Installation (ca. 300 MB).
 
@@ -105,6 +105,10 @@ FreeStickyNotes-Qt\qt\install_win.bat -Remove      (deinstallieren, Notizen blei
 ```
 
 Das Skript legt `%LOCALAPPDATA%\freenotes-qt-app` (mit eigener Python-Umgebung) und einen Startmenü-Eintrag „Freie Haftnotizen“ an und startet die App. Das Symbol erscheint im Infobereich der Taskleiste (ggf. unter dem Pfeil „^“): Klick = Notizen ein-/ausblenden, Rechtsklick = Menü. Beim Update wird die laufende App beendet und neu gestartet. Notizen liegen in `%USERPROFILE%\.local\share\freenotes-qt`.
+
+Ab 1.46.4 setzt die App vor der `QApplication` unter Windows zentral `QT_QPA_PLATFORM=windows:menus=none` und leert `QML_IMPORT_PATH` sowie `QML2_IMPORT_PATH`. Das gilt für Startmenü, direkte Python-Aufrufe, Updates und Autostart. Der Workaround adressiert den beobachteten Stack Overflow im Tray-Kontextmenü; der manuelle Windows-Test ist erfolgt.
+
+Der Autostart liegt einheitlich im Registry-Wert `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\FreieHaftnotizen`. Der Installer übernimmt vorhandene Autostart-Einstellungen, migriert alte Startordner-Verknüpfungen dorthin und entfernt sie beim Deinstallieren zusammen mit dem Registry-Wert.
 
 Anpassungen für Windows: Es gibt keine Unix-Shell, deshalb führt das Programm seine internen Befehle (Notizen sichern, Bild aus der Zwischenablage einfügen, Bild kopieren) selbst aus. Dateisymbole kommen vom Explorer (Einstellung „Dateisymbole“). Bekannte Unterschiede: „Gepinnt“ (hinter allen Fenstern) lässt sich unter Windows nur näherungsweise umsetzen und verschwindet bei „Desktop anzeigen“ (Win+D); die Textmaske an der Papierecke braucht GPU-Rendering.
 

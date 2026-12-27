@@ -1,9 +1,10 @@
-﻿# Free Sticky Notes (Qt) 1.39.12 - Installation fuer Windows (ohne Administratorrechte)
+﻿# Free Sticky Notes (Qt) 1.46.4 - Installation fuer Windows (ohne Administratorrechte)
 # Aufruf (PowerShell):  .\install_win.ps1               installieren/aktualisieren
 #                       .\install_win.ps1 -Autostart    zusaetzlich beim Anmelden starten
 #                       .\install_win.ps1 -Remove       deinstallieren (Notizen in %USERPROFILE%\.local\share\freenotes-qt bleiben erhalten)
 # Einfacher: install_win.bat per Doppelklick starten.
 # Ergebnis: %LOCALAPPDATA%\freenotes-qt-app, Startmenue-Eintrag "Freie Haftnotizen", Symbol im Infobereich der Taskleiste
+# Die App setzt den Windows-Qt-Workaround selbst vor der QApplication; alle Startwege nutzen pythonw.exe app.py.
 param([switch]$Autostart, [switch]$Remove)
 $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -12,6 +13,7 @@ $Programs = [Environment]::GetFolderPath('Programs')
 $Startup = [Environment]::GetFolderPath('Startup')
 $Lnk = Join-Path $Programs 'Freie Haftnotizen.lnk'
 $LnkAuto = Join-Path $Startup 'Freie Haftnotizen.lnk'
+$RunKeyPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $Steps = 6
 function Step($n, $text) {
     Write-Progress -Activity 'Freie Haftnotizen installieren' -Status $text -PercentComplete (($n - 1) * 100 / $Steps)
@@ -34,10 +36,14 @@ function Stop-App {
 if ($Remove) {
     Stop-App | Out-Null
     Remove-Item -Force -ErrorAction SilentlyContinue $Lnk, $LnkAuto
+    Remove-ItemProperty -Path $RunKeyPath -Name 'FreieHaftnotizen' -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $App
     Write-Host 'Entfernt. Notizen und Einstellungen bleiben in %USERPROFILE%\.local\share\freenotes-qt erhalten.'
     exit 0
 }
+
+$ExistingRun = Get-ItemProperty -Path $RunKeyPath -Name 'FreieHaftnotizen' -ErrorAction SilentlyContinue
+$HadAutostart = $Autostart -or (Test-Path $LnkAuto) -or ($null -ne $ExistingRun)
 
 # ---- 1. Python suchen (PySide6 braucht Python 3.10 oder neuer) ----
 Step 1 'Python suchen'
@@ -128,8 +134,8 @@ $ErrorActionPreference = $old
 Remove-Item -Force -ErrorAction SilentlyContinue $MkPy
 Remove-Item Env:\QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 
-# ---- 6. Verknuepfungen ----
-Step 6 'Startmenue-Eintrag anlegen'
+# ---- 6. Verknuepfungen und Autostart ----
+Step 6 'Verknuepfungen und Autostart einrichten'
 function New-Shortcut($path) {
     $ws = New-Object -ComObject WScript.Shell
     $s = $ws.CreateShortcut($path)
@@ -141,10 +147,14 @@ function New-Shortcut($path) {
     $s.Save()
 }
 New-Shortcut $Lnk
-if ($Autostart) {
-    New-Shortcut $LnkAuto
-    Write-Host '      Autostart beim Anmelden eingerichtet.'
+if ($HadAutostart) {
+    New-Item -Force -Path $RunKeyPath | Out-Null
+    $RunCommand = '"{0}" "{1}"' -f @($VPyw, (Join-Path $App 'app.py'))
+    New-ItemProperty -Path $RunKeyPath -Name 'FreieHaftnotizen' -Value $RunCommand -PropertyType String -Force | Out-Null
+    Remove-Item -Force -ErrorAction SilentlyContinue $LnkAuto
+    Write-Host '      Autostart beim Anmelden eingerichtet (Registry).'
 }
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $App 'start_win.bat')
 Write-Progress -Activity 'Freie Haftnotizen installieren' -Completed
 
 Start-Process -FilePath $VPyw -ArgumentList ('"' + (Join-Path $App 'app.py') + '"') -WorkingDirectory $App

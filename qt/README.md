@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.45.12
+**Version:** 1.45.13
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -38,13 +38,19 @@ erhalten: Die Notiz wird leer gespeichert, nach dem Start erscheint der Liedtext
 die ursprüngliche Sync-Einstellung der Notiz bleibt dabei erhalten. Quellen der Reihe nach: eingebettete Tags in der
 Audiodatei, eine .lrc/.txt-Datei mit gleichem Namen daneben, optional die Online-Suche bei lrclib.net
 (überträgt Interpret/Titel/Album/Dauer; in den Einstellungen abschaltbar) und optional das Schreiben
-gefundener Texte in die Audiodatei (ebenfalls einstellbar, standardmäßig aus; vorhandene Liedtexte werden
-nie überschrieben). Bei synchronisierten Texten wird die aktuelle Zeile fett in der Komplementärfarbe der Notiz markiert und die Notiz scrollt
+gefundener Texte in die Audiodatei (ebenfalls einstellbar, standardmäßig aus; vorhandene
+ungetimte Liedtexte werden nur nach einem Inhaltsabgleich durch getimte ersetzt). Bei synchronisierten Texten wird die aktuelle Zeile fett in der Komplementärfarbe der Notiz markiert und die Notiz scrollt
 mit (Teleprompter, oberes Drittel). Haben die gefundenen Lyrics Zeitstempel, steht hinter der Quelle zusätzlich
-„timed“ (z. B. „eingebettet · timed“). Sind die lokalen Lyrics nicht getimt, die Online-Treffer aber schon,
-ersetzen die getimten Online-Lyrics die lokalen in der Anzeige. Ist außerdem „Einbetten“ aktiv, wird der
+„timed“ (z. B. „eingebettet · timed“). Liefert lrclib zusätzlich Wort-Zeitstempel, ist in der markierten
+Zeile außerdem das gerade gesungene Wort unterstrichen und hinter der Quelle steht „word“ statt „timed“
+(die Online-Suche wird dafür einmal pro Titel auch dann gefragt, wenn die Datei schon getimte Lyrics hat –
+übernommen wird sie nur bei übereinstimmendem Text). Sind die lokalen Lyrics nicht getimt, die Online-Treffer aber schon,
+ersetzen die getimten Online-Lyrics die lokalen in der Anzeige. Fehlen der getimten Fassung die
+Strophenumbrüche (lrclib führt sie nur im Klartext mit), werden sie daraus übernommen, solange beide
+Fassungen zeilengleich sind. Ist außerdem „Einbetten“ aktiv, wird der
 Datei-Tag ersetzt – aber nur nach einem **Inhaltsabgleich**: Stimmen die vorhandenen und die getimten Lyrics
-inhaltlich überein (Zeitstempel und Formatierung werden dabei ignoriert), wird der ungetimte Tag durch den
+inhaltlich überein (Zeitstempel, Ad-libs in Klammern, Refrain-Marken und Formatierung werden dabei
+ignoriert; verglichen werden die Wörter), wird der ungetimte Tag durch den
 getimten ersetzt; bei abweichendem Inhalt bleibt die Datei unverändert. Voraussetzung: `mutagen` (install.sh installiert es bei Bedarf nach).
 
 Auch der **notiz-interne Player** wird erkannt: Er spricht kein MPRIS, meldet seinen Zustand deshalb

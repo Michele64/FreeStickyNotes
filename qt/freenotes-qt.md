@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.12
+**Version:** 1.45.13
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.13** – Liedtext-Funktion, drei Punkte. **(1) Einbetten** greift jetzt auch bei abweichender Schreibweise: Der Inhaltsabgleich vor dem Ersetzen ungetimter Tags verglich zeichenweise über Zeilen und blieb bei „Chorus:“-Marken, `(ohohoho)`-Ad-libs und `|:`-Zeichen unter der Schwelle (0,246 statt 0,30). Jetzt wird die Wortfolge ohne Zeitstempel, Ad-libs, Struktur-Marken und Satzzeichen verglichen – derselbe Song 0,715, ein fremder Songtext 0,035, Schwellen unverändert. **(2) Absätze:** Die Strophen-Leerzeilen aus `plainLyrics` werden in die getimte Fassung übernommen, wenn beide zeilengleich sind (lrclib liefert `syncedLyrics` ohne Leerzeilen); Offsets, Markierung und Teleprompter bleiben stimmig. **(3) Wortgenaue Markierung:** Die Wort-Zeitstempel aus dem `lyricsfile` (YAML) werden ausgewertet, das aktuelle Wort der markierten Zeile ist zusätzlich unterstrichen, das Badge zeigt „word“ statt „timed“ (zehn Sprachen). Weil die Datei nur Zeilenstempel kennt, fragt der Controller einmal pro Titel auch bei getimten Datei-Lyrics online und übernimmt nur bei übereinstimmendem Text (Wortüberdeckung ≥ 0,8); eingebettet wird nur, wenn die Datei keine oder ungetimte Lyrics hat. Geprüft mit 23 Python- und 19 JS-Checks.
 
 - **1.45.12** – Einstellungsfenster überarbeitet: neuer Tab **„Listen“** neben „Sync“ (`qml/Settings.qml`). „Sync“ enthält nur noch Notizen und Notes-App mit den Abschnitten „Account“ und „Notes app“, „Listen“ die beiden Listen-Kanäle mit „Nextcloud“ und „Lokaler Ordner“. „Schließen“ sitzt in einem festen Fußbereich unter den Tabs statt am Ende des scrollenden Inhalts und bleibt damit immer erreichbar; Esc schließt das Fenster und nimmt vorher den Fokus vom Feld, damit ein noch nicht übernommener Feldinhalt übernommen wird. Die Inhaltsbreite richtet sich nach der Ansicht statt nach der Fensterbreite (rechts schneidet die Bildlaufleiste nichts mehr ab), unten bleibt Abstand. Der Tab „Allgemein“ beginnt wie im Plasmoid mit der Überschrift „Neue Notizen“. Neue Texte in allen 10 Sprachen.
 

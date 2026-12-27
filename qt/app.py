@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.45.10
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.45.11
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -19,7 +19,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.45.10"
+APP_VERSION = "1.45.11"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -813,11 +813,12 @@ def main():
         # "Basic" richtet sich nach der Palette und sieht auf allen Systemen gleich aus.
         from PySide6.QtQuickControls2 import QQuickStyle
         QQuickStyle.setStyle("Basic")
+    # Vor QApplication setzen: Sonst kann Qt unter Debian/Portal zuerst eine andere Application-ID registrieren.
+    QApplication.setApplicationName("freenotes-qt")
+    QApplication.setDesktopFileName("org.chesi.freenotes-qt")
     app = QApplication(sys.argv)
-    app.setApplicationName("freenotes-qt")
     app.setApplicationDisplayName("Free Sticky Notes")
     app.setQuitOnLastWindowClosed(False)
-    app.setDesktopFileName("org.chesi.freenotes-qt")
 
     lock = QLockFile(str(DATA / "app.lock"))
     lock.setStaleLockTime(0)

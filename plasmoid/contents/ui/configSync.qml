@@ -137,7 +137,7 @@ KCM.SimpleKCM {
 
             QQC2.ToolTip {
                 visible: parent.hovered; delay: 400; timeout: 30000
-                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
+                contentItem: QQC2.Label { Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip; Kirigami.Theme.inherit: false; color: Kirigami.Theme.textColor; width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
             }
         }
 
@@ -163,7 +163,7 @@ KCM.SimpleKCM {
 
             QQC2.ToolTip {
                 visible: parent.hovered; delay: 400; timeout: 30000
-                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
+                contentItem: QQC2.Label { Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip; Kirigami.Theme.inherit: false; color: Kirigami.Theme.textColor; width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
             }
         }
 
@@ -178,7 +178,7 @@ KCM.SimpleKCM {
                 hoverEnabled: true
                 QQC2.ToolTip {
                     visible: parent.hovered; delay: 400; timeout: 30000
-                    contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check.") }
+                    contentItem: QQC2.Label { Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip; Kirigami.Theme.inherit: false; color: Kirigami.Theme.textColor; width: Kirigami.Units.gridUnit * 20; wrapMode: Text.Wrap; text: i18n("Changes are noticed within about 20 seconds anyway (and sent about 45 seconds after you edit). This interval is only a safety net: a full sync that also catches anything missed. 0 turns off the periodic sync and the 20-second check.") }
                 }
             }
             QQC2.Label { text: syncIntervalSpin.value === 0 ? i18n("(0 = only after changes and manually)") : i18n("minutes") }
@@ -219,7 +219,7 @@ KCM.SimpleKCM {
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
             QQC2.ToolTip {
                 visible: parent.hovered; delay: 400; timeout: 30000
-                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored.") }
+                contentItem: QQC2.Label { Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip; Kirigami.Theme.inherit: false; color: Kirigami.Theme.textColor; width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing folder becomes a tab in one sticky-note window for the folder. Editing works in both directions. Use the tab menu to create, rename or close files. The folder is separate from normal note sync and the Notes app. Subfolders, images and other file formats are ignored.") }
             }
         }
 
@@ -259,7 +259,7 @@ KCM.SimpleKCM {
             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
             QQC2.ToolTip {
                 visible: parent.hovered; delay: 400; timeout: 30000
-                contentItem: QQC2.Label { width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
+                contentItem: QQC2.Label { Kirigami.Theme.colorSet: Kirigami.Theme.Tooltip; Kirigami.Theme.inherit: false; color: Kirigami.Theme.textColor; width: Kirigami.Units.gridUnit * 22; wrapMode: Text.Wrap; text: i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
             }
         }
 

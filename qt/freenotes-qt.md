@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.10
+**Version:** 1.45.11
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.11** – Lokaler Listen-Ordner: Löschen neu angelegter Tabs korrigiert. Pfad und Base-Hash werden vor dem Entfernen aus dem `ListModel` gesichert; eigene laufende Schreib-/Rename-Vorgänge aktualisieren den wartenden Löschauftrag. Gelöschte Dateien tauchen nicht mehr sofort wieder auf. Extern geänderte Dateien bleiben durch den Konfliktschutz erhalten. Geprüft mit dem echten QML-Code in drei isolierten Tests (leere, bearbeitete und umbenannte Datei). Zusätzlich in 1.45.11: „Letzter Abgleich“ ist in den Qt/X11-Einstellungen wieder linksbündig; der lokale Listen-Ordner hat einen Button mit nativem System-Ordnerdialog inklusive Linux-/Windows-Pfadumwandlung. Beim Start unter Debian werden Application-Name und Desktop-File-Name statisch vor der `QApplication`-Erzeugung gesetzt, damit die Portal-Registrierung nicht bereits mit einer anderen Application-ID erfolgt.
 
 - **1.45.10** – Liedtext-Anzeige: eigener **Text-Renderer** statt des Editors – der Liedtext wird von einem `Text`-Element gezeichnet (Glyph-Cache, Graustufen) statt vom `TextArea` (`QTextDocument`/FreeType mit LCD-Subpixel) und wirkt dadurch so glatt wie die Listen-Tabs. Der Editor bleibt unberührt und ist während der Anzeige ausgeblendet. Für den Teleprompter misst ein unsichtbarer `TextEdit`-Zwilling (`lyricsMeasure`) die Zeilenposition, weil `Text` in Qt 6.12 kein `positionToRectangle` hat; gleiches Layout, gleiche Breite/Schrift/Innenabstände, Text wird synchron zugewiesen. Geprüft mit 10 Checks (HTML/Klartext/Offsets, Orakel-Geometrie, Markierung im Bild) und dem echten Dialog mit Stub-Controller (Scroll-Offset 128 px bei 291 px Inhalt).
 

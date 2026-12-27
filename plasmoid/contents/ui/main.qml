@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.45.10
+    * Version 1.45.11
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.10"
+    readonly property string appVersion: "1.45.11"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -1555,6 +1555,8 @@ PlasmoidItem {
         var written = res.written || [];
         for (var k = 0; k < written.length; ++k) {
             var w = written[k], i = indexOfListFile(w.id, folderKey);
+            if (localPendingDelete && localPendingDelete.id === w.id)
+                localPendingDelete.baseHash = w.hash;   // eigener Schreiblauf: Lösch-Vorbedingung nachführen
             if (i < 0)
                 continue;
             listFilesModel.setProperty(i, "baseHash", w.hash);
@@ -1593,6 +1595,8 @@ PlasmoidItem {
         if (i < 0)
             return;
         var o = listFilesModel.get(i);
+        // ListModel-Objekte werden durch remove ungültig: Löschdaten vorher kopieren.
+        var path = String(o.path || ""), baseHash = String(o.baseHash || "");
         listFilesModel.remove(i);                 // Tab sofort aus dem Fenster nehmen (wie Nextcloud-Kanal)
         delete localDirty[noteId];
         refreshListContainer(folderKey);
@@ -1600,7 +1604,7 @@ PlasmoidItem {
         saveNow();
         if (!localListSyncOn)
             return;                               // Kanal aus: nur aus dem Fenster nehmen, die Datei bleibt bestehen
-        localPendingDelete = { folderKey: folderKey, id: noteId, path: o.path, baseHash: o.baseHash || "" };
+        localPendingDelete = { folderKey: folderKey, id: noteId, path: path, baseHash: baseHash };
         flushLocalDelete();
     }
 
@@ -1635,6 +1639,10 @@ PlasmoidItem {
                 saveNow();
             }
         } else if (act && act.cmd === "rename") {
+            if (localPendingDelete && localPendingDelete.id === act.id) {
+                localPendingDelete.path = res.path;       // eigener Rename: Ziel für das wartende Löschen übernehmen
+                localPendingDelete.baseHash = res.hash;
+            }
             var i = indexOfListFile(act.id, folderKey);
             if (i >= 0) {
                 listFilesModel.setProperty(i, "path", res.path);

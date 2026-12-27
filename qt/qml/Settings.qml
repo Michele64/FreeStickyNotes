@@ -43,8 +43,17 @@ QQC2.ApplicationWindow {
         selectedColor: cfg.textColor
         onAccepted: win.setv("textColor", selectedColor.toString().substring(0, 7).toLowerCase())
     }
+    FolderDialog {
+        id: localFolderDialog
+        title: T.i18n("Local list folder:")
+        onAccepted: win.setv("localListsFolder", win.urlToPath(selectedFolder))
+    }
 
     function setv(k, v) { cfg[k] = v; }
+    function urlToPath(u) {
+        var p = decodeURIComponent(String(u).replace(/^file:\/\//, ""));
+        return /^\/[A-Za-z]:[\/\\]/.test(p) ? p.substring(1) : p;
+    }
     // Letzter Stand des Abgleichs ("code|detail|zeit")
     function syncStatusText(st) {
         var p = String(st || "").split("|");
@@ -311,8 +320,9 @@ QQC2.ApplicationWindow {
                 enabled: cfg.syncEnabled
                 QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
             }
-            Item { width: 1; height: 1; visible: win.syncStatusText(cfg.syncStatus) !== "" }
+            Item { Layout.columnSpan: 2; width: 1; height: 1; visible: win.syncStatusText(cfg.syncStatus) !== "" }
             QQC2.Label {
+                Layout.columnSpan: 2
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 opacity: 0.8
@@ -361,15 +371,24 @@ QQC2.ApplicationWindow {
                 onToggled: win.setv("localListsEnabled", checked)
             }
             QQC2.Label { text: T.i18n("Local list folder:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.localListsEnabled }
-            QQC2.TextField {
+            RowLayout {
                 Layout.fillWidth: true
                 enabled: cfg.localListsEnabled
-                placeholderText: "~/Listen"
-                text: cfg.localListsFolder
-                onEditingFinished: win.setv("localListsFolder", text.trim())
-                QQC2.ToolTip {
-                    visible: parent.hovered; delay: 400; timeout: 30000
-                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
+                QQC2.TextField {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    enabled: cfg.localListsEnabled
+                    placeholderText: "~/Listen"
+                    text: cfg.localListsFolder
+                    onEditingFinished: win.setv("localListsFolder", text.trim())
+                    QQC2.ToolTip {
+                        visible: parent.hovered; delay: 400; timeout: 30000
+                        contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Each .txt, .md or .lst file directly in this existing local folder becomes a tab in one sticky-note window for the folder. Editing works in both directions: changes are written to the files directly, and external changes are merged in. Use the tab menu to create, rename or close files. Subfolders, images and other file formats are ignored. This channel works without Nextcloud and in parallel to it.") }
+                    }
+                }
+                QQC2.Button {
+                    text: T.i18n("Choose…")
+                    onClicked: localFolderDialog.open()
                 }
             }
             Item { width: 1; height: 1 }

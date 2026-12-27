@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
-    * Version 1.45.10
+    * Version 1.45.11
  */
 import QtQuick
 import QtQuick.Shapes
@@ -1084,6 +1084,8 @@ Item {
         var written = res.written || [];
         for (var k = 0; k < written.length; ++k) {
             var w = written[k], i = indexOfListFile(w.id, folderKey);
+            if (localPendingDelete && localPendingDelete.id === w.id)
+                localPendingDelete.baseHash = w.hash;   // eigener Schreiblauf: Lösch-Vorbedingung nachführen
             if (i < 0)
                 continue;
             listFilesModel.setProperty(i, "baseHash", w.hash);
@@ -1122,6 +1124,8 @@ Item {
         if (i < 0)
             return;
         var o = listFilesModel.get(i);
+        // ListModel-Objekte werden durch remove ungültig: Löschdaten vorher kopieren.
+        var path = String(o.path || ""), baseHash = String(o.baseHash || "");
         listFilesModel.remove(i);                 // Tab sofort aus dem Fenster nehmen (wie Nextcloud-Kanal)
         delete localDirty[noteId];
         refreshListContainer(folderKey);
@@ -1129,7 +1133,7 @@ Item {
         saveNow();
         if (!localListSyncOn)
             return;                               // Kanal aus: nur aus dem Fenster nehmen, die Datei bleibt bestehen
-        localPendingDelete = { folderKey: folderKey, id: noteId, path: o.path, baseHash: o.baseHash || "" };
+        localPendingDelete = { folderKey: folderKey, id: noteId, path: path, baseHash: baseHash };
         flushLocalDelete();
     }
 
@@ -1164,6 +1168,10 @@ Item {
                 saveNow();
             }
         } else if (act && act.cmd === "rename") {
+            if (localPendingDelete && localPendingDelete.id === act.id) {
+                localPendingDelete.path = res.path;       // eigener Rename: Ziel für das wartende Löschen übernehmen
+                localPendingDelete.baseHash = res.hash;
+            }
             var i = indexOfListFile(act.id, folderKey);
             if (i >= 0) {
                 listFilesModel.setProperty(i, "path", res.path);

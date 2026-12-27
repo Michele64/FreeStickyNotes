@@ -600,6 +600,9 @@ msgstr "incorporato"
 msgid "timed"
 msgstr "sincronizzato"
 
+msgid "word"
+msgstr "per parola"
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr "Scrive i testi trovati online nel file audio (tag ID3, commento Vorbis o MP4) così da trovarli localmente la prossima volta. I testi esistenti vengono sostituiti solo dopo un controllo del contenuto (versioni non sincronizzate con quelle sincronizzate dello stesso testo)."
 
@@ -706,3 +709,21 @@ msgstr "Sincronizzazione elenco locale non riuscita: %1"
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
 msgstr "Chiudendo questa scheda viene eliminato anche il file «%1» nella cartella locale."
+
+msgid "Lists"
+msgstr "Elenchi"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Local folder"
+msgstr "Cartella locale"
+
+msgid "Notes app"
+msgstr "App Notes"
+
+msgid "Uses the Nextcloud account from the “Sync” page."
+msgstr "Usa l’account Nextcloud della pagina «Sincronizzazione»."

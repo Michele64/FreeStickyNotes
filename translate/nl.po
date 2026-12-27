@@ -600,6 +600,9 @@ msgstr "ingesloten"
 msgid "timed"
 msgstr "getimed"
 
+msgid "word"
+msgstr "per woord"
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr "Schrijft online gevonden songteksten naar het audiobestand (ID3-, Vorbis-commentaar- of MP4-tag) zodat ze de volgende keer lokaal worden gevonden. Bestaande songteksten worden alleen na een inhoudscontrole vervangen (ongesynchroniseerde door gesynchroniseerde versies van dezelfde tekst)."
 
@@ -706,3 +709,21 @@ msgstr "Lokale lijstsynchronisatie mislukt: %1"
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
 msgstr "Als u dit tabblad sluit, wordt ook het bestand „%1“ in de lokale map verwijderd."
+
+msgid "Lists"
+msgstr "Lijsten"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Local folder"
+msgstr "Lokale map"
+
+msgid "Notes app"
+msgstr "Notes-app"
+
+msgid "Uses the Nextcloud account from the “Sync” page."
+msgstr "Gebruikt het Nextcloud-account van de pagina ‘Synchronisatie’."

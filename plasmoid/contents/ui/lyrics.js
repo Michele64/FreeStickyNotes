@@ -144,6 +144,37 @@ function cleanMeta(meta, path) {
 }
 
 
+// ---------------------------------------------------------------- Textvergleich
+// Port von _lyric_words/_lyrics_match (lyrics.py): Wortfolge ohne Zeitstempel, Ad-libs,
+// Struktur-Marken und Satzzeichen. Dient der Entscheidung, ob ein Online-Treffer mit
+// Wort-Zeitstempeln denselben Text zeigt wie die lokal eingebettete Fassung.
+var LYRIC_MARKERS = /^(chorus|refrain|strophe|verse|bridge|intro|outro|prechorus|hook)$/;
+
+function lyricWords(t) {
+    var out = [], lines = String(t || "").toLowerCase().split("\n");
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].replace(/\[\d+:\d+(?:[.:]\d+)?\]/g, " ")
+                            .replace(/\([^)]*\)/g, " ")
+                            .replace(/\|:|\|/g, " ");
+        var m = line.match(/[0-9a-z\u00c0-\u00ff']+/g);
+        if (!m) continue;
+        for (var k = 0; k < m.length; k++)
+            if (!LYRIC_MARKERS.test(m[k])) out.push(m[k]);
+    }
+    return out;
+}
+
+function lyricsMatch(a, b, threshold) {
+    if (threshold === undefined) threshold = 0.8;
+    var la = lyricWords(a), lb = lyricWords(b), k;
+    var wa = {}, wb = {}, na = 0, nb = 0, common = 0;
+    for (k = 0; k < la.length; k++) if (!wa["w:" + la[k]]) { wa["w:" + la[k]] = 1; na++; }
+    for (k = 0; k < lb.length; k++) if (!wb["w:" + lb[k]]) { wb["w:" + lb[k]] = 1; nb++; }
+    if (!na || !nb) return false;
+    for (k in wa) if (wb[k]) common++;
+    return common / Math.min(na, nb) >= threshold;
+}
+
 // ---------------------------------------------------------------- Farbe (Port von _highlight_bg)
 function rgbToHls(r, g, b) {
     var maxc = Math.max(r, g, b), minc = Math.min(r, g, b);
@@ -207,8 +238,17 @@ function highlightBg(color) {
 
 // ---------------------------------------------------------------- Zeilen + Markierung
 // Port von _lyric_rows + dem Text-Zweig aus _build. bg = Markierungsfarbe.
-// Rueckgabe: {plain, html, offset} (offset = Dokumentposition der aktuellen Zeile oder -1)
-function buildLyrics(head, text, synced, status, posMs, bg) {
+// words (optional) = [[zeilen_ms, [[wort_ms, wort], ...]], ...] aus dem lyricsfile von
+// lrclib: das aktuelle Wort der markierten Zeile wird zusätzlich unterstrichen.
+// Rueckgabe: {plain, html, offset, word} (offset = Dokumentposition der aktuellen Zeile
+// oder -1, word = Index des aktuellen Worts oder -1)
+function buildLyrics(head, text, synced, status, posMs, bg, words) {
+    var wmap = {};
+    if (words) {
+        for (var wi = 0; wi < words.length; wi++) {
+            if (words[wi] && words[wi].length > 1) wmap[String(words[wi][0])] = words[wi][1];
+        }
+    }
     var curMs = null;
     if (synced && status === "Playing" && posMs !== null && posMs !== undefined) {
         var past = null;
@@ -220,6 +260,7 @@ function buildLyrics(head, text, synced, status, posMs, bg) {
     }
     var rows = [];           // [klartext, html]
     var relOffset = -1;
+    var curWord = -1;
     var pos = 0;
     var j = 0;               // Zeiger in synced fuer Zeilen ohne Stempel (z. B. SYLT)
     var lines = String(text).split("\n");
@@ -247,6 +288,23 @@ function buildLyrics(head, text, synced, status, posMs, bg) {
         var shown = disp ? esc(disp) : "&nbsp;";
         if (hit && relOffset < 0) {
             relOffset = pos;
+            var wl = curMs !== null ? wmap[String(curMs)] : null;
+            if (wl && wl.length) {
+                var joined = "", k2;
+                for (k2 = 0; k2 < wl.length; k2++) joined += wl[k2][1];
+                if (joined === disp) {
+                    var idx = -1;
+                    if (posMs !== null && posMs !== undefined) {
+                        for (k2 = 0; k2 < wl.length; k2++) if (wl[k2][0] <= posMs) idx = k2;
+                    }
+                    if (idx >= 0) {
+                        curWord = idx;
+                        shown = "";
+                        for (k2 = 0; k2 < wl.length; k2++)
+                            shown += (k2 === idx ? "<u>" + esc(wl[k2][1]) + "</u>" : esc(wl[k2][1]));
+                    }
+                }
+            }
             rows.push([disp, "<p style='margin:0;text-align:center'><b><span style='background-color:" + bg + "'>" +
                        shown + "</span></b></p>"]);
         } else {
@@ -257,7 +315,7 @@ function buildLyrics(head, text, synced, status, posMs, bg) {
     var plain = head + "\n" + rows.map(function (r) { return r[0]; }).join("\n");
     var html = "<p>" + esc(head) + "</p>" + rows.map(function (r) { return r[1]; }).join("");
     var offset = relOffset >= 0 ? head.length + 1 + relOffset : -1;
-    return { plain: plain, html: html, offset: offset };
+    return { plain: plain, html: html, offset: offset, word: curWord };
 }
 
 // Info-Anzeige ohne Lyrics (Zeilen sind bereits uebersetzt): {plain, html}

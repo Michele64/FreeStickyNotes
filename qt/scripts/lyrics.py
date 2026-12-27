@@ -341,23 +341,50 @@ def embed_lyrics(path, text, overwrite=False):
         return False
 
 
-def _norm_lyric_lines(text):
-    """Vergleichsform für den Inhaltsabgleich: Zeitstempel raus, kleingeschrieben, Leerzeilen weg."""
-    out = []
-    for line in text.splitlines():
-        line = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", "", line)
-        line = re.sub(r"\s+", " ", line).strip().lower()
-        if line:
-            out.append(line)
-    return out
+# Struktur-Marken ("Chorus:", "Refrain", ...) und Wiederholungszeichen gehören nicht zum
+# Liedtext; Klammerzusätze wie "(ohohoho)" sind Ad-libs und stehen nur in manchen Quellen.
+_STRUCT_RE = re.compile(r"^(chorus|refrain|strophe|verse|bridge|intro|outro|prechorus|hook)$", re.I)
+_ADLIB_RE = re.compile(r"\([^)]*\)")
+
+
+def _lyric_words(text):
+    """Wortfolge eines Liedtexts ohne Zeitstempel, Ad-libs, Struktur-Marken und Satzzeichen.
+
+    Wortweise verglichen sind Transkriptionen derselben Aufnahme robust gegen
+    unterschiedliche Zeilenumbrüche, ausgeschriebene Refrains (statt "Chorus") und
+    Ad-libs – genau das ließ den früheren Zeichenvergleich scheitern.
+    """
+    words = []
+    for line in str(text or "").splitlines():
+        line = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", " ", line)
+        line = _ADLIB_RE.sub(" ", line)
+        line = re.sub(r"\|:|\|", " ", line)
+        for w in re.findall(r"[^\W_]+", line.lower()):
+            if not _STRUCT_RE.match(w):
+                words.append(w)
+    return words
 
 
 def same_lyrics_content(a, b, threshold=0.75):
-    """Inhaltsabgleich zweier Liedtexte: stimmen sie überein (Zeitstempel/Formatierung egal)?"""
-    la, lb = _norm_lyric_lines(a), _norm_lyric_lines(b)
-    if not la or not lb:
+    """Inhaltsabgleich zweier Liedtexte: stimmen sie überein (Zeitstempel/Format egal)?
+
+    Verglichen wird die Wortfolge (siehe _lyric_words): Reihenfolge-Ähnlichkeit
+    >= threshold. Damit werden auch Fassungen erkannt, die sich in Zeilenumbrüchen,
+    Refrain-Marken und Ad-libs unterscheiden.
+    """
+    wa, wb = _lyric_words(a), _lyric_words(b)
+    if not wa or not wb:
         return False
-    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
+    return difflib.SequenceMatcher(None, wa, wb).ratio() >= threshold
+
+
+def _lyrics_match(a, b, threshold=0.8):
+    """Gleicher Liedtext? Wortmengen-Überdeckung (>= threshold), damit Refrain-
+    Wiederholungen und Formatunterschiede nicht stören."""
+    wa, wb = set(_lyric_words(a)), set(_lyric_words(b))
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= threshold
 
 
 def upgrade_embedded_lyrics(path, new_text, relaxed=False):
@@ -379,7 +406,7 @@ def upgrade_embedded_lyrics(path, new_text, relaxed=False):
 class _Fetcher(QObject):
     """Holt Online-Lyrics im Hintergrund-Thread; Ergebnis kommt per Signal an."""
 
-    result = Signal(object)  # (key, text, synced)
+    result = Signal(object)  # (key, text, synced, words, ha, ht)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -393,12 +420,12 @@ class _Fetcher(QObject):
 
     def _work(self, key, meta):
         try:
-            text, synced, ha, ht = online_lyrics(meta["artist"], meta["title"],
-                                                 meta["album"], meta["length_ms"])
+            text, synced, words, ha, ht = online_lyrics(meta["artist"], meta["title"],
+                                                        meta["album"], meta["length_ms"])
         except Exception:
-            text, synced, ha, ht = None, None, "", ""
+            text, synced, words, ha, ht = None, None, None, "", ""
         self._inflight.discard(key)
-        self.result.emit((key, text, synced, ha, ht))
+        self.result.emit((key, text, synced, words, ha, ht))
 
 
 # ---------------------------------------------------------------- Controller für die Notiz-Anzeige
@@ -427,7 +454,7 @@ class LyricsController(QObject):
         self.cfg = cfg
         self.tr = translate
         self.active_id = None
-        self._online_cache = {}   # tkey -> (text, synced); auch Negative-Ergebnisse
+        self._online_cache = {}   # tkey -> (text, synced, words, ha, ht); auch Negative-Ergebnisse
         self._last_key = None     # letzter gesendeter Inhalts-Schlüssel
         self._colors = {}         # noteId -> Notizfarbe ("#rrggbb") für die Komplementär-Markierung
         self._internal = None     # Zustand des notiz-internen Players (direkte Meldung, kein MPRIS)
@@ -536,8 +563,8 @@ class LyricsController(QObject):
             self.cleared.emit(noteId)
 
     def _on_online(self, payload):
-        key, text, synced, ha, ht = payload
-        self._online_cache[key] = (text, synced, ha, ht)
+        key, text, synced, words, ha, ht = payload
+        self._online_cache[key] = (text, synced, words, ha, ht)
         if self.active_id:
             self._last_key = None     # Ergebnis neu anzeigen
             self._tick()
@@ -646,42 +673,49 @@ class LyricsController(QObject):
 
         # 3: Online-Suche (lrclib.net), pro Titel gecacht - nur wenn die Option an ist.
         # Getimte Online-Treffer ersetzen ungetimte lokale Texte (nur dann wird die Zeile
-        # markiert); eingebettet wird nur, wenn die Datei selbst noch keine Lyrics hat.
+        # markiert); eingebettet wird nur, wenn die Datei selbst noch keine (getimten) Lyrics
+        # hat. Wort-Zeitstempel gibt es nur online: hat lrclib sie für denselben Text, wird
+        # die Anzeige von dort genommen (dann ist auch das aktuelle Wort markiert).
         embed = None
         online = self._opt("lyricsOnline", True)
         local_untimed = bool(text) and not synced
-        if online and (not text or local_untimed):
-            cached = self._online_cache.get(tkey)
-            if cached is not None:
-                otext, osynced, oha, oht = cached
-                if otext and (not text or osynced):
-                    text, synced = otext, osynced
-                    suffix = " · " + self.tr("online")
-                    if path:
-                        # "new": Datei hat keine eigenen Lyrics; "upgrade": vorhandene ungetimte
-                        # werden nach Inhaltsabgleich durch die getimten ersetzt. Passen Künstler/
-                        # Titel des Treffers plausibel zum Track, gilt die gesenkte Schwelle (0.30).
-                        relaxed = titles_plausible(meta["artist"], meta["title"], oha, oht)
-                        embed = (path, text, "new" if not file_lyrics else "upgrade", relaxed)
-                elif not text:
-                    suffix = " · " + self.tr("no lyrics")
+        words = None
+        cached = self._online_cache.get(tkey)
+        # einmal pro Titel suchen (auch bei lokalen getimten Lyrics: nur online gibt es
+        # Wort-Zeitstempel); der Cache verhindert Wiederholungen, auch bei Leertreffern
+        if online and cached is None:
+            self.fetcher.fetch(tkey, meta)
+        if online and cached is not None:
+            otext, osynced, owords, oha, oht = cached
+            usable = bool(otext) and (
+                not text                                            # lokal nichts: online nehmen
+                or (osynced and not synced)                         # ungetimt: getimt bevorzugen
+                or (osynced and owords and _lyrics_match(otext, text)))   # gleicher Text: Wortdaten
+            if usable:
+                text, synced, words = otext, osynced, owords
+                suffix = " · " + self.tr("online")
+                if path and (not file_lyrics or local_untimed):
+                    # "new": Datei hat keine eigenen Lyrics; "upgrade": vorhandene ungetimte
+                    # werden nach Inhaltsabgleich durch die getimten ersetzt. Passen Künstler/
+                    # Titel des Treffers plausibel zum Track, gilt die gesenkte Schwelle (0.30).
+                    relaxed = titles_plausible(meta["artist"], meta["title"], oha, oht)
+                    embed = (path, text, "new" if not file_lyrics else "upgrade", relaxed)
             elif not text:
-                suffix = " · " + self.tr("searching online …")
-                self.fetcher.fetch(tkey, meta)
-            else:
-                self.fetcher.fetch(tkey, meta)   # lokaler Text bleibt, im Hintergrund getimt suchen
+                suffix = " · " + self.tr("no lyrics")
         elif not online and not text:
             suffix = " · " + self.tr("no lyrics (online access off)")
+        elif not text:
+            suffix = " · " + self.tr("searching online …")
         if text and synced:
-            suffix += " · " + self.tr("timed")
+            suffix += " · " + (self.tr("word") if words else self.tr("timed"))
         head += suffix
 
         if text:
-            rows, rel_offset = self._lyric_rows(text, synced, status, pos_ms)
+            rows, rel_offset, cur_word = self._lyric_rows(text, synced, status, pos_ms, words)
             plain = head + "\n" + "\n".join(r[0] for r in rows)
             html = "<p>%s</p>" % _esc(head) + "".join(r[1] for r in rows)
             offset = (len(head) + 1 + rel_offset) if rel_offset >= 0 else -1
-            key = (tkey, suffix, offset, status)
+            key = (tkey, suffix, offset, status, cur_word)
             return (html, plain, offset, key, embed)
 
         # 4: keine Lyrics - Titel-Infos, damit die Notiz nicht leer bleibt
@@ -699,14 +733,23 @@ class LyricsController(QObject):
                 + "".join("<p style='text-align:center'>%s</p>" % _esc(r) for r in rows))
         return (html, plain, -1, (tkey, suffix, "info", tuple(rows)), embed)
 
-    def _lyric_rows(self, text, synced, status, pos_ms):
-        """Liedtext-Zeilen als (klartext, html)-Paare plus relativer Offset der aktuellen Zeile.
+    def _lyric_rows(self, text, synced, status, pos_ms, words=None):
+        """Liedtext-Zeilen als (klartext, html)-Paare, relativer Offset der aktuellen Zeile
+        und Index des aktuellen Worts (nur mit Wort-Zeitstempeln, sonst -1).
 
         Die Markierung hängt am Zeitstempel (bzw. der Position in der SYLT-Liste), nicht
         am Text – sonst springt sie bei wiederholten Zeilen (Refrain) zum ersten Vorkommen.
         Der Offset zählt die Dokument-Zeichen (leere Zeilen = &nbsp; = 1 Zeichen, jeder
-        Absatz = 1 Trennzeichen), damit QML den Cursor direkt setzen kann.
+        Absatz = 1 Trennzeichen), damit QML den Cursor direkt setzen kann. words kommt aus
+        dem lyricsfile von lrclib: [[zeilen_ms, [[wort_ms, wort], ...]], ...]; das aktuelle
+        Wort der markierten Zeile wird zusätzlich unterstrichen.
         """
+        wmap = {}
+        for w in (words or []):
+            try:
+                wmap[int(w[0])] = w[1]
+            except (TypeError, ValueError, IndexError):
+                continue
         cur_ms = None
         if synced and status == "Playing" and pos_ms is not None:
             past = [s for s in synced if s[0] <= pos_ms]
@@ -714,6 +757,7 @@ class LyricsController(QObject):
                 cur_ms = past[-1][0]
         rows = []
         rel_offset = -1
+        cur_word = -1
         pos = 0
         j = 0  # Zeiger in synced für Zeilen ohne Stempel (z. B. SYLT)
         for line in text.splitlines():
@@ -731,11 +775,23 @@ class LyricsController(QObject):
                 if synced and j < len(synced) and disp.strip() == synced[j][1].strip():
                     hit = cur_ms is not None and synced[j][0] == cur_ms
                     j += 1
+            inner = _esc(disp) if disp else "&nbsp;"
             if hit and rel_offset < 0:
                 rel_offset = pos
+                wl = wmap.get(cur_ms) if cur_ms is not None else None
+                if wl and "".join(w[1] for w in wl) == disp:
+                    idx = -1
+                    if pos_ms is not None:
+                        for k, w in enumerate(wl):
+                            if w[0] <= pos_ms:
+                                idx = k
+                    if idx >= 0:
+                        cur_word = idx
+                        inner = "".join("<u>%s</u>" % _esc(w[1]) if k == idx else _esc(w[1])
+                                        for k, w in enumerate(wl))
                 rows.append((disp, "<p style='margin:0;text-align:center'><b><span style='background-color:%s'>%s</span></b></p>"
-                             % (self._highlight_bg(), _esc(disp) if disp else "&nbsp;")))
+                             % (self._highlight_bg(), inner)))
             else:
-                rows.append((disp, "<p style='margin:0;text-align:center'>%s</p>" % (_esc(disp) if disp else "&nbsp;")))
+                rows.append((disp, "<p style='margin:0;text-align:center'>%s</p>" % inner))
             pos += len(disp if disp else "\xa0") + 1
-        return rows, rel_offset
+        return rows, rel_offset, cur_word

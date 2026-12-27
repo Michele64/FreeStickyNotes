@@ -711,18 +711,19 @@ PlasmoidItem {
     function lyricsApplyOnline(out) {
         var c = lyricsChain;
         if (!c) { lyricsBusy = false; return; }
-        var text = null, synced = null, ha = "", ht = "";
+        var text = null, synced = null, words = null, ha = "", ht = "";
         try {
-            // Antwort des Helfers: RESULT <base64(json)> mit {text, synced, ha, ht}
+            // Antwort des Helfers: RESULT <base64(json)> mit {text, synced, words, ha, ht}
             var m = /^RESULT (.*)$/m.exec(out);
             var data = JSON.parse(utf8FromBase64(m ? m[1] : ""));
             if (data.text && String(data.text).trim()) {
                 text = data.text;
                 synced = data.synced || Lyrics.parseLrc(text);
+                words = data.words || null;      // Wort-Zeitstempel (lyricsfile), optional
             }
             ha = data.ha || ""; ht = data.ht || "";   // Treffer-Künstler/Titel fuer Plausibilitaet
         } catch (e) {}
-        lyricsOnlineCache[c.tkey] = { text: text, synced: synced, ha: ha, ht: ht };
+        lyricsOnlineCache[c.tkey] = { text: text, synced: synced, words: words, ha: ha, ht: ht };
         lyricsChainDecision();   // jetzt mit Cache-Eintrag erneut entscheiden
     }
 
@@ -740,32 +741,41 @@ PlasmoidItem {
         var online = Plasmoid.configuration.lyricsOnline;
         var embed = null;
         var localUntimed = !!text && !synced;
-        if (online && (!text || localUntimed)) {
-            var cached = lyricsOnlineCache[c.tkey];
-            if (cached === undefined) {
-                lyricsStartOnline(c.meta);   // Antwort setzt den Cache und entscheidet erneut
-                return;                      // Kette läuft weiter
-            }
-            if (cached.text && (!text || cached.synced)) {
-                text = cached.text; synced = cached.synced;
+        var words = null;                    // Wort-Zeitstempel (nur aus dem Netz)
+        var cached = lyricsOnlineCache[c.tkey];
+        // einmal pro Titel suchen (auch bei lokalen getimten Lyrics: nur online gibt es
+        // Wort-Zeitstempel); der Cache verhindert Wiederholungen, auch bei Leertreffern
+        if (online && cached === undefined) {
+            lyricsStartOnline(c.meta);       // Antwort setzt den Cache und entscheidet erneut
+            return;                          // Kette läuft weiter
+        }
+        if (online && cached !== undefined) {
+            var usable = !!cached.text && (
+                !text                                        // lokal nichts: online nehmen
+                || (cached.synced && !synced)                // ungetimt: getimt bevorzugen
+                || (cached.synced && cached.words && cached.words.length
+                    && Lyrics.lyricsMatch(cached.text, text)));   // gleicher Text: Wortdaten
+            if (usable) {
+                text = cached.text; synced = cached.synced; words = cached.words || null;
                 suffix = " · " + i18n("online");
-                if (c.path) embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new",
-                                      ha: cached.ha || "", ht: cached.ht || "",
-                                      ma: c.meta.artist || "", mt: c.meta.title || "" };
+                if (c.path && (!fileLyrics || localUntimed))
+                    embed = { path: c.path, text: text, mode: fileLyrics ? "upgrade" : "new",
+                              ha: cached.ha || "", ht: cached.ht || "",
+                              ma: c.meta.artist || "", mt: c.meta.title || "" };
             } else if (!text) {
                 suffix = " · " + i18n("no lyrics");
             }
         } else if (!online && !text) {
             suffix = " · " + i18n("no lyrics (online access off)");
         }
-        if (text && synced) suffix += " · " + i18n("timed");
+        if (text && synced) suffix += " · " + (words && words.length ? i18n("word") : i18n("timed"));
 
         var head = c.head + suffix;
         var bg = Lyrics.highlightBg(lyricsColors[lyricsNoteId] || "#FFF59D");
         var disp, key;
         if (text) {
-            disp = Lyrics.buildLyrics(head, text, synced, c.status, c.pos, bg);
-            key = JSON.stringify([c.tkey, suffix, disp.offset, c.status]);
+            disp = Lyrics.buildLyrics(head, text, synced, c.status, c.pos, bg, words);
+            key = JSON.stringify([c.tkey, suffix, disp.offset, c.status, disp.word]);
         } else {
             var rows = [];
             if (c.meta.album) rows.push(i18n("Album:") + " " + c.meta.album);

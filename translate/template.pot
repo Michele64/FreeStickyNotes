@@ -595,6 +595,9 @@ msgstr ""
 msgid "timed"
 msgstr ""
 
+msgid "word"
+msgstr ""
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr ""
 
@@ -700,4 +703,22 @@ msgid "Local list sync failed: %1"
 msgstr ""
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
+msgstr ""
+
+msgid "Lists"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Nextcloud"
+msgstr ""
+
+msgid "Local folder"
+msgstr ""
+
+msgid "Notes app"
+msgstr ""
+
+msgid "Uses the Nextcloud account from the “Sync” page."
 msgstr ""

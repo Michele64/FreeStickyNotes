@@ -600,6 +600,9 @@ msgstr "eingebettet"
 msgid "timed"
 msgstr "timed"
 
+msgid "word"
+msgstr "wortgenau"
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr "Schreibt online gefundene Liedtexte in die Audiodatei (ID3, Vorbis-Comment oder MP4-Tag), damit sie beim nächsten Mal lokal gefunden werden. Vorhandene Liedtexte werden nur nach einem Inhaltsabgleich ersetzt (ungetimte durch getimte Fassungen desselben Textes)."
 
@@ -706,3 +709,21 @@ msgstr "Lokaler Listen-Abgleich fehlgeschlagen: %1"
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
 msgstr "Beim Schließen dieses Tabs wird auch die Datei „%1“ im lokalen Ordner gelöscht."
+
+msgid "Lists"
+msgstr "Listen"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Local folder"
+msgstr "Lokaler Ordner"
+
+msgid "Notes app"
+msgstr "Notes-App"
+
+msgid "Uses the Nextcloud account from the “Sync” page."
+msgstr "Verwendet das Nextcloud-Konto von der Seite „Synchronisation“."

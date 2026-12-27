@@ -598,6 +598,9 @@ msgstr "已内嵌"
 msgid "timed"
 msgstr "带时间轴"
 
+msgid "word"
+msgstr "逐字"
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr "将在线找到的歌词写入音频文件（ID3、Vorbis 注释或 MP4 标签），以便下次在本地找到。只有在内容核对后才会替换现有歌词（用同一文本的同步版本替换非同步版本）。"
 
@@ -704,3 +707,21 @@ msgstr "本地列表同步失败：%1"
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
 msgstr "关闭此标签页也会删除本地文件夹中的文件“%1”。"
+
+msgid "Lists"
+msgstr "列表"
+
+msgid "Account"
+msgstr "账户"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Local folder"
+msgstr "本地文件夹"
+
+msgid "Notes app"
+msgstr "Notes 应用"
+
+msgid "Uses the Nextcloud account from the “Sync” page."
+msgstr "使用“同步”页面中的 Nextcloud 账户。"

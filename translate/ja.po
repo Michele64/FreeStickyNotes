@@ -598,6 +598,9 @@ msgstr "埋め込み"
 msgid "timed"
 msgstr "タイム付き"
 
+msgid "word"
+msgstr "単語ごと"
+
 msgid "Writes lyrics found online into the audio file (ID3, Vorbis comment or MP4 tag) so they are found locally next time. Existing lyrics are only replaced after a content check (untimed by timed versions of the same lyrics)."
 msgstr "オンラインで見つかった歌詞を音声ファイル（ID3、Vorbisコメント、MP4タグ）に書き込み、次回からローカルで見つけられるようにします。既存の歌詞は内容の照合後のみ置き換えられます（同じテキストの非同期版を同期版に）。"
 
@@ -704,3 +707,21 @@ msgstr "ローカルリスト同期に失敗しました: %1"
 
 msgid "Closing this tab also deletes the file “%1” in the local folder."
 msgstr "このタブを閉じると、ローカルフォルダー内のファイル「%1」も削除されます。"
+
+msgid "Lists"
+msgstr "リスト"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+msgid "Local folder"
+msgstr "ローカルフォルダー"
+
+msgid "Notes app"
+msgstr "Notes アプリ"
+
+msgid "Uses the Nextcloud account from the “Sync” page."
+msgstr "「同期」ページの Nextcloud アカウントを使用します。"

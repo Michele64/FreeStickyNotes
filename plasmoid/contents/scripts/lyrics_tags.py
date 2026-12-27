@@ -171,24 +171,42 @@ def embed_lyrics(path, text, overwrite=False):
         return False
 
 
-def _norm_lyric_lines(text):
-    """Vergleichsform fuer den Inhaltsabgleich: Zeitstempel raus, Kleinbuchstaben, ohne Leerzeilen."""
-    out = []
-    for line in text.splitlines():
-        line = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", "", line)
-        line = re.sub(r"\s+", " ", line).strip().lower()
-        if line:
-            out.append(line)
-    return out
+# Struktur-Marken ("Chorus:", "Refrain", ...) und Wiederholungszeichen gehoeren nicht zum
+# Liedtext; Klammerzusätze wie "(ohohoho)" sind Ad-libs und stehen nur in manchen Quellen.
+_STRUCT_RE = re.compile(r"^(chorus|refrain|strophe|verse|bridge|intro|outro|prechorus|hook)$", re.I)
+_ADLIB_RE = re.compile(r"\([^)]*\)")
+
+
+def _lyric_words(text):
+    """Wortfolge eines Liedtexts ohne Zeitstempel, Ad-libs, Struktur-Marken und Satzzeichen.
+
+    Wortweise verglichen sind Transkriptionen derselben Aufnahme robust gegen
+    unterschiedliche Zeilenumbrueche, ausgeschriebene Refrains (statt "Chorus") und
+    Ad-libs – genau das ließ den frueheren Zeichenvergleich scheitern.
+    """
+    words = []
+    for line in str(text or "").splitlines():
+        line = re.sub(r"\[\d+:\d+(?:[.:]\d+)?\]", " ", line)
+        line = _ADLIB_RE.sub(" ", line)
+        line = re.sub(r"\|:|\|", " ", line)
+        for w in re.findall(r"[^\W_]+", line.lower()):
+            if not _STRUCT_RE.match(w):
+                words.append(w)
+    return words
 
 
 def same_lyrics_content(a, b, threshold=0.75):
-    """Inhaltsabgleich zweier Liedtexte: stimmen sie ueberein (Zeitstempel/Format egal)?"""
+    """Inhaltsabgleich zweier Liedtexte: stimmen sie ueberein (Zeitstempel/Format egal)?
+
+    Verglichen wird die Wortfolge (siehe _lyric_words): Reihenfolge-Aehnlichkeit
+    >= threshold. Damit werden auch Fassungen erkannt, die sich in Zeilenumbruechen,
+    Refrain-Marken und Ad-libs unterscheiden.
+    """
     import difflib
-    la, lb = _norm_lyric_lines(a), _norm_lyric_lines(b)
-    if not la or not lb:
+    wa, wb = _lyric_words(a), _lyric_words(b)
+    if not wa or not wb:
         return False
-    return difflib.SequenceMatcher(None, "\n".join(la), "\n".join(lb)).ratio() >= threshold
+    return difflib.SequenceMatcher(None, wa, wb).ratio() >= threshold
 
 
 def upgrade_embedded_lyrics(path, new_text, info=None):

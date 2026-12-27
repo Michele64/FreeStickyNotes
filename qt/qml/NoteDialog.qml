@@ -1145,6 +1145,11 @@ Window {
            | (pinned ? Qt.WindowStaysOnBottomHint : 0) | (alwaysTop ? Qt.WindowStaysOnTopHint : 0)
     onXChanged: if (visible) controller.readPositionsSoon()
     onYChanged: if (visible) controller.readPositionsSoon()
+    // Verschieben: übernimmt der Fenstermanager? app.py prüft _NET_WM_MOVERESIZE (JWM unter Puppy Linux: nein)
+    readonly property bool useSystemMove: (typeof systemMove !== "undefined" ? systemMove : true)
+    // Ohne Fenstermanager-Hilfe verschiebt die App selbst (Backend.beginMove folgt der Maus)
+    function startWindowMove() { backend.beginMove(dlg); }
+    function stopWindowMove() { backend.endMove(); }
 
     // Position so begrenzen, dass die Notiz immer erreichbar auf einem Bildschirm bleibt
     function clampPos(nx, ny) {
@@ -1601,15 +1606,23 @@ Window {
                     target: null
                     acceptedButtons: Qt.LeftButton
                     grabPermissions: PointerHandler.CanTakeOverFromAnything
+                    // Fenstermanager verschiebt (ruckelfrei: KWin, Xfwm, Wayland). Kennt er
+                    // _NET_WM_MOVERESIZE nicht (JWM unter Puppy Linux), verschiebt die App das Fenster selbst.
                     onActiveChanged: {
-                        if (!active || dlg.pinned)
+                        if (!active || dlg.pinned) {
+                            dlg.stopWindowMove();
                             return;
+                        }
                         ctx.visible = false;
                         dlg.activate();
-                        if (typeof dlg.startSystemMove === "function")
-                            dlg.startSystemMove();
-                        else
-                            console.warn("freenotes: startSystemMove() nicht verfügbar");
+                        if (dlg.useSystemMove) {
+                            if (typeof dlg.startSystemMove === "function")
+                                dlg.startSystemMove();
+                            else
+                                console.warn("freenotes: startSystemMove() nicht verfügbar");
+                        } else {
+                            dlg.startWindowMove();
+                        }
                     }
                 }
                 MouseArea {

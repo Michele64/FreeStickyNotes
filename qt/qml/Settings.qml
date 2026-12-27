@@ -165,6 +165,7 @@ QQC2.ApplicationWindow {
 
     QQC2.ScrollView {
         contentWidth: availableWidth
+        QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOn
         GridLayout {
             width: parent.width - 32
             x: 16
@@ -279,6 +280,7 @@ QQC2.ApplicationWindow {
     // ---- Synchronisation (Notizen und Notes-App) ----
     QQC2.ScrollView {
         contentWidth: availableWidth
+        QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOn
         GridLayout {
             width: parent.width - 32
             x: 16
@@ -349,6 +351,7 @@ QQC2.ApplicationWindow {
     // ---- Listen (Listendateien: Nextcloud-Ordner und lokaler Ordner) ----
     QQC2.ScrollView {
         contentWidth: availableWidth
+        QQC2.ScrollBar.vertical.policy: QQC2.ScrollBar.AlwaysOn
         GridLayout {
             width: parent.width - 32
             x: 16

@@ -1,8 +1,8 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.45.15
+**Version:** 1.46.3
 
-Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
+Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE, Puppy Linux und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
 Links/Dateien, Drag & Drop zwischen Notizen, Farben, Schatten, umgeklappte Ecke, Nadel mit drei Zuständen.
 
@@ -21,6 +21,8 @@ plus `qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtqui
 
 Start: `freenotes-qt` oder Anwendungsmenü „Freie Haftnotizen“. Symbol im Systemabschnitt: Klick = Notizen ein-/ausblenden,
 Rechtsklick = Menü (Neue Notiz, Einstellungen, Beenden). Unter GNOME braucht das Symbol die Erweiterung „AppIndicator“.
+Gibt es gar keinen Systemabschnitt (Puppy Linux mit JWM, GNOME ohne Erweiterung), erscheint unten rechts ein kleines
+Symbol mit demselben Menü – siehe „Puppy Linux“ unten.
 
 ## Daten
 
@@ -73,12 +75,14 @@ Player läuft (dann bleibt die Anzeige eingefroren stehen).
 * **Xfce / X11:** alles funktioniert (Positionen, Pinnen, immer im Vordergrund, kein Taskleisteneintrag). Für den Schatten muss der Xfce-Compositor aktiv sein (Einstellungen → Fenstermanager-Feinabstimmung → Compositor).
 * **GNOME / Wayland:** Wayland erlaubt Programmen keine festen Fensterpositionen und kein „immer oben/unten“. Notizen öffnen dort an einer vom System gewählten Stelle und merken sich ihre Position nicht; Pinnen/Vordergrund hat keine Wirkung. Verschieben mit der Maus funktioniert.
 * **KDE:** läuft ebenfalls, dort ist das Plasma-Widget die bessere Wahl (Positionen, Pinnen).
+* **JWM und andere schlanke Fenstermanager (Puppy Linux):** Sie kennen kein `_NET_WM_MOVERESIZE`, können Fenster also nicht für ein Programm verschieben. Die App erkennt das (`_NET_SUPPORTED`) und verschiebt die Notizen dann selbst; auf KWin, Xfwm und Wayland bleibt es beim ruckelfreien Verschieben durch den Fenstermanager.
 
 ## Entwicklung
 
 Die QML-Dateien `NoteDialog.qml`, `AudioPlayer.qml`, `main.qml` und `md.js` in `qml/` werden aus dem Plasmoid-Code erzeugt:
 `python3 tools/make_qt.py` (im Projektordner). Handgeschrieben sind `app.py`, `qml/Settings.qml`, `qml/ExecSource.qml`, `qml/Init.qml`, `qml/tr.js`.
 Test ohne Bildschirm: `QT_QPA_PLATFORM=offscreen python3 app.py --screenshot /tmp/note.png`.
+Verschieben ohne Maus: `python3 app.py --move-test` verschiebt das erste Notizfenster um 200/120 und gibt die Positionen aus — auf einem X-Server ohne Fenstermanager (Xvfb) prüft das genau den JWM-Weg.
 
 ## Synchronisation mit Nextcloud (ab 1.21.0)
 
@@ -118,6 +122,52 @@ bash install_mac.sh --remove     # deinstallieren (Notizen bleiben)
 Es entsteht `~/Applications/Freie Haftnotizen.app` (ohne Dock-Symbol; Symbol in der Menüleiste: Klick = ein-/ausblenden, Rechtsklick = Menü). Notizen liegen weiter in `~/.local/share/freenotes-qt`.
 
 Anpassungen für macOS: Dateisymbole kommen vom Finder (Einstellung „Dateisymbole“), Bilder aus der Zwischenablage werden per AppleScript gelesen (Bildschirmfoto mit Strg+Cmd+Umschalt+4 und dann in die Notiz einfügen), `base64` wird durch einen kleinen Ersatz (`macos/bin/base64`) ergänzt, Notizfenster sind normale rahmenlose Fenster statt „Tool“-Fenster. Bekannte Unterschiede: „Gepinnt“ (hinter allen Fenstern) hängt vom Qt-Verhalten ab und ist auf dem Mac nicht geprüft; Textmaske an der Papierecke braucht GPU-Rendering.
+
+## Puppy Linux (ab 1.46.0, ungetestet auf echter Hardware)
+
+Puppy läuft als `root` und kennt kein XDG. Die App ist dieselbe – nur die Installation weicht ab:
+
+```
+cd FreeStickyNotes-Qt/qt
+./install.sh               # installieren/aktualisieren
+./install.sh --autostart   # beim Start des Desktops öffnen (legt ~/Startup/freenotes-qt an)
+./install.sh --remove      # deinstallieren (Notizen bleiben)
+```
+
+Das Skript erkennt Puppy (`/etc/rc.d/PUPSTATE`, `/etc/DISTRO_SPECS`, `/etc/puppy`) und legt die App nach
+`/usr/local/apps/freenotes-qt`, den Startbefehl nach `/usr/local/bin/freenotes-qt` (liegt dort im PATH) und den
+Menüeintrag nach `/usr/local/share/applications`. Danach laufen `fixmenus` und `jwm -restart`, damit der Eintrag
+sofort im Menü steht; das Symbol kommt zusätzlich als PNG nach `/usr/local/lib/X11/pixmaps` (JWM-Menü).
+
+Voraussetzung: 64-Bit, glibc 2.28 oder neuer und Python 3.10 oder neuer – also BookwormPup64 und Verwandte, nicht
+Tahrpup/Xenialpup oder 32-Bit. Fehlt Python mit pip auf der Debian-Basis:
+`apt update && apt install python3-pip python3-venv`. Die einmalige PySide6-Installation (ca. 300 MB) landet im Programmordner, bei Puppy also im
+Save-File; gibt es kein `ensurepip`, holt das Skript die Pakete stattdessen nach `/usr/local/apps/freenotes-qt/pylibs`.
+
+**Fehlt `libxcb-cursor` (bei BookwormPup64 der Normalfall):** Qt 6.5+ lädt das xcb-Plugin sonst nicht und bricht mit
+„Could not load the Qt platform plugin xcb“ ab. `install.sh` prüft das nach der Installation, bietet im Terminal an,
+`libxcb-cursor0` gleich per `apt` nachzuinstallieren, und meldet am Ende klar, falls die App noch nicht startet. Von
+Hand: `apt update && apt install libxcb-cursor0` oder im Menü → Setup → Puppy Package Manager danach suchen. Ohne
+Paketmanager hilft das Debian-Paket `libxcb-cursor0_0.1.4-1_amd64.deb` (ftp.debian.org,
+`pool/main/x/xcb-util-cursor/`): mit `dpkg-deb -x` entpacken, die `libxcb-cursor.so.0*` nach
+`/usr/lib/x86_64-linux-gnu` kopieren, `ldconfig` – dann genügt ein neuer Start von `freenotes-qt`.
+
+**Kein Systemabschnitt:** Hat die Leiste keinen (JWM kann es, muss aber nicht), erscheint unten rechts ein kleines
+Symbol, das dasselbe Menü öffnet (Klick oder Rechtsklick: Neue Notiz, Jetzt synchronisieren, Notizen ein-/ausblenden,
+Einstellungen, Beenden …).
+Der Autostart-Haken im Einstellungsfenster legt ebenfalls `~/Startup/freenotes-qt` an. Notizen liegen wie überall in
+`~/.local/share/freenotes-qt` (bei Puppy unter `/root`). JWM bringt keinen Compositor mit – der Notizschatten bleibt
+dort aus, alles andere funktioniert wie unter Xfce. Meldungen (neue Version, Sync-Fehler) brauchen einen
+Benachrichtigungsdienst; fehlt er, steht der Update-Stand im Menü des Ersatz-Symbols („Nach Updates suchen …“).
+
+**Symbol im Systemabschnitt:** Bei Puppy laufen die Skripte in `~/Startup` vor der Leiste – beim Autostart gibt es den
+Abschnitt also noch nicht. Die App prüft ihn deshalb alle 4 s und meldet das Symbol neu an, sobald er auftaucht (das
+Ersatz-Symbol verschwindet dann); fehlt er ganz, bleibt das Ersatz-Symbol unten rechts. Nachsehen mit
+`freenotes-qt --shelf-test` (gibt alle 4 s aus, was die App vom Abschnitt hält).
+
+**Verschieben:** JWM kennt `_NET_WM_MOVERESIZE` nicht, kann Fenster also nicht für ein Programm verschieben. Die
+Notizen folgen beim Ziehen an der Kopfzeile deshalb der Maus (die App setzt die Fensterposition selbst), und die
+Position wird wie gewohnt gespeichert.
 
 ## Lizenz
 

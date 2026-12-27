@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.45.15
+**Version:** 1.46.3
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -12,7 +12,7 @@ Position, Größe, Farbe, Schriftgröße und Text bleiben erhalten.
 
 | | **Plasmoid** (dieses Dokument) | **Qt-App** |
 |---|---|---|
-| Für | KDE Plasma 6 (Wayland und X11) | Xfce, GNOME, KDE und andere Linux-Desktops, macOS, Windows |
+| Für | KDE Plasma 6 (Wayland und X11) | Xfce, GNOME, KDE, Puppy Linux und andere Linux-Desktops, macOS, Windows |
 | Ordner | [`plasmoid/`](plasmoid) | [`qt/`](qt) |
 | Dokumentation | diese README, [`freenotes.md`](freenotes.md) | [`qt/README.md`](qt/README.md), [`qt/freenotes-qt.md`](qt/freenotes-qt.md) |
 | Installation | `./install.sh` | `cd qt && ./install.sh` (Linux), `bash install_mac.sh` (macOS), `install_win.bat` (Windows) |
@@ -143,7 +143,7 @@ Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgle
 
 ## Qt-Version für Xfce, GNOME & Co.
 
-Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`).
+Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`). Unter **Puppy Linux** installiert `qt/install.sh` nach `/usr/local/apps`, legt den Autostart in `~/Startup` ab und bringt ein Ersatz-Symbol für den fehlenden Systemabschnitt mit (Details in `qt/README.md`).
 
 ## Lokale Installation aktualisieren
 

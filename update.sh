@@ -46,7 +46,8 @@ inst_plasmoid() {
 }
 inst_qt() {
     local f
-    for f in "$QT_APP/app.py"; do
+    # Puppy Linux installiert systemweit nach /usr/local/apps (install.sh entscheidet danach)
+    for f in "$QT_APP/app.py" /usr/local/apps/freenotes-qt/app.py; do
         if [[ -f "$f" ]]; then sed -n 's/^APP_VERSION *= *"\(.*\)"/\1/p' "$f" | head -1; return 0; fi
     done
 }

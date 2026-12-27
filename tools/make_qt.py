@@ -97,7 +97,42 @@ def make_notedialog():
            | (pinned ? Qt.WindowStaysOnBottomHint : 0) | (alwaysTop ? Qt.WindowStaysOnTopHint : 0)
     onXChanged: if (visible) controller.readPositionsSoon()
     onYChanged: if (visible) controller.readPositionsSoon()
+    // Verschieben: übernimmt der Fenstermanager? app.py prüft _NET_WM_MOVERESIZE (JWM unter Puppy Linux: nein)
+    readonly property bool useSystemMove: (typeof systemMove !== "undefined" ? systemMove : true)
+    // Ohne Fenstermanager-Hilfe verschiebt die App selbst (Backend.beginMove folgt der Maus)
+    function startWindowMove() { backend.beginMove(dlg); }
+    function stopWindowMove() { backend.endMove(); }
 ''', s, count=1)
+    old_move = '''                    onActiveChanged: {
+                        if (!active || dlg.pinned)
+                            return;
+                        ctx.visible = false;
+                        dlg.activate();
+                        if (typeof dlg.startSystemMove === "function")
+                            dlg.startSystemMove();
+                        else
+                            console.warn("freenotes: startSystemMove() nicht verf\u00fcgbar");
+                    }'''
+    new_move = '''                    // Fenstermanager verschiebt (ruckelfrei: KWin, Xfwm, Wayland). Kennt er
+                    // _NET_WM_MOVERESIZE nicht (JWM unter Puppy Linux), verschiebt die App das Fenster selbst.
+                    onActiveChanged: {
+                        if (!active || dlg.pinned) {
+                            dlg.stopWindowMove();
+                            return;
+                        }
+                        ctx.visible = false;
+                        dlg.activate();
+                        if (dlg.useSystemMove) {
+                            if (typeof dlg.startSystemMove === "function")
+                                dlg.startSystemMove();
+                            else
+                                console.warn("freenotes: startSystemMove() nicht verf\u00fcgbar");
+                        } else {
+                            dlg.startWindowMove();
+                        }
+                    }'''
+    assert old_move in s, "Ziehen an der Kopfzeile nicht gefunden"
+    s = s.replace(old_move, new_move, 1)
     s = s.replace("    mainItem: Item {", "    Item {", 1)
     s = s.replace("P5Support.DataSource {", "ExecSource {")
     # Windows: file:///C:/... -> C:/... (statt /C:/...); unter Linux/macOS unverändert

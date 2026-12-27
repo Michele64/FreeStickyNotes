@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, ...). Version 1.45.15
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.46.3
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -13,19 +13,23 @@ import nc_sync
 import list_sync
 import local_lists
 import lyrics
-from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property
-from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPen
+from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QPoint, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property, QSize
+from PySide6.QtGui import QColor, QCursor, QGuiApplication, QIcon, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.45.15"
+APP_VERSION = "1.46.3"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
 # Windows (zum Testen auf anderen Systemen mit FSN_FAKE_WIN=1 nachstellbar): dort gibt es keine Unix-Shell,
 # die Befehle der Oberfläche führt das Backend selbst in Python aus (siehe win_command)
 WIN = sys.platform == "win32" or os.environ.get("FSN_FAKE_WIN") == "1"
+# Puppy Linux: läuft als root, kennt kein XDG - Autostart liegt in ~/Startup, den Systemabschnitt gibt es nicht
+PUPPY = sys.platform.startswith("linux") and (
+    (os.environ.get("FSN_PUPPY") or "0") not in ("", "0")
+    or any(os.path.exists(p) for p in ("/etc/rc.d/PUPSTATE", "/etc/DISTRO_SPECS", "/etc/puppy")))
 NOQUIT_KEYS = {"notesData"}          # große Notizdaten nicht in die Einstellungsdatei schreiben (liegen in notes.json)
 
 
@@ -204,6 +208,21 @@ def load_defaults():
     return defaults
 
 
+_base64_w0 = []                       # einmal ermittelt: kennt das System "base64 -w0"?
+
+
+def base64_w0_ok():
+    """BusyBox (z. B. Puppy Linux) kennt bei base64 kein -w. Dort werden die Sicherungen direkt in Python
+    gelesen (dieselben Marker wie unter Windows, siehe win_command)."""
+    if not _base64_w0:
+        try:
+            _base64_w0.append(subprocess.run(["base64", "-w0"], input=b"x", stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL, timeout=5).returncode == 0)
+        except Exception:
+            _base64_w0.append(True)
+    return _base64_w0[0]
+
+
 def win_command(cmd):
     """Windows-Ersatz für die Shell-Befehle der Oberfläche (Sicherungen schreiben/lesen, Bilder ablegen).
     Rückgabe: (Ausgabe, Exit-Code). Erkannt wird der Befehl am Marker "# FSN-..." bzw. an seiner Form."""
@@ -275,6 +294,8 @@ def _autostart_paths():
     if WIN:
         startup = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/Freie Haftnotizen.lnk"
         return [startup]
+    if PUPPY:                                            # Puppy Linux: Startordner der Oberfläche statt ~/.config/autostart
+        return [Path.home() / "Startup/freenotes-qt"]
     return [Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart/org.chesi.freenotes-qt.desktop"]
 
 
@@ -294,7 +315,7 @@ def autostart_enabled():
 
 
 def set_autostart(on):
-    """Start beim Anmelden ein-/ausschalten (Linux: ~/.config/autostart, Windows: Registry Run, macOS: LaunchAgent)."""
+    """Start beim Anmelden ein-/ausschalten (Linux: ~/.config/autostart, Puppy Linux: ~/Startup, Windows: Registry Run, macOS: LaunchAgent)."""
     exe, script = _launch_args()
     if WIN and sys.platform == "win32":
         import winreg
@@ -309,6 +330,17 @@ def set_autostart(on):
         if not on:
             for p in _autostart_paths():                         # Verknüpfung aus install_win.ps1 -Autostart
                 p.unlink(missing_ok=True)
+        return
+    if PUPPY:                                            # Puppy Linux: Skript im Startordner statt .desktop in ~/.config/autostart
+        path = _autostart_paths()[0]
+        if not on:
+            path.unlink(missing_ok=True)
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        launcher = Path("/usr/local/bin/freenotes-qt")
+        cmd = shlex.quote(str(launcher)) if launcher.exists() else " ".join(shlex.quote(p) for p in (exe, script))
+        path.write_text("#!/bin/sh\n# Free Sticky Notes beim Start des Desktops anzeigen\n%s &\n" % cmd, encoding="utf-8")
+        path.chmod(0o755)
         return
     path = _autostart_paths()[0]
     if not on:
@@ -365,6 +397,48 @@ def x11_skip_taskbar(win_id):
         x.XFlush(d)
     finally:
         x.XCloseDisplay(d)
+
+
+def x11_supports_moveresize():
+    """Kennt der Fenstermanager _NET_WM_MOVERESIZE? JWM (Puppy Linux) und andere schlanke Fenstermanager nicht -
+    dort verschiebt die App die Notizfenster selbst (Backend.beginMove). Ohne X11/Auskunft: True."""
+    try:
+        x = ctypes.CDLL("libX11.so.6")
+        x.XOpenDisplay.restype = ctypes.c_void_p
+        x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        x.XInternAtom.restype = ctypes.c_ulong
+        x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        x.XDefaultRootWindow.restype = ctypes.c_ulong
+        x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+        x.XGetWindowProperty.restype = ctypes.c_int
+        x.XGetWindowProperty.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_long, ctypes.c_long,
+                                         ctypes.c_int, ctypes.c_ulong,
+                                         ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int),
+                                         ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong),
+                                         ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong))]
+        x.XFree.argtypes = [ctypes.c_void_p]
+        x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+        d = x.XOpenDisplay(None)
+        if not d:
+            return True
+        try:
+            supported = x.XInternAtom(d, b"_NET_SUPPORTED", 0)
+            moveresize = x.XInternAtom(d, b"_NET_WM_MOVERESIZE", 0)
+            actual_type, actual_format = ctypes.c_ulong(), ctypes.c_int()
+            count, after, prop = ctypes.c_ulong(), ctypes.c_ulong(), ctypes.POINTER(ctypes.c_ulong)()
+            status = x.XGetWindowProperty(d, x.XDefaultRootWindow(d), supported, 0, 4096, 0, 4,   # XA_ATOM
+                                          ctypes.byref(actual_type), ctypes.byref(actual_format),
+                                          ctypes.byref(count), ctypes.byref(after), ctypes.byref(prop))
+            if status != 0 or not prop or not count.value:
+                return False                      # keine EWMH-Angaben (twm, JWM): Fenster selbst verschieben
+            try:
+                return any(prop[i] == moveresize for i in range(count.value))
+            finally:
+                x.XFree(prop)
+        finally:
+            x.XCloseDisplay(d)
+    except Exception:
+        return True
 
 
 def hide_tool_windows_from_taskbar():
@@ -509,6 +583,12 @@ class Backend(QObject):
         self._procs = set()
         self._natural_scroll = False
         self._sync_done.connect(lambda cmd, out: self.finished.emit(cmd, out, 0))
+        self._move_win = None                        # Fenster, das gerade von Hand verschoben wird
+        self._move_off = (0, 0)
+        self._move_ticks = 0
+        self._move_timer = QTimer(self)
+        self._move_timer.setInterval(12)
+        self._move_timer.timeout.connect(self._move_tick)
 
     def setup_natural_scroll(self):
         """Fragt alle 15 s den Geraetezustand "Natuerliches Scrollen" ab (Skript scripts/natural-scroll.sh).
@@ -751,6 +831,38 @@ class Backend(QObject):
         except Exception as e:
             print("Autostart:", e)
 
+    @Slot(QObject)
+    def beginMove(self, win):
+        """Notizfenster von Hand verschieben (Fenstermanager ohne _NET_WM_MOVERESIZE, z. B. JWM unter Puppy Linux).
+        QML bekommt unter X11 keine globalen Mauspositionen, deshalb folgt ein Timer der Maus (QCursor.pos())."""
+        try:
+            pos, cur = win.position(), QCursor.pos()
+            self._move_win = win
+            self._move_off = (cur.x() - pos.x(), cur.y() - pos.y())
+            self._move_ticks = 0
+            self._move_timer.start()
+        except Exception as e:
+            print("Verschieben:", e)
+
+    @Slot()
+    def endMove(self):
+        self._move_timer.stop()
+        self._move_win = None
+
+    def _move_tick(self):
+        win = self._move_win
+        if win is None:
+            self._move_timer.stop()
+            return
+        self._move_ticks += 1
+        # Maustaste schon los, ohne dass das Ziehen beendet wurde? Nach einer Sekunde aufhören
+        # (die ersten Ticks bleiben frei, damit --move-test das Verschieben ohne gedrückte Taste prüfen kann)
+        if self._move_ticks > 80 and not (QGuiApplication.mouseButtons() & Qt.MouseButton.LeftButton):
+            self.endMove()
+            return
+        cur = QCursor.pos()
+        win.setPosition(QPoint(cur.x() - self._move_off[0], cur.y() - self._move_off[1]))
+
     @Slot(str)
     def run(self, cmd):
         if "# FSN-SYNC" in cmd or "# FSN-LIST-SYNC" in cmd or "# FSN-LIST-PROBE" in cmd or "# FSN-LOCAL-" in cmd:   # direkt in Python, auf allen Systemen ohne Shell
@@ -771,7 +883,8 @@ class Backend(QObject):
                 self._sync_done.emit(cmd, out)
             threading.Thread(target=work, daemon=True).start()
             return
-        if WIN:                         # Windows: kein /bin/sh - die bekannten Befehle direkt in Python ausführen
+        if WIN or (sys.platform.startswith("linux") and not base64_w0_ok() and "# FSN-RESTORE" in cmd):
+            # Windows: kein /bin/sh - bzw. Linux mit BusyBox (Puppy): base64 ohne -w -> bekannte Befehle in Python ausführen
             try:
                 out, code = win_command(cmd)
             except Exception as e:
@@ -883,6 +996,14 @@ def main():
     ctx.setContextProperty("iconUrl", QUrl.fromLocalFile(str(icon_path)) if icon_path else QUrl())
     lyrics_ctl = lyrics.LyricsController(cfg, lambda s: tr(cat, s), app)   # Liedtext-Funktion in Notizen (Notensymbol in der Titelleiste)
     ctx.setContextProperty("lyrics", lyrics_ctl)
+    # Verschieben übernimmt normalerweise der Fenstermanager (startSystemMove). JWM unter Puppy Linux kennt
+    # _NET_WM_MOVERESIZE nicht - dort verschiebt Backend.beginMove() das Fenster selbst (Testhilfe: FSN_NO_SYSTEM_MOVE=1)
+    system_move = True
+    if not WIN and not MAC and QGuiApplication.platformName() == "xcb":
+        system_move = x11_supports_moveresize()
+    if os.environ.get("FSN_NO_SYSTEM_MOVE"):
+        system_move = False
+    ctx.setContextProperty("systemMove", system_move)
 
     qml = HERE / "qml"
     engine.load(QUrl.fromLocalFile(str(qml / "Init.qml")))           # Übersetzungen zuerst laden
@@ -1040,6 +1161,73 @@ def main():
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
     tray.show()
+    # Ohne Systemabschnitt (Puppy Linux mit JWM, GNOME ohne AppIndicator-Erweiterung) wäre das Menü nicht erreichbar -
+    # deshalb ein kleines Symbol unten rechts, das dasselbe Menü öffnet (Klick und Rechtsklick).
+    # Beim Autostart ist die Leiste oft noch nicht da (Puppy führt ~/Startup vor ihr aus): Der Abschnitt wird deshalb
+    # regelmäßig geprüft, das Symbol neu angemeldet, sobald er auftaucht, und das Ersatz-Symbol wieder ausgeblendet.
+    corner = None
+    corner_area = [None]
+
+    def corner_widget():
+        nonlocal corner
+        if corner is not None:
+            return corner
+        from PySide6.QtWidgets import QToolButton
+        corner = QToolButton()
+        corner.setWindowFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        corner.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        corner.setIcon(icon)
+        corner.setIconSize(QSize(22, 22))
+        corner.setFixedSize(34, 34)
+        corner.setCursor(Qt.CursorShape.PointingHandCursor)
+        corner.setToolTip("%s %s" % (tr(cat, "Free Sticky Notes"), APP_VERSION))
+        corner.setStyleSheet("QToolButton { border: 0; border-radius: 8px; background: rgba(0, 0, 0, 0.45); }"
+                             "QToolButton::menu-indicator { image: none; width: 0; }")
+        corner.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        corner.setMenu(menu)
+        corner.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)      # Rechtsklick öffnet dasselbe Menü
+        corner.customContextMenuRequested.connect(lambda _pos: corner.showMenu())
+        return corner
+
+    def place_corner():
+        if corner is None:
+            return
+        screen = app.primaryScreen()
+        if screen is None:
+            return
+        area = screen.availableGeometry()
+        if corner_area[0] != area:                      # Leiste ist inzwischen da (oder weg): neu setzen
+            corner_area[0] = area
+            corner.move(area.right() - corner.width() - 8, area.bottom() - corner.height() - 8)
+
+    shelf = [bool(QSystemTrayIcon.isSystemTrayAvailable())]
+
+    def shelf_sync():
+        avail = bool(QSystemTrayIcon.isSystemTrayAvailable())
+        if avail != shelf[0]:
+            shelf[0] = avail
+            tray.setVisible(False)
+            if avail:
+                tray.show()                             # Symbol beim (neuen) Systemabschnitt anmelden
+        if avail:
+            if corner is not None:
+                corner.hide()
+        else:
+            corner_widget().show()
+        place_corner()
+
+    shelf_sync()
+    shelf_timer = QTimer(app)
+    shelf_timer.timeout.connect(shelf_sync)
+    shelf_timer.start(4000)
+    if "--shelf-test" in sys.argv:                      # Testhilfe: zeigt, was die App vom Systemabschnitt hält
+        def log_shelf():
+            print("Systemabschnitt: %s | Ersatz-Symbol: %s" % (
+                "ja" if QSystemTrayIcon.isSystemTrayAvailable() else "nein",
+                "sichtbar" if (corner is not None and corner.isVisible()) else "aus"))
+        shelf_log = QTimer(app)
+        shelf_log.timeout.connect(log_shelf)
+        shelf_log.start(4000)
     pending_dark = [None]
 
     def refresh_tray_icon():
@@ -1068,6 +1256,36 @@ def main():
     if "--notify-test" in sys.argv:                  # Testhilfe: zeigt sofort eine Test-Benachrichtigung (Ausgabe im Terminal)
         QTimer.singleShot(1500, lambda: backend.updateAvailable.emit("test"))
 
+    # Testhilfe: --move-test verschiebt das erste Notizfenster über den eigenen Weg (ohne Fenstermanager) und
+    # meldet die Position – so lässt sich das Ziehen auch ohne Maus prüfen (Puppy: QT_QUICK_BACKEND=software)
+    if "--move-test" in sys.argv:
+        def move_test():
+            wins = [w for w in QGuiApplication.allWindows() if w.property("noteId")]
+            if not wins:
+                print("Verschieben: kein Notizfenster")
+                app.quit()
+                return
+            win = wins[0]
+            start = win.position()
+            QCursor.setPos(start.x() + 60, start.y() + 14)          # auf die Kopfzeile zeigen
+            # derselbe Weg wie beim Ziehen: die QML-Funktion des Notizfensters ruft backend.beginMove(dlg) auf
+            if not QMetaObject.invokeMethod(win, "startWindowMove"):
+                print("Verschieben: startWindowMove() nicht aufrufbar - direkt")
+                backend.beginMove(win)
+            QCursor.setPos(start.x() + 260, start.y() + 134)        # 200/120 weiter ziehen
+            print("Verschieben: Zeiger bei (%d,%d), useSystemMove=%s" % (QCursor.pos().x(), QCursor.pos().y(), win.property("useSystemMove")))
+
+            def done():
+                pos = win.position()
+                print("Verschieben: (%d,%d) -> (%d,%d), versetzt um (%d,%d), Zeiger (%d,%d)"
+                      % (start.x(), start.y(), pos.x(), pos.y(), pos.x() - start.x(), pos.y() - start.y(),
+                         QCursor.pos().x(), QCursor.pos().y()))
+                if not QMetaObject.invokeMethod(win, "stopWindowMove"):
+                    backend.endMove()
+                app.quit()
+            QTimer.singleShot(500, done)
+        QTimer.singleShot(2500, move_test)
+
     # Testhilfe: --screenshot DATEI speichert nach 2 s ein Bild des ersten Notizfensters und beendet das Programm
     if "--screenshot" in sys.argv:
         out = sys.argv[sys.argv.index("--screenshot") + 1]
@@ -1092,7 +1310,7 @@ def main():
             QTimer.singleShot(6000 if os.environ.get("FSN_TEST_TRAYCLICK") else 800, shot2)
         QTimer.singleShot(2500, shot)
 
-    app.aboutToQuit.connect(lambda: (save_conf(), lock.unlock()))
+    app.aboutToQuit.connect(lambda: (backend.endMove(), save_conf(), lock.unlock()))
     # SIGTERM/SIGINT (z. B. vom Installer bei einem Update) wie "Beenden" behandeln, damit alles gespeichert wird
     signal.signal(signal.SIGTERM, lambda *a: app.quit())
     signal.signal(signal.SIGINT, lambda *a: app.quit())

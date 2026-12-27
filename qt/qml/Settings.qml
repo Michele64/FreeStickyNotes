@@ -37,6 +37,15 @@ QQC2.ApplicationWindow {
     palette.placeholderText: dark ? "#9a9a9a" : sysPal.placeholderText
 
     SystemPalette { id: sysPal }
+    // Esc schließt das Fenster (die Einstellungen werden ohnehin sofort übernommen);
+    // vorher den Fokus vom Feld nehmen, damit ein noch nicht übernommener Feldinhalt übernommen wird
+    Shortcut {
+        sequences: ["Esc", "Escape"]
+        onActivated: {
+            win.contentItem.forceActiveFocus();
+            win.visible = false;
+        }
+    }
     ColorDialog {
         id: colorDlg
         title: T.i18n("Text color")
@@ -134,8 +143,9 @@ QQC2.ApplicationWindow {
         }
     }
 
-    function showAbout() { tabs.currentIndex = 2; }
+    function showAbout() { tabs.currentIndex = 3; }
     function showSync() { tabs.currentIndex = 1; }
+    function showLists() { tabs.currentIndex = 2; }
 
     ColumnLayout {
         anchors.fill: parent
@@ -145,6 +155,7 @@ QQC2.ApplicationWindow {
             Layout.fillWidth: true
             QQC2.TabButton { text: T.i18n("General") }
             QQC2.TabButton { text: T.i18n("Sync") }
+            QQC2.TabButton { text: T.i18n("Lists") }
             QQC2.TabButton { text: T.i18n("About") }
         }
         StackLayout {
@@ -155,13 +166,14 @@ QQC2.ApplicationWindow {
     QQC2.ScrollView {
         contentWidth: availableWidth
         GridLayout {
-            width: win.width - 32
+            width: parent.width - 32
             x: 16
             y: 12
             columns: 2
             columnSpacing: 12
             rowSpacing: 10
 
+            QQC2.Label { text: T.i18n("New notes"); font.bold: true; Layout.columnSpan: 2 }
             QQC2.Label { text: T.i18n("Default size:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
             RowLayout {
                 QQC2.SpinBox { from: 160; to: 900; stepSize: 10; editable: true; value: cfg.defaultWidth; onValueModified: win.setv("defaultWidth", value) }
@@ -261,15 +273,14 @@ QQC2.ApplicationWindow {
                 }
             }
             Item { Layout.columnSpan: 2; height: 8 }
-            QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
         }
     }
 
-    // ---- Synchronisation ----
+    // ---- Synchronisation (Notizen und Notes-App) ----
     QQC2.ScrollView {
         contentWidth: availableWidth
         GridLayout {
-            width: win.width - 32
+            width: parent.width - 32
             x: 16
             y: 12
             columns: 2
@@ -278,33 +289,8 @@ QQC2.ApplicationWindow {
             Item { width: 1; height: 1 }
             QQC2.CheckBox { Layout.fillWidth: true; Layout.preferredWidth: 1; text: T.i18n("Sync notes with Nextcloud (WebDAV)"); checked: cfg.syncEnabled; onToggled: win.setv("syncEnabled", checked) }
 
-            QQC2.Label { text: T.i18n("Server address:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
-            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled || cfg.syncListsEnabled; placeholderText: "https://cloud.example.org"; text: cfg.syncUrl; onEditingFinished: win.setv("syncUrl", text.trim()) }
-            QQC2.Label { text: T.i18n("User name:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
-            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled || cfg.syncListsEnabled; text: cfg.syncUser; onEditingFinished: win.setv("syncUser", text.trim()) }
-            QQC2.Label { text: T.i18n("App password:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
-            QQC2.TextField {
-                Layout.fillWidth: true; Layout.preferredWidth: 1; enabled: cfg.syncEnabled || cfg.syncListsEnabled; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text)
-                QQC2.ToolTip {
-                    visible: parent.hovered; delay: 400; timeout: 30000
-                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
-                }
-            }
-            QQC2.Label { text: T.i18n("Folder on server:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
-            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncFolder; onEditingFinished: win.setv("syncFolder", text.trim() === "" ? "FreeStickyNotes" : text.trim()) }
-            QQC2.Label { text: T.i18n("Notes app:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
-            QQC2.CheckBox { Layout.fillWidth: true; Layout.preferredWidth: 1; text: T.i18n("Sync the text with the Notes app"); enabled: cfg.syncEnabled; checked: cfg.syncNotesApp; onToggled: win.setv("syncNotesApp", checked) }
-            QQC2.Label { text: T.i18n("Notes app folder:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled && cfg.syncNotesApp }
-            QQC2.TextField {
-                Layout.fillWidth: true; Layout.preferredWidth: 1; enabled: cfg.syncEnabled && cfg.syncNotesApp; text: cfg.syncNotesFolder; onEditingFinished: win.setv("syncNotesFolder", text.trim() === "" ? "Notes" : text.trim())
-                QQC2.ToolTip {
-                    visible: parent.hovered; delay: 400; timeout: 30000
-                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
-                }
-            }
-            QQC2.Label { text: T.i18n("Full sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled || cfg.syncListsEnabled }
+            QQC2.Label { text: T.i18n("Full sync every:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
             RowLayout {
-                enabled: cfg.syncEnabled || cfg.syncListsEnabled
                 QQC2.SpinBox {
                     from: 0; to: 1440; editable: true; value: cfg.syncInterval; onValueModified: win.setv("syncInterval", value)
                     hoverEnabled: true
@@ -317,10 +303,8 @@ QQC2.ApplicationWindow {
             }
             Item { width: 1; height: 1 }
             RowLayout {
-                enabled: cfg.syncEnabled
                 QQC2.Button { text: T.i18n("Sync now"); onClicked: win.setv("syncRequest", cfg.syncRequest + 1) }
             }
-            Item { Layout.columnSpan: 2; width: 1; height: 1; visible: win.syncStatusText(cfg.syncStatus) !== "" }
             QQC2.Label {
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
@@ -330,7 +314,58 @@ QQC2.ApplicationWindow {
                 text: win.syncStatusText(cfg.syncStatus)
             }
 
+            QQC2.Label { text: T.i18n("Account"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            QQC2.Label { text: T.i18n("Server address:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.TextField { Layout.fillWidth: true; placeholderText: "https://cloud.example.org"; text: cfg.syncUrl; onEditingFinished: win.setv("syncUrl", text.trim()) }
+            QQC2.Label { text: T.i18n("User name:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.TextField { Layout.fillWidth: true; text: cfg.syncUser; onEditingFinished: win.setv("syncUser", text.trim()) }
+            QQC2.Label { text: T.i18n("App password:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter }
+            QQC2.TextField {
+                Layout.fillWidth: true; Layout.preferredWidth: 1; echoMode: TextInput.Password; text: cfg.syncPassword; onEditingFinished: win.setv("syncPassword", text)
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Use an app password (Nextcloud: Settings → Security). Only the content of the notes is synced (text, formatting, colour, font size, images); position, size and pin stay per computer.") }
+                }
+            }
+            QQC2.Label { text: T.i18n("Folder on server:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled }
+            QQC2.TextField { Layout.fillWidth: true; enabled: cfg.syncEnabled; text: cfg.syncFolder; onEditingFinished: win.setv("syncFolder", text.trim() === "" ? "FreeStickyNotes" : text.trim()) }
+
+            QQC2.Label { text: T.i18n("Notes app"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
+            Item { width: 1; height: 1 }
+            QQC2.CheckBox { Layout.fillWidth: true; Layout.preferredWidth: 1; text: T.i18n("Sync the text with the Notes app"); enabled: cfg.syncEnabled; checked: cfg.syncNotesApp; onToggled: win.setv("syncNotesApp", checked) }
+            QQC2.Label { text: T.i18n("Notes app folder:"); Layout.alignment: Qt.AlignRight | Qt.AlignVCenter; enabled: cfg.syncEnabled && cfg.syncNotesApp }
+            QQC2.TextField {
+                Layout.fillWidth: true; Layout.preferredWidth: 1; enabled: cfg.syncEnabled && cfg.syncNotesApp; text: cfg.syncNotesFolder; onEditingFinished: win.setv("syncNotesFolder", text.trim() === "" ? "Notes" : text.trim())
+                QQC2.ToolTip {
+                    visible: parent.hovered; delay: 400; timeout: 30000
+                    contentItem: QQC2.Label { width: 340; wrapMode: Text.WordWrap; text: T.i18n("Writes the text of synced notes as .md files into the subfolder “FreeStickyNotes” of the Notes app folder, and takes text changes made to these files there back into the sticky notes. Existing Notes app notes are never touched, and new Notes app notes are not imported. Colour, size and images are not transferred.") }
+                }
+            }
+
             Item { Layout.columnSpan: 2; height: 8 }
+        }
+    }
+
+    // ---- Listen (Listendateien: Nextcloud-Ordner und lokaler Ordner) ----
+    QQC2.ScrollView {
+        contentWidth: availableWidth
+        GridLayout {
+            width: parent.width - 32
+            x: 16
+            y: 12
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 10
+
+            QQC2.Label {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                text: T.i18n("Uses the Nextcloud account from the “Sync” page.")
+            }
+
+            QQC2.Label { text: T.i18n("Nextcloud"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
             QQC2.CheckBox {
                 Layout.columnSpan: 2
                 text: T.i18n("Sync list files with Nextcloud (bidirectional)")
@@ -363,7 +398,8 @@ QQC2.ApplicationWindow {
                 text: win.listStatusText(cfg.syncListsStatus)
             }
 
-            Item { Layout.columnSpan: 2; height: 8 }
+            Rectangle { Layout.columnSpan: 2; Layout.fillWidth: true; Layout.topMargin: 10; implicitHeight: 1; color: sysPal.mid }
+            QQC2.Label { text: T.i18n("Local folder"); font.bold: true; Layout.columnSpan: 2; Layout.topMargin: 8 }
             QQC2.CheckBox {
                 Layout.columnSpan: 2
                 text: T.i18n("Sync list files with a local folder (bidirectional)")
@@ -407,7 +443,6 @@ QQC2.ApplicationWindow {
             }
 
             Item { Layout.columnSpan: 2; height: 8 }
-            QQC2.Button { text: T.i18n("Close"); Layout.columnSpan: 2; Layout.alignment: Qt.AlignRight; onClicked: win.visible = false }
         }
     }
 
@@ -513,6 +548,15 @@ QQC2.ApplicationWindow {
         }
     }
 
+        }
+        // Fußbereich: bleibt beim Scrollen stehen, „Schließen“ ist damit immer erreichbar
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: sysPal.mid }
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: 12
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            QQC2.Button { text: T.i18n("Close"); onClicked: win.visible = false }
         }
     }
 }

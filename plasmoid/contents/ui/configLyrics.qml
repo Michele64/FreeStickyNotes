@@ -16,8 +16,6 @@ KCM.SimpleKCM {
         anchors.right: parent.right
         spacing: 8
 
-        Kirigami.FormData.label: i18n("Lyrics")
-
         QQC2.CheckBox {
             id: onlineBox
             text: i18n("Search online for lyrics (lrclib.net)")

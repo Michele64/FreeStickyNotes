@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.11
+**Version:** 1.45.12
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.12** – Einstellungsfenster überarbeitet: neuer Tab **„Listen“** neben „Sync“ (`qml/Settings.qml`). „Sync“ enthält nur noch Notizen und Notes-App mit den Abschnitten „Account“ und „Notes app“, „Listen“ die beiden Listen-Kanäle mit „Nextcloud“ und „Lokaler Ordner“. „Schließen“ sitzt in einem festen Fußbereich unter den Tabs statt am Ende des scrollenden Inhalts und bleibt damit immer erreichbar; Esc schließt das Fenster und nimmt vorher den Fokus vom Feld, damit ein noch nicht übernommener Feldinhalt übernommen wird. Die Inhaltsbreite richtet sich nach der Ansicht statt nach der Fensterbreite (rechts schneidet die Bildlaufleiste nichts mehr ab), unten bleibt Abstand. Der Tab „Allgemein“ beginnt wie im Plasmoid mit der Überschrift „Neue Notizen“. Neue Texte in allen 10 Sprachen.
 
 - **1.45.11** – Lokaler Listen-Ordner: Löschen neu angelegter Tabs korrigiert. Pfad und Base-Hash werden vor dem Entfernen aus dem `ListModel` gesichert; eigene laufende Schreib-/Rename-Vorgänge aktualisieren den wartenden Löschauftrag. Gelöschte Dateien tauchen nicht mehr sofort wieder auf. Extern geänderte Dateien bleiben durch den Konfliktschutz erhalten. Geprüft mit dem echten QML-Code in drei isolierten Tests (leere, bearbeitete und umbenannte Datei). Zusätzlich in 1.45.11: „Letzter Abgleich“ ist in den Qt/X11-Einstellungen wieder linksbündig; der lokale Listen-Ordner hat einen Button mit nativem System-Ordnerdialog inklusive Linux-/Windows-Pfadumwandlung. Beim Start unter Debian werden Application-Name und Desktop-File-Name statisch vor der `QApplication`-Erzeugung gesetzt, damit die Portal-Registrierung nicht bereits mit einer anderen Application-ID erfolgt.
 

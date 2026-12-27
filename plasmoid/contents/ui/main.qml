@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.45.14
+    * Version 1.45.15
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.45.14"
+    readonly property string appVersion: "1.45.15"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -494,9 +494,14 @@ PlasmoidItem {
     function lyricsRenderWords() {
         var d = lyricsDisplay;
         if (!d || !d.text || !d.synced) return;
+        var age = Date.now() - d.posTime;
+        if (age > 2500) {                  // keine frischen Proben mehr (Player weg, MPRIS stumm):
+            lyricsDisplay = null;          // Zwischenablesung einstellen statt weiterzulaufen
+            return;
+        }
         var pos = d.posMs;
         if (pos === null || pos === undefined) return;
-        pos += Math.max(0, Date.now() - d.posTime);        // Position seit der letzten Probe
+        pos += Math.max(0, age);                          // Position seit der letzten Probe
         var disp = Lyrics.buildLyrics(d.head, d.text, d.synced, d.status, pos, d.bg, d.words);
         var key = JSON.stringify([d.tkey, d.suffix, disp.offset, d.status, disp.word]);
         if (key === lyricsLastKey) return;
@@ -605,6 +610,7 @@ PlasmoidItem {
                 // Interner Player gestoppt und kein anderer Audio-Player: Notiz leer halten statt Hinweis
                 lyricsBusy = false;
                 lyricsChain = null;
+                lyricsDisplay = null;      // Zwischenablesung einstellen (sonst schreibt sie weiter)
                 if (lyricsLastKey !== "cleared") {
                     lyricsLastKey = "cleared";
                     applyLyricsUpdate(lyricsNoteId, "", "", -1);
@@ -613,10 +619,12 @@ PlasmoidItem {
             }
             if (list.length) {
                 // es liefen nur Videos oder unklare Quellen
+                lyricsDisplay = null;
                 lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No audio player found"),
                                     i18n("Only clear audio is processed - videos and unknown sources are ignored.")), "noaudio", null);
                 return;
             }
+            lyricsDisplay = null;
             lyricsFinishDisplay(Lyrics.buildNoPlayer(i18n("No player found"),
                                 i18n("No media player on the session bus (MPRIS).")), "noplayer", null);
             return;

@@ -583,10 +583,15 @@ class LyricsController(QObject):
         d = self._disp
         if not d or not self.active_id or d["status"] != "Playing" or not d["synced"]:
             return
+        age = time.monotonic() - d["pos_time"]
+        if age > 2.5:              # keine frischen Proben mehr (Player weg, MPRIS stumm)
+            self._disp = None
+            self.word_timer.stop()
+            return
         pos = d["pos_ms"]
         if pos is None:
             return
-        pos += int((time.monotonic() - d["pos_time"]) * 1000)
+        pos += int(age * 1000)
         rows, rel_offset, cur_word = self._lyric_rows(d["text"], d["synced"], d["status"], pos, d["words"])
         plain = d["head"] + "\n" + "\n".join(r[0] for r in rows)
         html = "<p>%s</p>" % _esc(d["head"]) + "".join(r[1] for r in rows)
@@ -668,6 +673,10 @@ class LyricsController(QObject):
         if src not in (None, "novideo"):
             self._cleared_on_stop = False   # wieder eine Quelle: normal anzeigen
         if src is None or src == "novideo":
+            # Kein Player (mehr): Zwischenablesung einstellen, sonst schreibt sie die alten
+            # Lyrics mit hochgerechneter Position weiter (Notiz "läuft" ohne Player).
+            self._disp = None
+            self.word_timer.stop()
             if src is None and self._cleared_on_stop:
                 return ("", "", -1, ("cleared",), None)   # nach Stop: leer statt Hinweis
             if src == "novideo":

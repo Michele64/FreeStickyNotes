@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.45.14
+**Version:** 1.45.15
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -42,6 +42,8 @@ tools/make_qt.py    erzeugt qml/* aus plasmoid/contents/ui/*
 Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das Plasmoid: `tools/make_qt.py` kopiert `list_sync.py` nach `qt/scripts/` und erzeugt main.qml/NoteDialog.qml aus den gemeinsamen Quellen. Ab 1.44.0 gruppiert `notesModel` die Dateien in **ein Fenster pro Ordner** (`src: "nc-list-folder"`); `listFilesModel` enthält die Datei-Tabs für Sync und Journale. `Backend.run()` verarbeitet `# FSN-LIST-SYNC` und `# FSN-LIST-PROBE` direkt in Python (auch Windows/macOS), mit Passwort ausschließlich im eigenen Prozess. Konfiguration und Bestätigungen liegen in `config.json` (`syncListsEnabled`, `syncListsFolder`, `syncListsStatus`, `syncListsAck`, `syncListsDeleted`), der Datei-Zustand in `~/.local/share/freenotes-qt/list-sync-state.json`. Details zu Migration, IDs, ETag-Bedingungen, Create/MOVE, 3-Wege-Merge, Pending/Acks, Tombsteinen und Identitätswechseln stehen in `freenotes.md`.
 
 ## Änderungsprotokoll
+
+- **1.45.15** – Fehler aus 1.45.14 behoben: Die Zwischenablesung lief ohne Player weiter und schrieb die alten Lyrics mit hochgerechneter Position fort (Notiz „lief“ weiter, füllte sich nach dem Leeren wieder). Jetzt wird sie in allen „kein Player“-Pfaden eingestellt (Hinweis, nur Videos, nach Stop leer) und beendet sich selbst, wenn die letzte Probe älter als 2,5 s ist. Geprüft mit 15 Checks (veraltete Probe, kein Player, nach Stop leer, dazu Wortwechsel ohne neue Probe, pausiert still).
 
 - **1.45.14** – Liedtext-Funktion: (1) Die **Wortmarkierung** rechnet die Position jetzt zwischen den MPRIS-Abtastungen hoch (100-ms-Timer im Controller, ohne gdbus/Netz) – vorher hinkte sie bis zu einer Sekunde nach und übersprang Wörter. Gesendet wird nur bei geändertem Offset oder Wortindex; pausiert bleibt alles stehen. (2) **Quellen-Kennzeichnung**: Leiht sich die Anzeige nur die Wort-Zeitstempel von lrclib, während der Text aus der Audiodatei kommt, bleibt „eingebettet“ als Quelle stehen (vorher „online“) – so ist sichtbar, ob das Einbetten geklappt hat. Geprüft mit 9 Checks zur Zwischenablesung.
 

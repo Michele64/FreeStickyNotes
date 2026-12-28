@@ -1,6 +1,6 @@
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen für KDE Plasma 6 (Wayland/X11)
-    * Version 1.46.5
+    * Version 1.47.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -18,7 +18,7 @@ import "lyrics.js" as Lyrics
 PlasmoidItem {
     id: root
 
-    readonly property string appVersion: "1.46.5"
+    readonly property string appVersion: "1.47.2"
     readonly property var noteColors: ["#FFF59D", "#C5E1A5", "#81D4FA", "#F8BBD0", "#FFCC80", "#CE93D8", "#E0E0E0", "#FFFFFF"]
     property var currentPlayer: null          // gerade spielender Audio-Player (nur einer gleichzeitig)
     readonly property bool showCorner: Plasmoid.configuration.showCorner
@@ -63,6 +63,7 @@ PlasmoidItem {
     property bool posFailed: false
     property int execCounter: 0
     property bool naturalScroll: false   // FSN-NATSCROLL-PROPERTY: Geraetzustand "Natuerliches Scrollen" (Plattform-Code pflegt den Wert)
+    property bool gnomeMenu: false       // Qt/GNOME: Anwendungsmenü in den Notizen statt Tray (make_qt setzt den Wert)
     property bool allowEmptyBackup: false
 
     Plasmoid.icon: "org.chesi.freenotes"
@@ -1801,6 +1802,8 @@ PlasmoidItem {
             if (current < 0)
                 return;
             notesModel.remove(current);
+            if (root.gnomeMenu && notesModel.count === 0)
+                addNote();                       // ohne Tray muss immer eine Notiz mit Anwendungsmenü erreichbar bleiben
             allowEmptyBackup = true;
             saveNow();
         });
@@ -2272,8 +2275,8 @@ PlasmoidItem {
         // Ein zwischenzeitlich erzeugter leerer Container darf den Restore niemals überspringen.
         if (arr.length > 0)
             importNotes(arr);
-        else if (notesModel.count === 0 && !Plasmoid.configuration.initialized)
-            addNote();
+        if (notesModel.count === 0 && (root.gnomeMenu || (arr.length === 0 && !Plasmoid.configuration.initialized)))
+            addNote();                           // GNOME: auch nach einem leeren Bestand bleibt das Anwendungsmenü erreichbar
         backupRestorePending = false;
         Plasmoid.configuration.initialized = true;
         listSnapshotComplete = true;               // erst jetzt dürfen fehlende Listen remote gelöscht werden
@@ -2300,8 +2303,9 @@ PlasmoidItem {
             arr = [];
         }
         importNotes(arr);
-        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol
-        root.notesVisible = Plasmoid.configuration.showOnStart;
+        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol.
+        // Im GNOME-Menümodus gibt es kein Tray zum erneuten Einblenden, daher immer sichtbar starten.
+        root.notesVisible = root.gnomeMenu || Plasmoid.configuration.showOnStart;
         loaded = true;
         if (notesModel.count === 0) {
             restoreBackup();            // Konfiguration leer -> Sicherung prüfen

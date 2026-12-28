@@ -284,6 +284,9 @@ msgstr "Fixar na área de trabalho"
 msgid "Settings"
 msgstr "Configurações"
 
+msgid "Options"
+msgstr "Opções"
+
 msgid "Close"
 msgstr "Fechar"
 

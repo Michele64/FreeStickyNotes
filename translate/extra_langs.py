@@ -114,6 +114,7 @@ SINGULAR = {
         "小组件本身始终随 Plasma 启动。未启用此选项时,便笺会保持隐藏,直到你点击托盘图标。"),
     "Pin to desktop": ("Fijar al escritorio", "Fixar na área de trabalho", "Vastzetten op het bureaublad", "Przypnij do pulpitu", "デスクトップに固定", "固定到桌面"),
     "Settings": ("Ajustes", "Configurações", "Instellingen", "Ustawienia", "設定", "设置"),
+    "Options": ("Opciones", "Opções", "Opties", "Opcje", "オプション", "选项"),
     "Close": ("Cerrar", "Fechar", "Sluiten", "Zamknij", "閉じる", "关闭"),
     "Tray icon colour": ("Color del icono en la bandeja", "Cor do ícone na bandeja", "Pictogramkleur in het systeemvak", "Kolor ikony w zasobniku", "トレイアイコンの色", "托盘图标颜色"),
     "Automatic": ("Automático", "Automático", "Automatisch", "Automatycznie", "自動", "自动"),

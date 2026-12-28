@@ -284,6 +284,9 @@ msgstr "固定到桌面"
 msgid "Settings"
 msgstr "设置"
 
+msgid "Options"
+msgstr "选项"
+
 msgid "Close"
 msgstr "关闭"
 

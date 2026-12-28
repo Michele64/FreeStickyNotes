@@ -284,6 +284,9 @@ msgstr "Przypnij do pulpitu"
 msgid "Settings"
 msgstr "Ustawienia"
 
+msgid "Options"
+msgstr "Opcje"
+
 msgid "Close"
 msgstr "Zamknij"
 

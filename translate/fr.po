@@ -284,6 +284,9 @@ msgstr "Épingler au bureau"
 msgid "Settings"
 msgstr "Paramètres"
 
+msgid "Options"
+msgstr "Options"
+
 msgid "Close"
 msgstr "Fermer"
 

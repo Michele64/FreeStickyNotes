@@ -284,6 +284,9 @@ msgstr "Auf Desktop pinnen"
 msgid "Settings"
 msgstr "Einstellungen"
 
+msgid "Options"
+msgstr "Optionen"
+
 msgid "Close"
 msgstr "Schließen"
 

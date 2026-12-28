@@ -279,6 +279,9 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+msgid "Options"
+msgstr ""
+
 msgid "Close"
 msgstr ""
 

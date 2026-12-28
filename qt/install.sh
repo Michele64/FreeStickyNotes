@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.46.5 - Installation für Xfce, GNOME, KDE, Puppy Linux und andere Desktops
+# Free Sticky Notes (Qt) 1.47.2 - Installation für Xfce, GNOME, KDE, Puppy Linux und andere Desktops
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)

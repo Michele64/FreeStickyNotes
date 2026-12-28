@@ -284,6 +284,9 @@ msgstr "Vastzetten op het bureaublad"
 msgid "Settings"
 msgstr "Instellingen"
 
+msgid "Options"
+msgstr "Opties"
+
 msgid "Close"
 msgstr "Sluiten"
 

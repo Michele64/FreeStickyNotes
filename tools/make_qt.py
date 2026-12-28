@@ -181,6 +181,9 @@ def make_main():
     s = s.replace("P5Support.DataSource {", "ExecSource {")
     s = s.replace("readonly property bool hasIconProvider: false", "readonly property bool hasIconProvider: true")
     s = s.replace("readonly property bool asyncPositions: true", "readonly property bool asyncPositions: false")
+    marker = "    property bool gnomeMenu: false"
+    assert marker in s, "gnomeMenu-Property fehlt"
+    s = s.replace(marker, "    property bool gnomeMenu: gnomeMenuEnabled", 1)
     # Geraetzustand "Natuerliches Scrollen": kommt in der Qt-App vom Python-Backend (X11: xinput-Abfrage)
     m = re.search(r"    property bool naturalScroll: false[^\n]*\n", s)
     assert m, "naturalScroll-Property fehlt"
@@ -222,6 +225,10 @@ def make_main():
     function trayToggle() { toggleAll(); }
     function trayReset() { resetPositions(); }
     function traySync() { syncNow(true); listSyncNow(true); }
+    function appQuit() { Qt.quit(); }
+    property string appUpdateText: backend.updateText
+    function appUpdate() { backend.updateFromMenu(); }
+    function appUpdateRefresh() { backend.refreshUpdateMenu(); }
 
     Component.onCompleted: loadNotes()""", 1)
     # ---- Liedtext-Funktion (nur Qt-App): genau eine Notiz zeigt die Liedtexte des laufenden Players ----

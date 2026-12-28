@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
-    * Version 1.46.5
+    * Version 1.47.2
  */
 import QtQuick
 import QtQuick.Shapes
@@ -59,6 +59,7 @@ Item {
     property bool posFailed: false
     property int execCounter: 0
     property bool naturalScroll: backend.naturalScroll   // Geraetezustand vom Python-Backend
+    property bool gnomeMenu: gnomeMenuEnabled       // Qt/GNOME: Anwendungsmenü in den Notizen statt Tray (make_qt setzt den Wert)
     property bool allowEmptyBackup: false
 
 
@@ -1277,6 +1278,8 @@ Item {
             if (current < 0)
                 return;
             notesModel.remove(current);
+            if (root.gnomeMenu && notesModel.count === 0)
+                addNote();                       // ohne Tray muss immer eine Notiz mit Anwendungsmenü erreichbar bleiben
             allowEmptyBackup = true;
             saveNow();
         });
@@ -1754,8 +1757,8 @@ Item {
         // Ein zwischenzeitlich erzeugter leerer Container darf den Restore niemals überspringen.
         if (arr.length > 0)
             importNotes(arr);
-        else if (notesModel.count === 0 && !cfg.initialized)
-            addNote();
+        if (notesModel.count === 0 && (root.gnomeMenu || (arr.length === 0 && !cfg.initialized)))
+            addNote();                           // GNOME: auch nach einem leeren Bestand bleibt das Anwendungsmenü erreichbar
         backupRestorePending = false;
         cfg.initialized = true;
         listSnapshotComplete = true;               // erst jetzt dürfen fehlende Listen remote gelöscht werden
@@ -1782,8 +1785,9 @@ Item {
             arr = [];
         }
         importNotes(arr);
-        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol
-        root.notesVisible = cfg.showOnStart;
+        // Autostart: Notizen beim Start von Plasma anzeigen oder erst per Klick auf das Symbol.
+        // Im GNOME-Menümodus gibt es kein Tray zum erneuten Einblenden, daher immer sichtbar starten.
+        root.notesVisible = root.gnomeMenu || cfg.showOnStart;
         loaded = true;
         if (notesModel.count === 0) {
             restoreBackup();            // Konfiguration leer -> Sicherung prüfen
@@ -1798,6 +1802,10 @@ Item {
     function trayToggle() { toggleAll(); }
     function trayReset() { resetPositions(); }
     function traySync() { syncNow(true); listSyncNow(true); }
+    function appQuit() { Qt.quit(); }
+    property string appUpdateText: backend.updateText
+    function appUpdate() { backend.updateFromMenu(); }
+    function appUpdateRefresh() { backend.refreshUpdateMenu(); }
 
     Component.onCompleted: loadNotes()
     Component.onDestruction: saveNow()

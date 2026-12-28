@@ -284,6 +284,9 @@ msgstr "デスクトップに固定"
 msgid "Settings"
 msgstr "設定"
 
+msgid "Options"
+msgstr "オプション"
+
 msgid "Close"
 msgstr "閉じる"
 

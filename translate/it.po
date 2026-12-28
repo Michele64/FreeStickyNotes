@@ -284,6 +284,9 @@ msgstr "Fissa sul desktop"
 msgid "Settings"
 msgstr "Impostazioni"
 
+msgid "Options"
+msgstr "Opzioni"
+
 msgid "Close"
 msgstr "Chiudi"
 

@@ -1,6 +1,6 @@
 # Free Sticky Notes (Freie Haftnotizen)
 
-**Version:** 1.46.5
+**Version:** 1.47.2
 
 Frei verschiebbare Haftnotizen für **KDE Plasma 6** (Wayland und X11).
 
@@ -143,7 +143,7 @@ Die Notizen lassen sich über WebDAV mit einem eigenen Ordner in Nextcloud abgle
 
 ## Qt-Version für Xfce, GNOME & Co.
 
-Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`). Unter **Puppy Linux** installiert `qt/install.sh` nach `/usr/local/apps`, legt den Autostart in `~/Startup` ab und bringt ein Ersatz-Symbol für den fehlenden Systemabschnitt mit (Details in `qt/README.md`).
+Im Ordner `qt/` liegt eine eigenständige Version ohne Plasma (siehe `qt/README.md`). Sie wird aus demselben Code erzeugt (`python3 tools/make_qt.py`). Unter **Puppy Linux** installiert `qt/install.sh` nach `/usr/local/apps`, legt den Autostart in `~/Startup` ab und bringt ein Ersatz-Symbol für den fehlenden Systemabschnitt mit. **Unter GNOME** gibt es ab 1.47.0 kein Tray-Symbol; das Anwendungsmenü steht stattdessen im Rechtsklick-Menü jeder Notiz unter „Optionen“ (Details in `qt/README.md`).
 
 ## Lokale Installation aktualisieren
 

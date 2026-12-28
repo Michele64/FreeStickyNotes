@@ -284,6 +284,9 @@ msgstr "Fijar al escritorio"
 msgid "Settings"
 msgstr "Ajustes"
 
+msgid "Options"
+msgstr "Opciones"
+
 msgid "Close"
 msgstr "Cerrar"
 

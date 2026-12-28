@@ -284,6 +284,9 @@ msgstr "Fastgør til skrivebordet"
 msgid "Settings"
 msgstr "Indstillinger"
 
+msgid "Options"
+msgstr "Valgmuligheder"
+
 msgid "Close"
 msgstr "Luk"
 

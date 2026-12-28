@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.46.5
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.47.2
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -13,13 +13,13 @@ import nc_sync
 import list_sync
 import local_lists
 import lyrics
-from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QPoint, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property, QSize
+from PySide6.QtCore import QLocale, QObject, QProcess, QProcessEnvironment, QFileInfo, QPoint, QRect, QTimer, QUrl, Signal, Slot, QLockFile, QDir, QMetaObject, Qt, Property, QSize
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QIcon, QImage, QPainter, QPen
 from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.46.5"
+APP_VERSION = "1.47.2"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -30,6 +30,11 @@ WIN = sys.platform == "win32" or os.environ.get("FSN_FAKE_WIN") == "1"
 PUPPY = sys.platform.startswith("linux") and (
     (os.environ.get("FSN_PUPPY") or "0") not in ("", "0")
     or any(os.path.exists(p) for p in ("/etc/rc.d/PUPSTATE", "/etc/DISTRO_SPECS", "/etc/puppy")))
+# GNOME: kein Tray und kein Ersatzsymbol, stattdessen Anwendungsmenü im Notiz-Kontextmenü.
+# FSN_GNOME_MENU=1 erzwingt den Modus für Tests auf anderen Desktops.
+_gnome_desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "") + " " + os.environ.get("DESKTOP_SESSION", "")).lower()
+GNOME_MENU = sys.platform.startswith("linux") and not PUPPY and (
+    os.environ.get("FSN_GNOME_MENU") == "1" or "gnome" in _gnome_desktop)
 NOQUIT_KEYS = {"notesData"}          # große Notizdaten nicht in die Einstellungsdatei schreiben (liegen in notes.json)
 
 
@@ -581,6 +586,7 @@ class Backend(QObject):
         super().__init__()
         self._procs = set()
         self._natural_scroll = False
+        self._update_text = ""
         self._sync_done.connect(lambda cmd, out: self.finished.emit(cmd, out, 0))
         self._move_win = None                        # Fenster, das gerade von Hand verschoben wird
         self._move_off = (0, 0)
@@ -622,6 +628,12 @@ class Backend(QObject):
     updateClicked = Signal()                       # Klick auf die Benachrichtigung (aus dem Hintergrund-Thread)
     updateFailed = Signal(str)                     # Update-Skript endete mit Fehler: letzte Zeilen des Protokolls
     updateFinished = Signal()                      # Update-Skript endete ohne Fehler, aber ohne Neustart (z. B. „bereits aktuell“)
+    updateTextChanged = Signal()                   # derselbe Text wie im Tray-Menü, auch für das GNOME-Optionsmenü
+
+    def _get_update_text(self):
+        return self._update_text
+
+    updateText = Property(str, _get_update_text, notify=updateTextChanged)
 
     def setup_auto_update(self, cfg, tray, cat, save, tray_action=None, show_about=None):
         """Automatische Prüfung: 15 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
@@ -680,20 +692,22 @@ class Backend(QObject):
         threading.Thread(target=work, daemon=True).start()
 
     def _refresh_tray_action(self):
-        a = self._tray_action
-        if a is None:
-            return
         st, v = self._upd_state, self._upd_latest
         if st == "newer":
-            a.setText(tr(self._cat, "Update available: version %1 – install now").replace("%1", v))
+            text = tr(self._cat, "Update available: version %1 – install now").replace("%1", v)
         elif st == "current":
-            a.setText(tr(self._cat, "Up to date – version %1").replace("%1", APP_VERSION))
+            text = tr(self._cat, "Up to date – version %1").replace("%1", APP_VERSION)
         elif st == "failed":
-            a.setText(tr(self._cat, "Update failed – try again"))
+            text = tr(self._cat, "Update failed – try again")
         elif st == "checking":
-            a.setText(tr(self._cat, "Checking for updates …"))
+            text = tr(self._cat, "Checking for updates …")
         else:
-            a.setText(tr(self._cat, "Check for updates …"))
+            text = tr(self._cat, "Check for updates …")
+        if self._tray_action is not None:
+            self._tray_action.setText(text)
+        if text != self._update_text:
+            self._update_text = text
+            self.updateTextChanged.emit()
 
     @Slot(str, bool, str)
     def _on_update_info(self, latest, newer, error):
@@ -731,6 +745,16 @@ class Backend(QObject):
             self._upd_state = "checking"
             self._refresh_tray_action()
             self.checkUpdate()
+
+    @Slot()
+    def updateFromMenu(self):
+        """Dieselbe Aktion wie ein Klick auf den Update-Eintrag im Tray-Menü."""
+        self._tray_action_clicked()
+
+    @Slot()
+    def refreshUpdateMenu(self):
+        """Beim Öffnen des Options-Menüs wie beim Tray-Menü einen überfälligen Check nachholen."""
+        self._menu_shown()
 
     def _show_message(self, title, text, action=False):
         """Zeigt eine Meldung: direkt über den Benachrichtigungsdienst, sonst Tray-Meldung, sonst notify-send."""
@@ -1008,6 +1032,7 @@ def main():
     ctx.setContextProperty("backend", backend)
     ctx.setContextProperty("catalogJson", json.dumps(cat, ensure_ascii=False))
     ctx.setContextProperty("appVersion", APP_VERSION)
+    ctx.setContextProperty("gnomeMenuEnabled", GNOME_MENU)
     ctx.setContextProperty("iconUrl", QUrl.fromLocalFile(str(icon_path)) if icon_path else QUrl())
     lyrics_ctl = lyrics.LyricsController(cfg, lambda s: tr(cat, s), app)   # Liedtext-Funktion in Notizen (Notensymbol in der Titelleiste)
     ctx.setContextProperty("lyrics", lyrics_ctl)
@@ -1175,13 +1200,17 @@ def main():
     menu.addAction(tr(cat, "Quit")).triggered.connect(app.quit)
     tray.setContextMenu(menu)
     tray.activated.connect(lambda reason: call("trayToggle") if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
-    tray.show()
-    # Ohne Systemabschnitt (Puppy Linux mit JWM, GNOME ohne AppIndicator-Erweiterung) wäre das Menü nicht erreichbar -
+    if not GNOME_MENU:
+        tray.show()                               # GNOME nutzt stattdessen das Anwendungsmenü in den Notizen
+    # Ohne Systemabschnitt (z. B. Puppy Linux mit JWM) wäre das Menü nicht erreichbar -
     # deshalb ein kleines Symbol unten rechts, das dasselbe Menü öffnet (Klick und Rechtsklick).
+    # GNOME verwendet stattdessen den Menümodus in den Notizen und kommt hier nicht zum Einsatz.
     # Beim Autostart ist die Leiste oft noch nicht da (Puppy führt ~/Startup vor ihr aus): Der Abschnitt wird deshalb
     # regelmäßig geprüft, das Symbol neu angemeldet, sobald er auftaucht, und das Ersatz-Symbol wieder ausgeblendet.
     corner = None
+    corner_parent = [None]                    # Wayland: sichtbarer, vollständig transparenter 1×1-Parent für das Popup
     corner_area = [None]
+    wayland_popup = [QGuiApplication.platformName() == "wayland"]   # GNOME/Wayland zentriert Top-Level-Fenster; Popup-Anker nutzen
 
     def corner_widget():
         nonlocal corner
@@ -1189,7 +1218,8 @@ def main():
             return corner
         from PySide6.QtWidgets import QToolButton
         corner = QToolButton()
-        corner.setWindowFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        window_type = Qt.WindowType.ToolTip if wayland_popup[0] else Qt.WindowType.Tool
+        corner.setWindowFlags(window_type | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         corner.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         corner.setIcon(icon)
         corner.setIconSize(QSize(22, 22))
@@ -1202,6 +1232,31 @@ def main():
         corner.setMenu(menu)
         corner.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)      # Rechtsklick öffnet dasselbe Menü
         corner.customContextMenuRequested.connect(lambda _pos: corner.showMenu())
+        if wayland_popup[0]:
+            try:
+                from PySide6.QtGui import QWindow
+                parent = corner_parent[0]
+                if parent is None:
+                    parent = QWindow()
+                    parent.setFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint |
+                                    Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+                    parent.setGeometry(0, 0, 1, 1)
+                    parent.setOpacity(0.0)       # gemappt, aber unsichtbar; nur das Popup soll zu sehen sein
+                    corner_parent[0] = parent
+                parent.winId()
+                corner.winId()
+                handle = corner.windowHandle()
+                handle.setTransientParent(parent)
+                if handle.transientParent() is None:
+                    raise RuntimeError("kein transienter Parent")
+                handle.setProperty("_q_waylandPopupAnchor", Qt.TopEdge | Qt.LeftEdge)
+                handle.setProperty("_q_waylandPopupGravity", Qt.TopEdge | Qt.LeftEdge)
+                handle.setProperty("_q_waylandPopupConstraintAdjustment", 0)
+                handle.setProperty("_q_waylandPopupOffset", QPoint(0, 0))
+            except Exception as e:
+                wayland_popup[0] = False
+                corner.setWindowFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+                print("Wayland-Ersatzsymbol: Popup-Parent nicht verfügbar, nutze Tool-Fenster:", e)
         return corner
 
     def place_corner():
@@ -1211,13 +1266,31 @@ def main():
         if screen is None:
             return
         area = screen.availableGeometry()
-        if corner_area[0] != area:                      # Leiste ist inzwischen da (oder weg): neu setzen
-            corner_area[0] = area
-            corner.move(area.right() - corner.width() - 8, area.bottom() - corner.height() - 8)
+        if not wayland_popup[0] and corner_area[0] == area:
+            return
+        corner_area[0] = area
+        target = QPoint(area.right() - corner.width() - 8, area.bottom() - corner.height() - 8)
+        if wayland_popup[0]:
+            handle = corner.windowHandle()
+            parent = corner_parent[0]
+            if handle is not None and parent is not None:
+                parent.setPosition(target)       # nach Möglichkeit nahe am Ziel; GNOME darf den Parent selbst zentrieren
+                origin = parent.mapToGlobal(QPoint(0, 0))
+                handle.setProperty("_q_waylandPopupAnchorRect", QRect(target - origin, QSize(1, 1)))
+        corner.move(target)
+
+    def show_wayland_corner():
+        if not wayland_popup[0] or corner is None or QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        place_corner()
+        corner.show()
+        place_corner()
 
     shelf = [bool(QSystemTrayIcon.isSystemTrayAvailable())]
 
     def shelf_sync():
+        if GNOME_MENU:
+            return                                  # kein Tray und kein Ersatzsymbol im GNOME-Menümodus
         avail = bool(QSystemTrayIcon.isSystemTrayAvailable())
         if avail != shelf[0]:
             shelf[0] = avail
@@ -1227,22 +1300,44 @@ def main():
         if avail:
             if corner is not None:
                 corner.hide()
+            if corner_parent[0] is not None:
+                corner_parent[0].hide()
+            return
+        corner_widget()
+        if wayland_popup[0]:
+            parent = corner_parent[0]
+            place_corner()                              # Parent schon vor dem Mapzen ans Ziel setzen
+            if parent is not None and not parent.isVisible():
+                parent.show()                           # erst die Shell-Surface des Parents erzeugen
+                QTimer.singleShot(250, show_wayland_corner)  # danach erst das Popup nach dem Configure zeigen
+            else:
+                show_wayland_corner()
         else:
-            corner_widget().show()
+            corner.show()
         place_corner()
 
     shelf_sync()
     shelf_timer = QTimer(app)
     shelf_timer.timeout.connect(shelf_sync)
-    shelf_timer.start(4000)
+    if not GNOME_MENU:
+        shelf_timer.start(4000)
     if "--shelf-test" in sys.argv:                      # Testhilfe: zeigt, was die App vom Systemabschnitt hält
-        def log_shelf():
-            print("Systemabschnitt: %s | Ersatz-Symbol: %s" % (
-                "ja" if QSystemTrayIcon.isSystemTrayAvailable() else "nein",
-                "sichtbar" if (corner is not None and corner.isVisible()) else "aus"))
-        shelf_log = QTimer(app)
-        shelf_log.timeout.connect(log_shelf)
-        shelf_log.start(4000)
+        if GNOME_MENU:
+            print("GNOME-Menümodus: kein Tray, Anwendungsmenü in den Notizen")
+        else:
+            def log_shelf():
+                print("Systemabschnitt: %s | Ersatz-Symbol: %s" % (
+                    "ja" if QSystemTrayIcon.isSystemTrayAvailable() else "nein",
+                    "sichtbar" if (corner is not None and corner.isVisible()) else "aus"))
+                if wayland_popup[0] and corner is not None:
+                    handle = corner.windowHandle()
+                    parent = handle.transientParent() if handle is not None else None
+                    print("Wayland-Popup-Parent: %s | Parent sichtbar: %s" % (
+                        "ja" if parent is not None else "nein",
+                        "ja" if parent is not None and parent.isVisible() else "nein"))
+            shelf_log = QTimer(app)
+            shelf_log.timeout.connect(log_shelf)
+            shelf_log.start(4000)
     pending_dark = [None]
 
     def refresh_tray_icon():

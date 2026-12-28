@@ -114,6 +114,7 @@ SINGULAR = {
     'The widget itself always starts with Plasma. Without this option the notes stay hidden until you click the tray icon.': {'de': 'Das Widget selbst startet immer mit Plasma. Ohne diese Option bleiben die Notizen verborgen, bis du auf das Symbol im Systemabschnitt klickst.', 'da': 'Widgetten selv starter altid med Plasma. Uden denne indstilling forbliver noterne skjult, indtil du klikker på ikonet i systembakken.', 'it': "Il widget stesso si avvia sempre con Plasma. Senza questa opzione le note restano nascoste finché non clicchi sull'icona nell'area di notifica.", 'fr': "Le widget démarre toujours avec Plasma. Sans cette option, les notes restent masquées jusqu'à ce que vous cliquiez sur l'icône de la zone de notification."},
     'Pin to desktop': {'de': 'Auf Desktop pinnen', 'da': 'Fastgør til skrivebordet', 'it': 'Fissa sul desktop', 'fr': 'Épingler au bureau'},
     'Settings': {'de': 'Einstellungen', 'da': 'Indstillinger', 'it': 'Impostazioni', 'fr': 'Paramètres'},
+    'Options': {'de': 'Optionen', 'da': 'Valgmuligheder', 'it': 'Opzioni', 'fr': 'Options'},
     'Close': {'de': 'Schließen', 'da': 'Luk', 'it': 'Chiudi', 'fr': 'Fermer'},
     'Tray icon colour': {'de': 'Symbolfarbe im Infobereich', 'da': 'Ikonfarve i systembakken', 'it': 'Colore icona nella barra di sistema', 'fr': "Couleur de l'icône de la zone de notification"},
     'Automatic': {'de': 'Automatisch', 'da': 'Automatisk', 'it': 'Automatico', 'fr': 'Automatique'},

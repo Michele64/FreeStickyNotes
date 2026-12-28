@@ -1,5 +1,5 @@
 #!/bin/bash
-# Free Sticky Notes (Qt) 1.47.2 - Installation für macOS (ohne Administratorrechte)
+# Free Sticky Notes (Qt) 1.47.5 - Installation für macOS (ohne Administratorrechte)
 # Aufruf:  bash install_mac.sh               installieren/aktualisieren
 #          bash install_mac.sh --autostart   zusätzlich beim Anmelden starten
 #          bash install_mac.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -144,7 +144,7 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
     <key>CFBundleExecutable</key><string>freenotes</string>
     <key>CFBundleIconFile</key><string>freenotes</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.47.2</string>
+    <key>CFBundleShortVersionString</key><string>1.47.5</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

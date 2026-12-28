@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.47.2
+**Version:** 1.47.5
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE, Puppy Linux und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -21,8 +21,8 @@ plus `qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtqui
 
 Start: `freenotes-qt` oder Anwendungsmenü „Freie Haftnotizen“. Auf Desktops mit Systemabschnitt gilt: Klick = Notizen
 ein-/ausblenden, Rechtsklick = Menü (Neue Notiz, Einstellungen, Beenden). **Unter GNOME gibt es ab 1.47.0 bewusst kein
-Tray- oder Ersatzsymbol:** Rechtsklick in eine Notiz → **Optionen** öffnet dort das Anwendungsmenü mit Update-Status,
-Positionen zurücksetzen, Einstellungen und Beenden. „Neue Notiz“ steht weiterhin direkt oben im Notiz-Kontextmenü. Beim Start bleibt mindestens eine Notiz sichtbar; nach dem Löschen der
+Tray- oder Ersatzsymbol:** Rechtsklick in eine Notiz öffnet das Kontextmenü **ohne Untermenü** direkt mit Neuer Notiz;
+Positionen zurücksetzen, Einstellungen und Beenden stehen am Ende. Beim Start bleibt mindestens eine Notiz sichtbar; nach dem Löschen der
 letzten Notiz entsteht automatisch eine leere, damit das Menü erreichbar bleibt. Auf anderen Desktops ohne Systemabschnitt
 (z. B. Puppy Linux mit JWM) erscheint weiterhin unten rechts ein kleines Symbol mit dem Tray-Menü.
 

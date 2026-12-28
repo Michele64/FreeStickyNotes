@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.47.2
+"""Free Sticky Notes - eigenständige Qt-Version (Xfce, GNOME, KDE, Puppy Linux, ...). Version 1.47.5
 
 Startet die QML-Oberfläche (qml/), stellt Einstellungen, Shell-Befehle und Übersetzungen bereit
 und legt ein Symbol im Systemabschnitt an. Notizen liegen in ~/.local/share/freenotes-qt/.
@@ -19,7 +19,7 @@ from PySide6.QtQml import QQmlApplicationEngine, QQmlPropertyMap
 from PySide6.QtQuick import QQuickImageProvider
 from PySide6.QtWidgets import QApplication, QFileIconProvider, QMenu, QSystemTrayIcon
 
-APP_VERSION = "1.47.2"
+APP_VERSION = "1.47.5"
 HERE = Path(__file__).resolve().parent
 DATA = Path.home() / ".local/share/freenotes-qt"      # auch unter macOS (versteckter Ordner im Benutzerordner)
 MAC = sys.platform == "darwin"
@@ -516,6 +516,20 @@ def _vtuple(v):
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
 
 
+def _urlopen(req, timeout=15):
+    """HTTPS mit aktuellem CA-Bundle; unter Windows ist der Python-eigene Store teils veraltet."""
+    import urllib.request
+    kwargs = {}
+    if WIN:
+        try:
+            import certifi
+            import ssl
+            kwargs["context"] = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            pass                       # ältere Installationen ohne certifi behalten den System-Store
+    return urllib.request.urlopen(req, timeout=timeout, **kwargs)
+
+
 def latest_qt_release():
     """Neueste veröffentlichte Version der Qt-App (Release-Tag qt-vX.Y.Z mit ZIP-Datei) oder None."""
     import urllib.request
@@ -523,26 +537,26 @@ def latest_qt_release():
         # Zuerst der Atom-Feed der Release-Seite: zählt nicht gegen das Anfragelimit der GitHub-API (60 pro Stunde ohne Anmeldung)
         try:
             feed = RELEASES_API.split("/releases")[0].replace("api.github.com/repos", "github.com") + "/releases.atom"
-            with urllib.request.urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
+            with _urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
                 vs = [m.group(1) for m in re.finditer(r"/releases/tag/qt-v(\d+\.\d+\.\d+)", r.read().decode("utf-8", "replace"))]
             if vs:
                 return max(vs, key=_vtuple)
             # GitHub führt die qt-v-Releases im Feed teils nicht auf: dann die v-Versionen durchgehen und per HEAD prüfen,
             # ob es dazu die Qt-Datei gibt (Plasmoid und Qt-App tragen immer dieselbe Versionsnummer)
-            with urllib.request.urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
+            with _urlopen(urllib.request.Request(feed, headers={"User-Agent": "freenotes-update"}), timeout=15) as r:
                 pv = sorted({m.group(1) for m in re.finditer(r"/releases/tag/v(\d+\.\d+\.\d+)", r.read().decode("utf-8", "replace"))}, key=_vtuple, reverse=True)
             base = feed.rsplit("/releases.atom", 1)[0]
             for v in pv[:6]:
                 try:
                     url = "%s/releases/download/qt-v%s/FreeStickyNotes-Qt-%s.zip" % (base, v, v)
-                    with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": "freenotes-update"}), timeout=15):
+                    with _urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": "freenotes-update"}), timeout=15):
                         return v
                 except Exception:
                     continue
         except Exception:
             pass
     req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with _urlopen(req, timeout=15) as r:
         rels = json.load(r)
     best = None
     for rel in rels:
@@ -556,7 +570,7 @@ def latest_qt_release():
         # Die Release-Liste von GitHub enthält die qt-v-Releases nicht immer (Sortierung nach Commit-Datum): Tags direkt abfragen
         base = RELEASES_API.split("/releases")[0]
         def get(url):
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"}), timeout=15) as r:
+            with _urlopen(urllib.request.Request(url, headers={"User-Agent": "freenotes-update", "Accept": "application/vnd.github+json"}), timeout=15) as r:
                 return json.load(r)
         tags = sorted({m.group(1) for t in get(base + "/tags?per_page=100") for m in [re.fullmatch(r"qt-v(\d+\.\d+\.\d+)", t.get("name", ""))] if m},
                       key=_vtuple, reverse=True)
@@ -586,7 +600,6 @@ class Backend(QObject):
         super().__init__()
         self._procs = set()
         self._natural_scroll = False
-        self._update_text = ""
         self._sync_done.connect(lambda cmd, out: self.finished.emit(cmd, out, 0))
         self._move_win = None                        # Fenster, das gerade von Hand verschoben wird
         self._move_off = (0, 0)
@@ -628,12 +641,6 @@ class Backend(QObject):
     updateClicked = Signal()                       # Klick auf die Benachrichtigung (aus dem Hintergrund-Thread)
     updateFailed = Signal(str)                     # Update-Skript endete mit Fehler: letzte Zeilen des Protokolls
     updateFinished = Signal()                      # Update-Skript endete ohne Fehler, aber ohne Neustart (z. B. „bereits aktuell“)
-    updateTextChanged = Signal()                   # derselbe Text wie im Tray-Menü, auch für das GNOME-Optionsmenü
-
-    def _get_update_text(self):
-        return self._update_text
-
-    updateText = Property(str, _get_update_text, notify=updateTextChanged)
 
     def setup_auto_update(self, cfg, tray, cat, save, tray_action=None, show_about=None):
         """Automatische Prüfung: 15 s nach dem Start und danach alle 12 Stunden; jede Version wird nur einmal gemeldet."""
@@ -705,9 +712,6 @@ class Backend(QObject):
             text = tr(self._cat, "Check for updates …")
         if self._tray_action is not None:
             self._tray_action.setText(text)
-        if text != self._update_text:
-            self._update_text = text
-            self.updateTextChanged.emit()
 
     @Slot(str, bool, str)
     def _on_update_info(self, latest, newer, error):
@@ -745,16 +749,6 @@ class Backend(QObject):
             self._upd_state = "checking"
             self._refresh_tray_action()
             self.checkUpdate()
-
-    @Slot()
-    def updateFromMenu(self):
-        """Dieselbe Aktion wie ein Klick auf den Update-Eintrag im Tray-Menü."""
-        self._tray_action_clicked()
-
-    @Slot()
-    def refreshUpdateMenu(self):
-        """Beim Öffnen des Options-Menüs wie beim Tray-Menü einen überfälligen Check nachholen."""
-        self._menu_shown()
 
     def _show_message(self, title, text, action=False):
         """Zeigt eine Meldung: direkt über den Benachrichtigungsdienst, sonst Tray-Meldung, sonst notify-send."""

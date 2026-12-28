@@ -1290,13 +1290,12 @@ PlasmaCore.Dialog {
         editor.forceActiveFocus();
     }
 
-    function openMenu(px, py, app) {
+    function openMenu(px, py) {
         closeColorPicker();
         dlg.menuFolderKey = dlg.listFolderKey;
         dlg.menuFileId = dlg.currentFileId;
         dlg.menuFilePath = dlg.currentFilePath;
         dlg.confirmDelete = false;
-        ctx.appMenu = app === true;
         ctx.buildActions();
         // Menü immer vollständig anzeigen (ohne Scrollen): ist die Notiz zu niedrig,
         // wird sie nur solange das Menü offen ist vergrößert.
@@ -1304,10 +1303,6 @@ PlasmaCore.Dialog {
         if (bg.height < need && dlg.savedH < 0) {
             dlg.savedH = dlg.noteH;
             dlg.noteH = need;
-        }
-        if (bg.width < ctx.width + 8 && dlg.savedW < 0) {
-            dlg.savedW = dlg.noteW;             // lange Update-Texte: nur solange das Menü offen ist verbreitern
-            dlg.noteW = ctx.width + 8;
         }
         ctx.x = Math.max(4, Math.min(px, bg.width - ctx.width - 4));
         ctx.y = Math.max(4, Math.min(py, bg.height - ctx.height - 4));
@@ -1319,10 +1314,6 @@ PlasmaCore.Dialog {
         if (dlg.savedH > 0) {
             dlg.noteH = dlg.savedH;
             dlg.savedH = -1;
-        }
-        if (dlg.savedW > 0) {
-            dlg.noteW = dlg.savedW;
-            dlg.savedW = -1;
         }
     }
 
@@ -1337,7 +1328,6 @@ PlasmaCore.Dialog {
             target: dlg.controller
             ignoreUnknownSignals: true
             function onFileIconsChanged() { Qt.callLater(dlg.remarkLinks); }
-            function onAppUpdateTextChanged() { if (ctx.appMenu) ctx.buildActions(); }
             function onIconPathsChanged() {
                 // Symboldateien sind jetzt bekannt: Reste von image://icon/ (Plasma) durch echte Symbole ersetzen
                 if (!dlg.controller.hasIconProvider && editor.text.indexOf("image://icon/") >= 0)
@@ -2533,43 +2523,23 @@ PlasmaCore.Dialog {
             objectName: "noteContextMenu"
             visible: false
             z: 100
-            width: appMenu ? 380 : 200
+            width: 200
             property real contentH: 0
             height: contentH + 8
             radius: 4
             color: "#FAFAFA"
             border.color: "#B0B0B0"
             property var actions: []
-            property bool appMenu: false
 
             onVisibleChanged: {
                 if (!visible && dlg.savedH > 0) {
                     dlg.noteH = dlg.savedH;
                     dlg.savedH = -1;
                 }
-                if (!visible && dlg.savedW > 0) {
-                    dlg.noteW = dlg.savedW;
-                    dlg.savedW = -1;
-                }
             }
 
             function buildActions() {
                 var a = [];
-                if (appMenu) {
-                    a.push({ text: dlg.controller.appUpdateText || i18n("Check for updates …"),
-                             run: function () { dlg.controller.appUpdate(); } });
-                    a.push({ sep: true });
-                    a.push({ text: i18n("Reset note positions"), run: function () { dlg.controller.resetPositions(); } });
-                    a.push({ text: i18n("Settings"), run: function () { dlg.controller.openSettings(); } });
-                    a.push({ sep: true });
-                    a.push({ text: i18n("Quit"), danger: true, run: function () { dlg.controller.appQuit(); } });
-                    var ah = 0;
-                    for (var ai = 0; ai < a.length; ++ai)
-                        ah += a[ai].sep ? 7 : 24;
-                    contentH = ah;
-                    actions = a;
-                    return;
-                }
                 var ta = editor;
                 a.push({ text: i18n("New note"), run: function () { dlg.controller.addNote(dlg.noteIndex); } });
                 if (dlg.listNote) {
@@ -2578,9 +2548,6 @@ PlasmaCore.Dialog {
                     a.push({ text: i18n("Rename tab"), enabled: dlg.controller.listSyncOn && dlg.tabById(dlg.menuFileId) !== null,
                              run: function () { dlg.showTabInput("rename", dlg.menuFileId, dlg.menuFilePath, dlg.menuFolderKey); } });
                 }
-                if (dlg.controller.gnomeMenu)
-                    a.push({ text: i18n("Options"), keepOpen: true,
-                             run: function () { dlg.controller.appUpdateRefresh(); dlg.openMenu(ctx.x, ctx.y, true); } });
                 a.push({ sep: true });
                 a.push({ edit: true });
                 a.push({ sep: true });
@@ -2643,6 +2610,13 @@ PlasmaCore.Dialog {
                         }
                     }
                 });
+                if (dlg.controller.gnomeMenu) {
+                    a.push({ sep: true });
+                    a.push({ text: i18n("Reset note positions"), run: function () { dlg.controller.resetPositions(); } });
+                    a.push({ text: i18n("Settings"), run: function () { dlg.controller.openSettings(); } });
+                    a.push({ sep: true });
+                    a.push({ text: i18n("Quit"), danger: true, run: function () { dlg.controller.appQuit(); } });
+                }
                 var h = 0;
                 for (var k = 0; k < a.length; ++k)
                     h += a[k].sep ? 7 : ((a[k].colors || a[k].fmt || a[k].size || a[k].edit) ? 28 : 24);

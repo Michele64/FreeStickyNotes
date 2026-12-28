@@ -1,4 +1,4 @@
-﻿# Free Sticky Notes (Qt) 1.47.2 - Installation fuer Windows (ohne Administratorrechte)
+﻿# Free Sticky Notes (Qt) 1.47.5 - Installation fuer Windows (ohne Administratorrechte)
 # Aufruf (PowerShell):  .\install_win.ps1               installieren/aktualisieren
 #                       .\install_win.ps1 -Autostart    zusaetzlich beim Anmelden starten
 #                       .\install_win.ps1 -Remove       deinstallieren (Notizen in %USERPROFILE%\.local\share\freenotes-qt bleiben erhalten)
@@ -76,7 +76,7 @@ Step 2 'Laufende App beenden (Update)'
 $WasRunning = Stop-App
 
 # ---- 3. Python-Umgebung mit PySide6 ----
-Step 3 'Python-Umgebung mit PySide6 pruefen'
+Step 3 'Python-Umgebung mit PySide6 und certifi pruefen'
 New-Item -ItemType Directory -Force -Path $App | Out-Null
 $VPy = Join-Path $App 'venv\Scripts\python.exe'
 $VPyw = Join-Path $App 'venv\Scripts\pythonw.exe'
@@ -89,13 +89,28 @@ if (Test-Path $VPy) {
     $ok = ($LASTEXITCODE -eq 0)
     $ErrorActionPreference = $old
 }
+if ($ok) {
+    # Bestehende Umgebung nicht neu aufbauen, nur das aktuelle CA-Bundle fuer HTTPS-Updates nachruesten.
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & $VPy -c 'import certifi' 2>$null | Out-Null
+    $hasCertifi = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = $old
+    if (-not $hasCertifi) {
+        Write-Host '      Installiere certifi fuer die HTTPS-Updatepruefung ...'
+        & $VPy -m pip install certifi
+        if ($LASTEXITCODE -ne 0) { throw 'certifi konnte nicht installiert werden' }
+        & $VPy -c 'import certifi' 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'certifi ist nach der Installation nicht nutzbar' }
+    }
+}
 if (-not $ok) {
     Write-Host '      Lege eine eigene Python-Umgebung mit PySide6 an (einmalig, braucht Internet, ca. 300 MB) ...'
     function Install-PySide6 {
         & $VPy -m pip install --upgrade pip
         if ($LASTEXITCODE -ne 0) { throw 'pip konnte nicht aktualisiert werden' }
-        & $VPy -m pip install PySide6
-        if ($LASTEXITCODE -ne 0) { throw 'PySide6 konnte nicht installiert werden' }
+        & $VPy -m pip install PySide6 certifi
+        if ($LASTEXITCODE -ne 0) { throw 'PySide6/certifi konnte nicht installiert werden' }
     }
     if (Test-Path (Join-Path $App 'venv')) { Remove-Item -Recurse -Force (Join-Path $App 'venv') }
     $old = $ErrorActionPreference

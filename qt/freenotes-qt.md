@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.47.2
+**Version:** 1.47.5
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -43,7 +43,7 @@ Die Qt-App nutzt denselben separaten Kanal und dieselbe Tab-Oberfläche wie das 
 
 ## GNOME-Menümodus (ab 1.47.0)
 
-GNOME wird an `XDG_CURRENT_DESKTOP` oder `DESKTOP_SESSION` erkannt; `FSN_GNOME_MENU=1` erzwingt den Modus für Tests. Dann zeigt die App weder `QSystemTrayIcon` noch das Ersatzsymbol. Das vorhandene QML-Kontextmenü jeder Notiz erhält den Eintrag **„Optionen“** und wechselt innerhalb desselben Overlays zum dynamischen Update-Eintrag wie im Tray-Menü, dazu „Reset note positions“, „Settings“ und „Quit“. „New note“ bleibt nur im normalen Kontextmenü. Es wird kein separates Popup-Fenster erzeugt. Damit der Zugang nie verloren geht, startet der Modus mit sichtbaren Notizen, legt bei leerem Bestand eine Notiz an und ersetzt die letzte gelöschte Notiz automatisch durch eine leere. „Alle Notizen ausblenden“ wird in diesem Modus nicht angeboten. `--shelf-test` meldet `GNOME-Menümodus: kein Tray, Anwendungsmenü in den Notizen`.
+GNOME wird an `XDG_CURRENT_DESKTOP` oder `DESKTOP_SESSION` erkannt; `FSN_GNOME_MENU=1` erzwingt den Modus für Tests. Dann zeigt die App weder `QSystemTrayIcon` noch das Ersatzsymbol. Das vorhandene QML-Kontextmenü jeder Notiz enthält die Anwendungsaktionen **ohne Untermenü und ohne separaten Versions-/Update-Eintrag**: das einmalige „New note“ steht wie bisher oben, „Reset note positions“, „Settings“ und „Quit“ am Ende. Das Menü bleibt 200 Pixel breit; es wird kein separates Popup-Fenster erzeugt. Damit der Zugang nie verloren geht, startet der Modus mit sichtbaren Notizen, legt bei leerem Bestand eine Notiz an und ersetzt die letzte gelöschte Notiz automatisch durch eine leere. „Alle Notizen ausblenden“ wird in diesem Modus nicht angeboten. `--shelf-test` meldet `GNOME-Menümodus: kein Tray, Anwendungsmenü in den Notizen`.
 
 ## Puppy Linux (ab 1.46.0)
 
@@ -59,6 +59,10 @@ In der App selbst:
 * Systemabschnitt: Bei Puppy laufen die `~/Startup`-Skripte vor der Leiste, beim Autostart fehlt der Abschnitt also noch. `main()` prüft ihn alle 4 s (`shelf_sync`), meldet das Symbol beim Auftauchen mit `tray.setVisible(False)`/`tray.show()` neu an und blendet das Ersatz-Symbol (`corner_widget()`) aus; ohne Abschnitt bleibt es sichtbar und rutscht nach, wenn die Leiste Platz reserviert. Testhilfe: `--shelf-test`.
 
 ## Änderungsprotokoll
+
+- **1.47.5** – Windows-Updateprüfung repariert: Auslöser war `SSLCertVerificationError: certificate has expired` beim GitHub-Zugriff. `_urlopen()` erstellt unter Windows für Release-Feed, API, HEAD-Prüfung und Tag-Fallback einen SSL-Kontext mit `certifi.where()`; die Zertifikatsprüfung bleibt dadurch weiterhin aktiviert. `install_win.ps1` installiert `certifi` in neuen venvs zusammen mit PySide6 und installiert es in bestehenden venvs bei Bedarf nach, ohne die funktionierende PySide6-Umgebung zu löschen.
+
+- **1.47.4** – GNOME-Menü verschlankt: `appMenu`, die separate Aktionsliste, der Menüeintrag „Options“ und der dynamische Versions-/Update-Eintrag sind aus `NoteDialog.qml` entfernt. `buildActions()` hängt bei `gnomeMenu` nur noch „Reset note positions“, „Settings“ und „Quit“ an das vorhandene Menü an; „New note“ bleibt genau einmal erhalten. Das Menü ist durchgehend 200 Pixel breit und verbreitert die Notiz nicht mehr. Die dafür nicht mehr benötigte Python-QML-Update-Brücke (`appUpdateText`, `appUpdate`, `appUpdateRefresh`, `updateText`) ist ebenfalls entfernt; das Tray-Update anderer Desktops bleibt unverändert. Der Tooltip des Header-Buttons bleibt „Options“.
 
 - **1.47.2** – Options-Menü verschlankt: `New note` wurde aus der `appMenu`-Ansicht entfernt, da es im normalen Kontextmenü bereits vorhanden ist. Neu steht dort `appUpdateText` an erster Stelle. Die Backend-Property `updateText` spiegelt exakt den Text der Tray-`QAction`; `updateFromMenu()` ruft dieselbe `_tray_action_clicked()`-Logik auf und `refreshUpdateMenu()` beim Öffnen dieselbe überfällige Prüfung wie `_menu_shown()`. `onAppUpdateTextChanged` baut das geöffnete Menü bei Statuswechseln neu. Das Options-Menü ist 380 statt 200 Pixel breit, `openMenu()` verbreitert die Notiz dafür nur vorübergehend über `savedW`, und lange Texte werden mit `Text.ElideRight` begrenzt. Generator, QML-Lint und Laufzeittests sind bestanden: „New note“ fehlt im Options-Menü, „current“ und „newer“ erscheinen live wie im Tray, der Update-Klick erreicht `startUpdate()`, Xfce behält identischen Tray-Text und `closeMenu()` stellt die ursprüngliche Notizbreite wieder her.
 

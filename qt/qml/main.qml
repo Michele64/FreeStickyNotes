@@ -1,7 +1,7 @@
 // GENERIERT von tools/make_qt.py - nicht von Hand ändern (Quelle: plasmoid/contents/ui/main.qml)
 /*
  * Free Sticky Notes - frei verschiebbare Haftnotizen - eigenständige Qt-Version
-    * Version 1.47.2
+    * Version 1.47.5
  */
 import QtQuick
 import QtQuick.Shapes
@@ -1803,9 +1803,6 @@ Item {
     function trayReset() { resetPositions(); }
     function traySync() { syncNow(true); listSyncNow(true); }
     function appQuit() { Qt.quit(); }
-    property string appUpdateText: backend.updateText
-    function appUpdate() { backend.updateFromMenu(); }
-    function appUpdateRefresh() { backend.refreshUpdateMenu(); }
 
     Component.onCompleted: loadNotes()
     Component.onDestruction: saveNow()

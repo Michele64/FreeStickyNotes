@@ -226,9 +226,6 @@ def make_main():
     function trayReset() { resetPositions(); }
     function traySync() { syncNow(true); listSyncNow(true); }
     function appQuit() { Qt.quit(); }
-    property string appUpdateText: backend.updateText
-    function appUpdate() { backend.updateFromMenu(); }
-    function appUpdateRefresh() { backend.refreshUpdateMenu(); }
 
     Component.onCompleted: loadNotes()""", 1)
     # ---- Liedtext-Funktion (nur Qt-App): genau eine Notiz zeigt die Liedtexte des laufenden Players ----

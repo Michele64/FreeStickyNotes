@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Free Sticky Notes (Qt) 1.46.4 - Installation für Xfce, GNOME, KDE, Puppy Linux und andere Desktops
+# Free Sticky Notes (Qt) 1.46.5 - Installation für Xfce, GNOME, KDE, Puppy Linux und andere Desktops
 # Aufruf:  ./install.sh               installieren/aktualisieren
 #          ./install.sh --autostart   zusätzlich beim Anmelden starten
 #          ./install.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -94,24 +94,75 @@ PY
     fi
 }
 
+download_get_pip() {                               # offizieller pip-Bootstrap, nur bei fehlendem pip
+    local target="$1"
+    python3 - "$target" <<'PY'
+import sys, urllib.request
+with urllib.request.urlopen("https://bootstrap.pypa.io/get-pip.py", timeout=120) as response:
+    data = response.read()
+with open(sys.argv[1], "wb") as out:
+    out.write(data)
+PY
+    [[ -s "$target" ]]
+}
+
+install_venv_packages() {
+    if ! "$APP/venv/bin/python" -m pip install --quiet --upgrade pip PySide6 mutagen; then
+        echo "PySide6/mutagen konnten nicht installiert werden." >&2
+        return 1
+    fi
+    PY="$APP/venv/bin/python"
+}
+
+bootstrap_pip() {
+    local tmp
+    tmp=$(mktemp -d)
+    if ! download_get_pip "$tmp/get-pip.py"; then
+        rm -rf "$tmp"
+        echo "get-pip.py konnte nicht von https://bootstrap.pypa.io/get-pip.py geladen werden." >&2
+        return 1
+    fi
+    if ! "$APP/venv/bin/python" "$tmp/get-pip.py" >/dev/null; then
+        rm -rf "$tmp"
+        echo "pip-Bootstrap mit get-pip.py fehlgeschlagen." >&2
+        return 1
+    fi
+    rm -rf "$tmp"
+}
+
 new_python_env() {
     check_python_base
     echo "PySide6/mutagen fehlen - lege eine eigene Python-Umgebung an (einmalig, braucht Internet, ca. 300 MB) ..."
     if python3 -m venv "$APP/venv" >/dev/null 2>&1 && [[ -x "$APP/venv/bin/pip" ]]; then
-        "$APP/venv/bin/pip" install --quiet --upgrade pip PySide6 mutagen
-        PY="$APP/venv/bin/python"
+        install_venv_packages || return 1
         return 0
     fi
     rm -rf "$APP/venv"
-    echo "venv/ensurepip fehlt auf diesem System - lege die Pakete stattdessen nach $APP/pylibs ..."
-    if python3 -m pip install --quiet --upgrade --target "$APP/pylibs" PySide6 mutagen; then
-        PY=python3
-        PYENV="$APP/pylibs"
-        return 0
+    if python3 -m pip --version >/dev/null 2>&1; then
+        echo "venv/ensurepip fehlt auf diesem System - lege die Pakete stattdessen nach $APP/pylibs ..."
+        if python3 -m pip install --quiet --upgrade --target "$APP/pylibs" PySide6 mutagen; then
+            PY=python3
+            PYENV="$APP/pylibs"
+            return 0
+        fi
+        echo "Das vorhandene pip konnte PySide6/mutagen nicht installieren." >&2
+        python_hints
+        exit 1
     fi
-    echo "pip fehlt oder konnte die Pakete nicht laden. Bitte zuerst nachinstallieren:" >&2
-    python_hints
-    exit 1
+    echo "pip/ensurepip fehlt - lege eine venv ohne pip an und bootstrappe pip mit get-pip.py ..."
+    if ! python3 -m venv --without-pip "$APP/venv" >/dev/null 2>&1; then
+        rm -rf "$APP/venv"
+        echo "Das venv-Modul fehlt oder ist nicht nutzbar." >&2
+        python_hints
+        exit 1
+    fi
+    if ! bootstrap_pip; then
+        rm -rf "$APP/venv"
+        python_hints
+        exit 1
+    fi
+    install_venv_packages || return 1
+    return 0
 }
 
 if [[ -x "$APP/venv/bin/python" ]] && has_modules "$APP/venv/bin/python"; then
@@ -120,12 +171,12 @@ elif [[ -d "$APP/pylibs/PySide6" ]] && has_modules python3 "$APP/pylibs"; then
     PY=python3; PYENV="$APP/pylibs"                 # Umgebung ohne venv (Puppy/Slacko ohne ensurepip)
 elif has_modules python3; then
     :                                               # PySide6 und mutagen sind im System vorhanden
-elif [[ -x "$APP/venv/bin/python" ]]; then
+elif [[ -x "$APP/venv/bin/python" && -x "$APP/venv/bin/pip" ]]; then
     echo "Python-Umgebung unvollständig - installiere fehlende Pakete nach (einmalig, braucht Internet) ..."
     "$APP/venv/bin/pip" install --quiet --upgrade pip PySide6 mutagen
     PY="$APP/venv/bin/python"
     has_modules "$PY" || new_python_env
-elif [[ -d "$APP/pylibs" ]]; then
+elif [[ -d "$APP/pylibs" ]] && python3 -m pip --version >/dev/null 2>&1; then
     echo "Python-Pakete unvollständig - ergänze sie in $APP/pylibs (einmalig, braucht Internet) ..."
     python3 -m pip install --quiet --upgrade --target "$APP/pylibs" PySide6 mutagen
     PY=python3; PYENV="$APP/pylibs"

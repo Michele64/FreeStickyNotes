@@ -1,6 +1,6 @@
 # Free Sticky Notes (Qt)
 
-**Version:** 1.46.4
+**Version:** 1.46.5
 
 Eigenständige Version der Haftnotizen für **Xfce, GNOME, KDE, Puppy Linux und andere Desktops** (Qt 6 / PySide6, kein Plasma nötig).
 Gleiche Notizfenster wie das Plasma-Widget: Rich-Text mit Markdown beim Tippen, Bilder, Audio-Mini-Player,
@@ -15,7 +15,7 @@ cd FreeStickyNotes-Qt/qt
 ./install.sh --remove      # deinstallieren (Notizen bleiben erhalten)
 ```
 
-Fehlt PySide6, legt das Skript einmalig eine eigene Python-Umgebung an (`pip install PySide6`, braucht Internet).
+Fehlt PySide6, legt das Skript einmalig eine eigene Python-Umgebung an (`pip install PySide6`, braucht Internet). Fehlt pip oder ensurepip, bootstrappt es pip ab 1.46.5 mit der offiziellen `get-pip.py` in einer `venv` ohne vorinstalliertes pip.
 Alternativ per Paketmanager (Ubuntu/Debian): `sudo apt install python3-pyside6.qtquick python3-pyside6.qtwidgets python3-pyside6.qtmultimedia python3-pyside6.qtqml`
 plus `qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-window qml6-module-qtmultimedia`.
 
@@ -96,7 +96,7 @@ Dateien in Notizen erhalten ein Symbol je Dateityp. Unter Einstellungen → „D
 
 ## Windows (ab 1.9.0)
 
-Voraussetzung: Python 3.10 oder neuer (python.org mit Haken bei „Add python.exe to PATH“, oder `winget install Python.Python.3.12`) und Internet für die einmalige PySide6-Installation (ca. 300 MB).
+Voraussetzung: Python 3.10 oder neuer (python.org mit Haken bei „Add python.exe to PATH“, oder `winget install Python.Python.3.12`) und Internet für die einmalige PySide6-Installation (ca. 300 MB). Fehlt pip oder ensurepip, bootstrappt der Installer pip ab 1.46.5 mit der offiziellen `get-pip.py` in der projekt-eigenen `venv`.
 
 ```
 FreeStickyNotes-Qt\qt\install_win.bat              (Doppelklick, installiert/aktualisiert)
@@ -114,7 +114,7 @@ Anpassungen für Windows: Es gibt keine Unix-Shell, deshalb führt das Programm 
 
 ## macOS (ab 1.8.0, ungetestet auf echter Hardware)
 
-Voraussetzung: Python 3.10 oder neuer (`brew install python` oder python.org) und Internet für die einmalige PySide6-Installation.
+Voraussetzung: Python 3.10 oder neuer (`brew install python` oder python.org) und Internet für die einmalige PySide6-Installation. Fehlt pip oder ensurepip, bootstrappt der Installer pip ab 1.46.5 mit der offiziellen `get-pip.py` in der projekt-eigenen `venv`.
 
 ```
 cd FreeStickyNotes-Qt/qt

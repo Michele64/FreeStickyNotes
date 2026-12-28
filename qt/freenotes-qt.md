@@ -1,6 +1,6 @@
 # freenotes-qt – Technische Doku
 
-**Version:** 1.46.4
+**Version:** 1.46.5
 
 **Typ:** eigenständige Qt-6-Anwendung (Python/PySide6 + QML), Schwesterprojekt des Plasma-Widgets `org.chesi.freenotes`.
 
@@ -55,6 +55,8 @@ In der App selbst:
 * Systemabschnitt: Bei Puppy laufen die `~/Startup`-Skripte vor der Leiste, beim Autostart fehlt der Abschnitt also noch. `main()` prüft ihn alle 4 s (`shelf_sync`), meldet das Symbol beim Auftauchen mit `tray.setVisible(False)`/`tray.show()` neu an und blendet das Ersatz-Symbol (`corner_widget()`) aus; ohne Abschnitt bleibt es sichtbar und rutscht nach, wenn die Leiste Platz reserviert. Testhilfe: `--shelf-test`.
 
 ## Änderungsprotokoll
+
+- **1.46.5** – Installation mit Python und Internet, aber ohne pip: `install.sh`, `install_win.ps1` und `install_mac.sh` versuchen zuerst die normale `venv`. Fehlt pip/ensurepip, wird eine `venv` mit `--without-pip` angelegt; die offizielle `get-pip.py` wird per HTTPS von `bootstrap.pypa.io` geladen, mit dem Python dieser `venv` ausgeführt und danach gelöscht. Die Paketinstallation bleibt ohne Admin-Rechte in der projekt-eigenen Umgebung. Linux nutzt vorhandenen System-pip weiterhin über `pylibs`; eine pip-lose `venv` aus einem abgebrochenen Lauf wird beim nächsten Start neu aufgebaut. Unter Linux sind Normalpfad und erzwungener Fallback mit isoliertem HOME und lokalen Test-Wheels erfolgreich durchgelaufen. Windows und macOS wurden nur statisch geprüft und benötigen noch einen realen Test.
 
 - **1.46.4** – Windows: Für den beobachteten Absturz des Tray-Kontextmenüs mit `STATUS_STACK_OVERFLOW` (`0xC00000FD`) setzt `_configure_windows_qt()` vor der `QApplication` zentral `QT_QPA_PLATFORM=windows:menus=none` und leert `QML_IMPORT_PATH` sowie `QML2_IMPORT_PATH`. Die Option und der Auto-Modus für native Menüs bei `QQuickApplicationWindow` sind im Qt-6.12.1-Quelltext bestätigt; ohne native Menüs verwendet das Tray-Icon sein klassisches `QMenu`. Die zuvor vermutete gemeinsame `QWindowsPopupMenu`-Instanz von Haupt- und Untermenü existiert dort nicht (`createSubMenu()` erzeugt ein neues `QWindowsMenu`), die genaue Ursache bleibt daher offen. Der zentrale Workaround gilt für direkte Starts, Startmenü, Updates und Autostart. `install_win.ps1` migriert vorhandene Registry- oder Startordner-Autostarts in den einheitlichen Registry-Eintrag `FreieHaftnotizen`, entfernt alte Links und beim Deinstallieren auch den Registry-Eintrag. Der manuelle Test der vollständigen App unter Windows ist erfolgt.
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Free Sticky Notes (Qt) 1.39.12 - Installation für macOS (ohne Administratorrechte)
+# Free Sticky Notes (Qt) 1.46.5 - Installation für macOS (ohne Administratorrechte)
 # Aufruf:  bash install_mac.sh               installieren/aktualisieren
 #          bash install_mac.sh --autostart   zusätzlich beim Anmelden starten
 #          bash install_mac.sh --remove      deinstallieren (Notizen in ~/.local/share/freenotes-qt bleiben erhalten)
@@ -51,15 +51,67 @@ if pgrep -u "$(id -u)" -f "$APP/app.py" >/dev/null 2>&1; then
 fi
 
 mkdir -p "$APP"
+
+download_get_pip() {                               # offizieller pip-Bootstrap, nur bei fehlendem pip
+    local target="$1"
+    "$PY" - "$target" <<'PY'
+import sys, urllib.request
+with urllib.request.urlopen("https://bootstrap.pypa.io/get-pip.py", timeout=120) as response:
+    data = response.read()
+with open(sys.argv[1], "wb") as out:
+    out.write(data)
+PY
+    [[ -s "$target" ]]
+}
+
+install_pyside6() {
+    if ! "$APP/venv/bin/python" -m pip install --upgrade pip; then
+        echo "pip konnte nicht aktualisiert werden." >&2
+        return 1
+    fi
+    if ! "$APP/venv/bin/python" -m pip install PySide6; then
+        echo "PySide6 konnte nicht installiert werden." >&2
+        return 1
+    fi
+}
+
+bootstrap_pip() {
+    local tmp
+    tmp=$(mktemp -d)
+    if ! download_get_pip "$tmp/get-pip.py"; then
+        rm -rf "$tmp"
+        echo "get-pip.py konnte nicht von https://bootstrap.pypa.io/get-pip.py geladen werden." >&2
+        return 1
+    fi
+    if ! "$APP/venv/bin/python" "$tmp/get-pip.py" >/dev/null; then
+        rm -rf "$tmp"
+        echo "pip-Bootstrap mit get-pip.py fehlgeschlagen." >&2
+        return 1
+    fi
+    rm -rf "$tmp"
+}
+
 need='import PySide6.QtCore, PySide6.QtGui, PySide6.QtQml, PySide6.QtQuick, PySide6.QtWidgets, PySide6.QtMultimedia, PySide6.QtSvg'
 if [[ -x "$APP/venv/bin/python" ]] && "$APP/venv/bin/python" -c "$need" 2>/dev/null; then
     :                                               # eigene Umgebung von einer früheren Installation
 else
     echo "Lege eine eigene Python-Umgebung mit PySide6 an (einmalig, braucht Internet, ca. 300 MB) ..."
     rm -rf "$APP/venv"
-    "$PY" -m venv "$APP/venv"
-    "$APP/venv/bin/pip" install --upgrade pip
-    "$APP/venv/bin/pip" install PySide6
+    if "$PY" -m venv "$APP/venv" && [[ -x "$APP/venv/bin/pip" ]]; then
+        install_pyside6 || exit 1
+    else
+        rm -rf "$APP/venv"
+        echo "pip/ensurepip fehlt - lege eine venv ohne pip an und bootstrappe pip mit get-pip.py ..."
+        if ! "$PY" -m venv --without-pip "$APP/venv"; then
+            echo "Das venv-Modul fehlt oder ist nicht nutzbar. Bitte Python mit venv-Unterstützung installieren." >&2
+            exit 1
+        fi
+        if ! bootstrap_pip; then
+            rm -rf "$APP/venv"
+            exit 1
+        fi
+        install_pyside6 || exit 1
+    fi
 fi
 VPY="$APP/venv/bin/python"
 
@@ -92,7 +144,7 @@ cat > "$BUNDLE/Contents/Info.plist" <<'PLIST'
     <key>CFBundleExecutable</key><string>freenotes</string>
     <key>CFBundleIconFile</key><string>freenotes</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.13.0</string>
+    <key>CFBundleShortVersionString</key><string>1.46.5</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

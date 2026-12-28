@@ -1,4 +1,4 @@
-﻿# Free Sticky Notes (Qt) 1.46.4 - Installation fuer Windows (ohne Administratorrechte)
+﻿# Free Sticky Notes (Qt) 1.46.5 - Installation fuer Windows (ohne Administratorrechte)
 # Aufruf (PowerShell):  .\install_win.ps1               installieren/aktualisieren
 #                       .\install_win.ps1 -Autostart    zusaetzlich beim Anmelden starten
 #                       .\install_win.ps1 -Remove       deinstallieren (Notizen in %USERPROFILE%\.local\share\freenotes-qt bleiben erhalten)
@@ -91,12 +91,43 @@ if (Test-Path $VPy) {
 }
 if (-not $ok) {
     Write-Host '      Lege eine eigene Python-Umgebung mit PySide6 an (einmalig, braucht Internet, ca. 300 MB) ...'
+    function Install-PySide6 {
+        & $VPy -m pip install --upgrade pip
+        if ($LASTEXITCODE -ne 0) { throw 'pip konnte nicht aktualisiert werden' }
+        & $VPy -m pip install PySide6
+        if ($LASTEXITCODE -ne 0) { throw 'PySide6 konnte nicht installiert werden' }
+    }
     if (Test-Path (Join-Path $App 'venv')) { Remove-Item -Recurse -Force (Join-Path $App 'venv') }
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     & $Py -m venv (Join-Path $App 'venv')
-    if ($LASTEXITCODE -ne 0) { throw 'venv konnte nicht angelegt werden' }
-    & $VPy -m pip install --upgrade pip
-    & $VPy -m pip install PySide6
-    if ($LASTEXITCODE -ne 0) { throw 'PySide6 konnte nicht installiert werden' }
+    $VenvCode = $LASTEXITCODE
+    $ErrorActionPreference = $old
+    if ($VenvCode -eq 0 -and (Test-Path (Join-Path $App 'venv\Scripts\pip.exe'))) {
+        Install-PySide6
+    } else {
+        if (Test-Path (Join-Path $App 'venv')) { Remove-Item -Recurse -Force (Join-Path $App 'venv') }
+        Write-Host '      pip/ensurepip fehlt - lege eine venv ohne pip an und bootstrappe pip mit get-pip.py ...'
+        $old = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        & $Py -m venv --without-pip (Join-Path $App 'venv')
+        $VenvCode = $LASTEXITCODE
+        $ErrorActionPreference = $old
+        if ($VenvCode -ne 0) { throw 'venv-Modul fehlt oder venv konnte nicht angelegt werden' }
+        $GetPip = Join-Path $env:TEMP ('fsn-get-pip-' + [guid]::NewGuid().ToString('N') + '.py')
+        $old = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            & $Py -c "import sys,urllib.request; data=urllib.request.urlopen('https://bootstrap.pypa.io/get-pip.py', timeout=120).read(); open(sys.argv[1], 'wb').write(data)" $GetPip
+            if ($LASTEXITCODE -ne 0) { throw 'get-pip.py konnte nicht geladen werden' }
+            & $VPy $GetPip
+            if ($LASTEXITCODE -ne 0) { throw 'pip-Bootstrap mit get-pip.py fehlgeschlagen' }
+        } finally {
+            Remove-Item -Force -ErrorAction SilentlyContinue $GetPip
+            $ErrorActionPreference = $old
+        }
+        Install-PySide6
+    }
 }
 
 # ---- 4. Programmdateien kopieren ----
